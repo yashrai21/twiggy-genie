@@ -5,6 +5,7 @@ services:
   - type: web
     name: twiggy-genie
     runtime: docker
+    region: singapore    # same region as the Neon database
     plan: starter        # free instances sleep after inactivity (slow first load); starter stays up
     healthCheckPath: /api/health
     envVars:
