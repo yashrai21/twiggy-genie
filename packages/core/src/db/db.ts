@@ -87,6 +87,10 @@ export async function createDb(url = process.env.DATABASE_URL): Promise<Db> {
     const pool = new pg.Pool({ connectionString: url, ssl, max: Number(process.env.DB_POOL_SIZE ?? 10) });
     return new PgDb(pool);
   }
+  if (url && !/^pglite:\/\//.test(url)) {
+    // Never echo the value: it may contain a password.
+    throw new Error("DATABASE_URL is set but is not a postgres:// / postgresql:// or pglite:// URL. Paste the plain connection string (no psql prefix, quotes or spaces), or unset it to use embedded PGlite.");
+  }
   const { PGlite } = await import("@electric-sql/pglite");
   const target = url?.replace(/^pglite:\/\//, "") || "./.pglite";
   const db = target === "memory" ? new PGlite() : new PGlite(target);
