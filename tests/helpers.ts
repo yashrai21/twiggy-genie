@@ -66,6 +66,8 @@ export interface Mcp {
 export async function mcpConnect(url: string, token: string): Promise<Mcp> {
   const client = new Client({ name: "twiggy-tests", version: "1.0.0" });
   await client.connect(new StreamableHTTPClientTransport(new URL(`${url}/mcp`), { requestInit: { headers: { Authorization: `Bearer ${token}` } } }));
+  // Real clients list tools first, which makes the SDK validate every result against its output schema.
+  await client.listTools();
   return {
     client,
     async call(name, args = {}) {

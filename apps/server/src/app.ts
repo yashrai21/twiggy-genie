@@ -34,6 +34,12 @@ export async function buildApp(opts: AppOptions) {
   const origins = (process.env.CORS_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   await app.register(cors, { origin: origins.length ? origins : false, exposedHeaders: ["mcp-session-id"] });
   await app.register(rateLimit, { global: false });
+  // Accept an empty body with a JSON content type (e.g. POST /api/auth/logout from fetch wrappers).
+  app.removeContentTypeParser("application/json");
+  app.addContentTypeParser("application/json", { parseAs: "string" }, (_req, body, done) => {
+    if (!body || !String(body).trim()) return done(null, {});
+    try { done(null, JSON.parse(String(body))); } catch { const e: any = new Error("Invalid JSON body"); e.statusCode = 400; done(e, undefined); }
+  });
 
   app.setErrorHandler((err: any, _req, reply) => {
     if (err instanceof DomainError) return reply.status(HTTP_STATUS[err.code]).send({ error: { code: err.code, message: err.message, ...err.details } });

@@ -128,6 +128,14 @@ describe("confirmation id guardrails", () => {
     expect(again.data.error.order_id).toBe(first.data.order_id);
   });
 
+  it("two concurrent place_order calls with one id create exactly one order", async () => {
+    const { m, p } = await previewed();
+    const results = await Promise.all([1, 2, 3].map(() => m.call("place_order", { confirmation_id: p.confirmation_id })));
+    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    const [{ n }] = await t.db.query(`SELECT count(*)::int AS n FROM orders WHERE confirmation_id=$1`, [p.confirmation_id]);
+    expect(n).toBe(1);
+  });
+
   it("a cart change voids the id", async () => {
     const { m, p, dish } = await previewed();
     await m.call("add_to_cart", { dish_id: dish.dish_id, quantity: 1 });

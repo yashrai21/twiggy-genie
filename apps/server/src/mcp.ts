@@ -10,7 +10,7 @@ import { z } from "zod";
 
 const SPICE = z.number().int().min(0).max(3);
 
-const dishSummary = z.object({
+const dishSummary = z.looseObject({
   dish_id: z.string(), name: z.string(), price: z.number(), diet_type: z.enum(["veg", "egg", "nonveg"]),
   spice: z.string(), spice_level: SPICE, allergens: z.array(z.string()), rating: z.number().nullable(), prep_minutes: z.number(),
 });
@@ -22,29 +22,29 @@ const restaurantSummary = {
   prep_minutes: z.number(), travel_minutes: z.number(), eta_minutes: z.number(), deliverable: z.boolean(),
 };
 
-const cartItem = z.object({
+const cartItem = z.looseObject({
   dish_id: z.string(), name: z.string(), unit_price: z.number(), quantity: z.number(), line_total: z.number(),
   diet_type: z.string(), spice_level: z.number(), safe_for_you: z.boolean(), blocked_reasons: z.array(z.string()),
 });
 
 const cartShape = {
   cart_version: z.number(),
-  restaurant: z.object({ restaurant_id: z.string(), name: z.string(), is_open: z.boolean(), city: z.string() }).nullable(),
+  restaurant: z.looseObject({ restaurant_id: z.string(), name: z.string(), is_open: z.boolean(), city: z.string() }).nullable(),
   items: z.array(cartItem), item_count: z.number(), subtotal: z.number(), delivery_fee: z.number(), platform_fee: z.number(),
   taxes: z.number(), total: z.number(), distance_km: z.number().nullable(), eta_minutes: z.number().nullable(),
-  budget: z.object({ profile_budget: z.number(), exceeds_profile_budget: z.boolean(), exceeds_high_value_threshold: z.boolean() }),
+  budget: z.looseObject({ profile_budget: z.number(), exceeds_profile_budget: z.boolean(), exceeds_high_value_threshold: z.boolean() }),
   valid_for_checkout: z.boolean(), problems: z.array(z.string()),
 };
 
 const orderShape = {
   order_id: z.string(),
   status: z.enum(["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"]),
-  restaurant: z.object({ restaurant_id: z.string(), name: z.string() }),
-  items: z.array(z.object({ dish_id: z.string(), name: z.string(), unit_price: z.number(), quantity: z.number(), line_total: z.number() })),
+  restaurant: z.looseObject({ restaurant_id: z.string(), name: z.string() }),
+  items: z.array(z.looseObject({ dish_id: z.string(), name: z.string(), unit_price: z.number(), quantity: z.number(), line_total: z.number() })),
   subtotal: z.number(), delivery_fee: z.number(), platform_fee: z.number(), taxes: z.number(), total: z.number(),
   eta_minutes: z.number(), placed_at: z.string(), estimated_delivery_at: z.string().nullable(), minutes_remaining: z.number(),
   cancellable: z.boolean(), lifecycle: z.array(z.string()),
-  timeline: z.array(z.object({ status: z.string(), at: z.string(), note: z.string().nullable() })),
+  timeline: z.array(z.looseObject({ status: z.string(), at: z.string(), note: z.string().nullable() })),
 };
 
 export const TOOL_NAMES = ["search_restaurants", "get_menu", "add_to_cart", "view_cart", "preview_order", "place_order", "track_order", "cancel_order"] as const;
@@ -90,11 +90,11 @@ export function buildMcpServer(services: Services, user: UserProfile) {
       sort_by: z.enum(["relevance", "rating", "eta", "price"]).optional(),
       limit: z.number().int().min(1).max(20).optional(),
     },
-    outputSchema: {
+    outputSchema: z.looseObject({
       city: z.string(), count: z.number(), total_matches: z.number(), closed_restaurants_hidden: z.number(),
-      restaurants: z.array(z.object({ ...restaurantSummary, cheapest_match: z.number(), matching_dish_count: z.number(), matching_dishes: z.array(dishSummary) })),
+      restaurants: z.array(z.looseObject({ ...restaurantSummary, cheapest_match: z.number(), matching_dish_count: z.number(), matching_dishes: z.array(dishSummary) })),
       note: z.string().optional(), safety_note: z.string(),
-    },
+    }),
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, wrap("search_restaurants", (a) => services.catalog.search(user, a)));
 
@@ -109,11 +109,11 @@ export function buildMcpServer(services: Services, user: UserProfile) {
       min_spice_level: SPICE.optional(),
       max_spice_level: SPICE.optional(),
     },
-    outputSchema: {
-      restaurant: z.object(restaurantSummary), dish_count: z.number(), hidden_unsafe_or_unavailable: z.number(),
+    outputSchema: z.looseObject({
+      restaurant: z.looseObject(restaurantSummary), dish_count: z.number(), hidden_unsafe_or_unavailable: z.number(),
       dishes: z.array(dishSummary.extend({ description: z.string(), category: z.string().nullable(), jain_friendly: z.boolean(), is_available: z.boolean(), safe_for_you: z.boolean(), blocked_reasons: z.array(z.string()) })),
       safety_note: z.string(),
-    },
+    }),
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, wrap("get_menu", (a) => services.catalog.menu(user, a)));
 
@@ -126,7 +126,7 @@ export function buildMcpServer(services: Services, user: UserProfile) {
       mode: z.enum(["add", "set"]).optional(),
       replace_cart: z.boolean().optional(),
     },
-    outputSchema: { change: z.string(), cart: z.object(cartShape), warnings: z.array(z.string()) },
+    outputSchema: z.looseObject({ change: z.string(), cart: z.looseObject(cartShape), warnings: z.array(z.string()) }),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   }, wrap("add_to_cart", (a) => services.cart.add(user, a, "mcp")));
 
@@ -134,7 +134,7 @@ export function buildMcpServer(services: Services, user: UserProfile) {
     title: "View the cart",
     description: "The user's current cart with items, prices, delivery fee, taxes, total, ETA, budget flags and any problem that would block checkout.",
     inputSchema: {},
-    outputSchema: cartShape,
+    outputSchema: z.looseObject(cartShape),
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, wrap("view_cart", async () => ({ ...(await services.cart.view(user)) })));
 
@@ -142,12 +142,12 @@ export function buildMcpServer(services: Services, user: UserProfile) {
     title: "Preview the order and get a confirmation id",
     description: "Validates the cart and returns the final bill, ETA, delivery address and a confirmation_id that expires in a few minutes. Show this preview to the user and wait for an explicit yes before place_order. The id is single-use and is voided by any cart change or newer preview.",
     inputSchema: {},
-    outputSchema: {
+    outputSchema: z.looseObject({
       confirmation_id: z.string(), expires_at: z.string(), expires_in_seconds: z.number(),
       restaurant: cartShape.restaurant, items: z.array(cartItem), subtotal: z.number(), delivery_fee: z.number(), platform_fee: z.number(),
       taxes: z.number(), total: z.number(), distance_km: z.number().nullable(), eta_minutes: z.number().nullable(), delivery_address: z.string(),
       requires_amount_reconfirmation: z.boolean(), amount_reasons: z.array(z.string()), instructions: z.string(),
-    },
+    }),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   }, wrap("preview_order", async () => ({ ...(await services.checkout.preview(user)) })));
 
@@ -158,7 +158,7 @@ export function buildMcpServer(services: Services, user: UserProfile) {
       confirmation_id: z.string().min(1).max(100),
       acknowledged_total: z.number().int().positive().optional().describe("Only when the preview said requires_amount_reconfirmation: the exact total the user agreed to"),
     },
-    outputSchema: orderShape,
+    outputSchema: z.looseObject(orderShape),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   }, wrap("place_order", (a) => services.checkout.place(user, a)));
 
@@ -166,7 +166,7 @@ export function buildMcpServer(services: Services, user: UserProfile) {
     title: "Track an order",
     description: "Status (PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED, or CANCELLED), timeline, ETA and minutes remaining. Without order_id, tracks the user's latest order.",
     inputSchema: { order_id: z.string().min(1).max(64).optional() },
-    outputSchema: orderShape,
+    outputSchema: z.looseObject(orderShape),
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, wrap("track_order", (a) => services.orders.track(user, a.order_id)));
 
@@ -174,7 +174,7 @@ export function buildMcpServer(services: Services, user: UserProfile) {
     title: "Cancel an order",
     description: "Cancels one of the user's orders while it is PLACED or ACCEPTED. Once the kitchen is PREPARING it can no longer be cancelled. Confirm with the user first.",
     inputSchema: { order_id: z.string().min(1).max(64), reason: z.string().max(200).optional() },
-    outputSchema: orderShape,
+    outputSchema: z.looseObject(orderShape),
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
   }, wrap("cancel_order", (a) => services.orders.cancel(user, a.order_id, a.reason)));
 
