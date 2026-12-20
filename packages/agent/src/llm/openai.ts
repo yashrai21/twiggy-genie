@@ -2,6 +2,14 @@
 import { costUsd } from "./pricing.js";
 import type { AgentMessage, LlmProvider, ToolCall, TurnRequest, TurnResponse, Usage } from "./types.js";
 
+const MAX_RETRIES = 3;
+/** Honour Retry-After (seconds) when present, else back off 2s, 5s, 10s; never wait more than 20s. */
+export function retryDelayMs(retryAfter: string | null, attempt: number): number {
+  const secs = retryAfter != null && retryAfter.trim() !== "" ? Number(retryAfter) : NaN;
+  const ms = Number.isFinite(secs) ? secs * 1000 : [2000, 5000, 10000][Math.min(attempt, 2)];
+  return Math.min(Math.max(ms, 250), 20_000);
+}
+
 export class OpenAICompatibleProvider implements LlmProvider {
   constructor(
     readonly provider: string,
@@ -31,20 +39,26 @@ export class OpenAICompatibleProvider implements LlmProvider {
   }
 
   async turn(req: TurnRequest): Promise<TurnResponse> {
-    const res = await fetch(`${this.baseUrl.replace(/\/$/, "")}/chat/completions`, {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${this.apiKey}` },
-      body: JSON.stringify({
-        model: this.model,
-        messages: this.toMessages(req.system, req.messages),
-        tools: req.tools.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.input_schema } })),
-        tool_choice: "auto",
-        temperature: 0.2,
-        stream: true,
-        ...(this.opts.usageInStream === false ? {} : { stream_options: { include_usage: true } }),
-      }),
+    const url = `${this.baseUrl.replace(/\/$/, "")}/chat/completions`;
+    const body = JSON.stringify({
+      model: this.model,
+      messages: this.toMessages(req.system, req.messages),
+      tools: req.tools.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.input_schema } })),
+      tool_choice: "auto",
+      temperature: 0.2,
+      stream: true,
+      ...(this.opts.usageInStream === false ? {} : { stream_options: { include_usage: true } }),
     });
-    if (!res.ok || !res.body) throw new Error(`${this.provider} error ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    // Free tiers (Groq, Gemini) rate-limit per minute: wait and retry a few times on 429/503.
+    let res: Response | undefined;
+    for (let attempt = 0; ; attempt++) {
+      res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${this.apiKey}` }, body });
+      if ((res.status !== 429 && res.status !== 503) || attempt >= MAX_RETRIES) break;
+      const wait = retryDelayMs(res.headers.get("retry-after"), attempt);
+      await res.text().catch(() => "");
+      await new Promise((r) => setTimeout(r, wait));
+    }
+    if (!res || !res.ok || !res.body) throw new Error(`${this.provider} error ${res.status}: ${(await res.text()).slice(0, 300)}`);
 
     let text = "";
     const calls = new Map<number, { id: string; name: string; args: string }>();
