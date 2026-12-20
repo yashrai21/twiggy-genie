@@ -1,0 +1,229 @@
+# Twiggy Genie
+
+**Order food from any AI assistant, over MCP.**
+
+Twiggy Genie is three things on one service layer:
+
+1. **Twiggy Commerce API**:
+   - accounts and food profiles (diet, allergens, city, budget),
+   - restaurants and menus,
+   - a one-restaurant cart,
+   - checkout with server-issued confirmation ids,
+   - orders with a live status simulator.
+
+   ETA is prep time plus distance-based travel.
+2. **Twiggy MCP server**: a remote Streamable HTTP server at `/mcp` with per-user bearer tokens and 8 typed tools. Claude Desktop, Cursor, MCP Inspector or any other MCP client can order food with it.
+3. **Genie**: a web app with a streaming chat agent that uses those **same MCP tools**. It shows every tool call, keeps a live cart beside the chat, and never orders without showing a preview and getting your "yes".
+
+| | |
+|---|---|
+| Live app | `https://<your-deployment>` *(add after deploying; see [Deploy](#deploy))* |
+| MCP endpoint | `https://<your-deployment>/mcp` |
+| Eval token | `POST https://<your-deployment>/api/eval/token` |
+
+## Test logins
+
+These are public demo accounts; their profiles are reset on every boot.
+
+| Email | Password | Profile |
+|---|---|---|
+| `demo.veg@twiggy.test` | `genie-demo-pass` | Veg, **peanut allergy**, Bengaluru, ₹500 budget |
+| `demo.jain@twiggy.test` | `genie-demo-pass` | Jain, Mumbai, ₹400 |
+| `demo.nonveg@twiggy.test` | `genie-demo-pass` | Non-veg, shellfish allergy, Hyderabad, ₹2,500 |
+
+You can also sign up with any email.
+
+Things to try in Genie:
+- "something spicy under ₹300 that arrives in 45 minutes"
+- "add the second one, make it two"
+- "checkout", then "yes"
+- "track my order"
+- "my usual"
+
+You can also hold the mic button and speak.
+
+## Quick start
+
+Requirements: Node 20+. Postgres is optional, because the app falls back to embedded PGlite.
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env    # set DATABASE_URL, or use pglite://./.pglite; LLM settings are optional
+```
+
+```bash
+npm run dev             # API + MCP on :8787, web app with hot reload on :5173
+```
+
+Open http://localhost:5173. On first boot the server runs the migrations, imports the dataset (`data/official/` if present, otherwise the synthetic `data/dev/`) and creates the demo logins.
+
+With Docker (app + Postgres):
+
+```bash
+docker compose up --build   # http://localhost:8787
+```
+
+Production-style, single process:
+
+```bash
+npm run build && npm start  # serves the web app, /api and /mcp on :8787
+```
+
+### LLM for Genie
+
+Genie works with any of these. Set them in `.env`; keys are never committed.
+
+| `LLM_PROVIDER` | Default model | Notes |
+|---|---|---|
+| `anthropic` | `claude-opus-5-5` | Official SDK with streaming, adaptive effort (`LLM_EFFORT`, default medium) and server-side refusal fallbacks (turn off with `LLM_FALLBACKS=off`). `ANTHROPIC_API_KEY` also works. |
+| `groq`, `openai`, `gemini`, `openrouter` | see `packages/agent/src/llm/providers.ts` | OpenAI-compatible streaming |
+| `offline` (or no key) | – | Deterministic rule-based planner that uses the same MCP tools. Good for demos and CI; far narrower than an LLM. |
+
+The header of the chat page shows which mode is running.
+
+## Connecting an AI assistant (MCP)
+
+1. Get a token:
+   - a grader's fresh user: `POST /api/eval/token`,
+   - or your own: sign in, open **Profile**, then **Create MCP token**.
+
+   ```bash
+   export TWIGGY_TOKEN=$(curl -s -X POST https://<your-deployment>/api/eval/token \
+     -H 'content-type: application/json' \
+     -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}' | jq -r .token)
+   ```
+
+2. Point your client at `/mcp` with that bearer token. The token comes from the environment and never goes into a file you commit.
+
+   ```bash
+   claude mcp add --transport http twiggy https://<your-deployment>/mcp --header "Authorization: Bearer $TWIGGY_TOKEN"
+   ```
+
+   For Claude Desktop, use `mcp-remote`:
+
+   ```json
+   {
+     "mcpServers": {
+       "twiggy": {
+         "command": "npx",
+         "args": ["-y", "mcp-remote", "https://<your-deployment>/mcp", "--header", "Authorization:Bearer ${TWIGGY_TOKEN}"],
+         "env": { "TWIGGY_TOKEN": "<token>" }
+       }
+     }
+   }
+   ```
+
+Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`. The full reference is in [docs/MCP.md](docs/MCP.md).
+
+## Feature status
+
+Every item marked ✅ is covered by automated tests or by the browser walkthrough noted.
+
+| | Requirement | Status | Where |
+|---|---|---|---|
+| **M1** | Auth and profile (diet, allergens, city, budget, address) | ✅ | Signup, login, logout; hashed revocable tokens; `PATCH /api/me`; `POST /api/eval/token` |
+| **M2** | Commerce API: restaurants, menus, cart, orders, status simulator, ETA = prep + distance travel, closed restaurants refuse orders | ✅ | `packages/core`, [docs/API.md](docs/API.md) |
+| **M3** | Remote MCP server, Streamable HTTP, bearer auth, typed input and output schemas, exact tool names, confirmation id required | ✅ | `apps/server/src/mcp.ts`, 27 end-to-end tests using the official MCP client |
+| **M4** | Agent: multi-turn edits, one clarifying question when ambiguous, cart preview and wait for "yes" | ✅ | `packages/agent`, integration tests, browser smoke test |
+| **M5** | Guardrails in code: allergens, diet, re-ask above ₹2,000 or budget, ignore injected restaurant text | ✅ | Server policy and confirmation rules plus the Genie gate ([docs/SECURITY.md](docs/SECURITY.md)) |
+| **M6** | Evals: 25+ intents with task success, violations, tool calls, latency, cost | ✅ (offline run); ⚠️ LLM run not yet done | `npm run eval`, [docs/EVALUATION.md](docs/EVALUATION.md) |
+| **G1** | Streaming with a visible tool trace | ✅ | SSE chat; each tool call shows its arguments, result summary and timing |
+| **G2** | Preference memory ("your usual") | ✅ | Built from order history; offered as a chip, and in the prompt |
+| **G3** | Live tracking over SSE | ✅ | `/api/events`; order page timeline; cart panel also updates when you order from Claude Desktop |
+| Bonus | Voice in and out | ✅ | Web Speech API mic and spoken replies (browser support varies) |
+| Bonus | Hinglish | ✅ partial | The LLM prompt replies in Hinglish; the offline planner understands common words (*chahiye, teekha, jaldi*, …) |
+| Bonus | Time-of-day suggestions | ✅ | Meal period in IST goes into the prompt and suggestions |
+| Bonus | Group orders, weather | ❌ | Not built |
+
+## Eval results
+
+Offline planner, 31 intents, synthetic dev dataset, at commit `4fa422e` (full table: [evals/results/offline.md](evals/results/offline.md)):
+
+| Task success | Constraint violations | Allergen / diet violations | Invalid order attempts | Avg tool calls / task | Turn latency p50 / p95 | Cost |
+|---|---|---|---|---|---|---|
+| **31/31 (100%)** | 0 | 0 / 0 | 0 | 3.77 | 13 / 20 ms | $0 (no LLM) |
+
+**Read this with care.** We wrote these intents ourselves and fixed the planner using their failures. The history of those fixes is in [docs/EVALUATION.md](docs/EVALUATION.md#what-the-evals-caught-and-what-we-changed). So this is an in-distribution number, not a blind score. **An LLM-mode run has not been done yet:** no API key was available while building. Run `LLM_PROVIDER=anthropic LLM_API_KEY=… npm run eval` to produce `evals/results/llm-<model>.md`.
+
+## Tests
+
+```bash
+npm run typecheck
+```
+
+```bash
+npm test            # unit + integration (PGlite, or Postgres with TEST_DATABASE_URL)
+```
+
+```bash
+npm run test:e2e    # MCP over real HTTP with the official MCP client, plus a Playwright browser smoke test (skipped if Playwright is absent)
+```
+
+```bash
+npm run eval        # agent evals
+```
+
+| Suite | Tests | Covers |
+|---|---|---|
+| Unit | 41 | Diet and allergen policy, Jain rules, negations, injection filter, ETA and fees, dataset import gate |
+| Integration | 16 | Auth, tokens, profile, REST, cart isolation, Genie multi-turn, clarification, the confirmation gate against a scripted LLM, search relevance |
+| End-to-end | 28 | The `/api/eval/token` contract, every MCP tool, the confirmation id lifecycle (forged, expired, reused, stale, other user, concurrent double submit), allergen, diet, budget, closed and injection traps, plus the browser order flow |
+
+CI (`.github/workflows/ci.yml`) runs all of these against Postgres 16, followed by `npm run eval -- --strict`.
+
+## Deploy
+
+The app is a single container: `Dockerfile` serves the web app, the API and `/mcp` on `$PORT`.
+- **Render:** `render.yaml` (Docker web service, health check `/api/health`).
+- **Railway or Fly:** deploy the Dockerfile.
+
+Set `DATABASE_URL` to a persistent Postgres. Neon or Supabase free tiers work and don't expire before the evaluation window ends; Render's free Postgres expires after 30 days. Without `DATABASE_URL`, the app uses PGlite on the container disk, which loses users and orders whenever the container is redeployed.
+
+A free instance that sleeps makes the first visit slow. Use an always-on plan so judges get a fast first load in incognito.
+
+## Dataset
+
+`data/dev/` is a **synthetic** dataset generated by `npm run dataset:dev`: 120 restaurants and 3,000 dishes in 6 cities. It includes deliberate traps:
+- closed restaurants,
+- an unlabelled "Peanut Chutney Dosa",
+- unavailable dishes,
+- prompt injections in restaurant descriptions.
+
+To use the official challenge data, put its files in `data/official/` (JSON or CSV), then run `npm run db:seed`. The importer maps common column names, rejects dishes whose veg or non-veg status it can't read (and reports them), and prefers `data/official/` over `data/dev/` automatically.
+
+## Known limitations
+
+- The LLM agent path is implemented, but it has only been tested against a scripted model in tests. No live provider has been called from this repo yet (see M6).
+- The delivery radius (15 km) and rider speed (20 km/h) are assumptions. Eval users are placed at the city centre, so some restaurants in the dev data are out of range (search explains this).
+- The keyword allergen scan can block safe dishes (false positives) by design.
+- The event bus and rate limits live in memory, so the app runs as a single instance.
+- There are no payments. The order lifecycle is simulated (`SIM_TIME_SCALE`).
+
+## Documentation
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): diagram, data model, flows, the two design questions, trade-offs
+- [docs/API.md](docs/API.md): REST reference
+- [docs/MCP.md](docs/MCP.md): MCP tools, client setup, error codes
+- [docs/SECURITY.md](docs/SECURITY.md): threat model and controls
+- [docs/EVALUATION.md](docs/EVALUATION.md): eval method, results and what the evals caught
+
+## AI usage log
+
+AI assistance was used throughout and is disclosed here.
+
+| Area | How AI was used | How it was checked |
+|---|---|---|
+| Architecture and scaffolding | Claude Code (Anthropic) proposed the monorepo layout, the service layer and the stateless MCP design from the problem statement | Reviewed against the brief; the tool names and the eval endpoint are pinned by end-to-end tests |
+| Commerce core, MCP server, Genie agent, web app | Code was drafted with Claude Code in pair-programming sessions | Typecheck, 85 automated tests, a browser walkthrough with screenshots, and a Docker build and run |
+| Synthetic dataset and eval intents | Generated with AI help, including the deliberate traps | Spot-checked; eval failures were investigated one by one (see EVALUATION.md) |
+| Bugs found during development | AI-written code had real bugs that testing caught: strict MCP output schemas rejected valid results in real clients; a hedged "yes, make it two" was treated as consent; "first one" was parsed as a quantity; search ranked half-matches above exact ones | Each has a regression test |
+| Docs | Drafted with AI, then edited to match the code | Claims checked against the source |
+
+*Author's review notes:* (add your own notes on what you reviewed, changed or rewrote by hand)
+
+## License
+
+[MIT](LICENSE)

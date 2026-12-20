@@ -40,6 +40,14 @@ export async function buildApp(opts: AppOptions) {
 
   const origins = (process.env.CORS_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   await app.register(cors, { origin: origins.length ? origins : false, exposedHeaders: ["mcp-session-id"] });
+  app.addHook("onSend", async (_req, reply) => {
+    reply.header("X-Content-Type-Options", "nosniff");
+    reply.header("X-Frame-Options", "DENY");
+    reply.header("Referrer-Policy", "strict-origin-when-cross-origin");
+    if (String(reply.getHeader("content-type") ?? "").startsWith("text/html")) {
+      reply.header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+    }
+  });
   await app.register(rateLimit, { global: false });
   // Accept an empty body with a JSON content type (e.g. POST /api/auth/logout from fetch wrappers).
   app.removeContentTypeParser("application/json");

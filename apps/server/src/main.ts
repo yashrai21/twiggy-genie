@@ -17,6 +17,22 @@ if (n === 0) {
 }
 
 const services = createServices(db);
+
+// Public demo logins (listed in the README). Profiles are reset on every boot.
+// Set SEED_DEMO_USERS=0 to skip.
+export const DEMO_USERS = [
+  { email: "demo.veg@twiggy.test", name: "Asha (demo)", city: "Bengaluru", address: "12th Main, Indiranagar", diet: "veg", allergens: ["peanut"], default_budget: 500 },
+  { email: "demo.jain@twiggy.test", name: "Mehul (demo)", city: "Mumbai", address: "Linking Road, Bandra West", diet: "jain", allergens: [], default_budget: 400 },
+  { email: "demo.nonveg@twiggy.test", name: "Farhan (demo)", city: "Hyderabad", address: "Road No. 12, Banjara Hills", diet: "nonveg", allergens: ["shellfish"], default_budget: 2500 },
+] as const;
+if (process.env.SEED_DEMO_USERS !== "0") {
+  const password = process.env.DEMO_PASSWORD ?? "genie-demo-pass";
+  for (const d of DEMO_USERS) {
+    const [row] = await db.query<{ id: string }>(`SELECT id FROM users WHERE email=$1`, [d.email]);
+    if (!row) await services.auth.signup({ ...d, allergens: [...d.allergens], password });
+    else await services.auth.updateProfile(row.id, { name: d.name, city: d.city, address: d.address, diet: d.diet, allergens: [...d.allergens], default_budget: d.default_budget });
+  }
+}
 services.orders.startSimulator();
 const app = await buildApp({ services, logger: process.env.NODE_ENV === "production" });
 const port = Number(process.env.PORT ?? 8787);

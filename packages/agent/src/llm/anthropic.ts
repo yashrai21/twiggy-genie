@@ -49,7 +49,7 @@ export class AnthropicProvider implements LlmProvider {
       messages: this.toMessages(req.messages),
       tools: req.tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.input_schema as any, eager_input_streaming: true })),
       output_config: { effort: (process.env.LLM_EFFORT as any) || "medium" },
-      ...(FALLBACK_MODELS.has(this.model) ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as any } : {}),
+      ...(FALLBACK_MODELS.has(this.model) && process.env.LLM_FALLBACKS !== "off" ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as any } : {}),
     });
     stream.on("text", (d) => req.onText(d));
     const msg = await stream.finalMessage();
