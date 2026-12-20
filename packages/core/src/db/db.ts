@@ -80,7 +80,10 @@ pg.types.setTypeParser(20, (v) => parseInt(v, 10));
  */
 export async function createDb(url = process.env.DATABASE_URL): Promise<Db> {
   if (url && /^postgres(ql)?:\/\//.test(url)) {
-    const ssl = /sslmode=require|neon\.tech|supabase\.co/.test(url) ? { rejectUnauthorized: false } : undefined;
+    // Hosted Postgres (Neon, Supabase, Render...) needs TLS; certificates are verified unless
+    // PGSSL_NO_VERIFY=1 is set explicitly for a provider with a private CA.
+    const needsTls = /sslmode=(require|verify)|neon\.tech|supabase\.co|render\.com/.test(url);
+    const ssl = needsTls ? { rejectUnauthorized: process.env.PGSSL_NO_VERIFY !== "1" } : undefined;
     const pool = new pg.Pool({ connectionString: url, ssl, max: Number(process.env.DB_POOL_SIZE ?? 10) });
     return new PgDb(pool);
   }

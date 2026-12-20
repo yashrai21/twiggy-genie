@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
-    "start": "tsx src/main.ts"
+    "start": "tsx --env-file-if-exists=../../.env src/main.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.0.0",

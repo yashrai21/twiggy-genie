@@ -1,0 +1,29 @@
+# docker compose up --build  ->  http://localhost:8787  (web, API and MCP at /mcp)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: twiggy
+      POSTGRES_PASSWORD: twiggy   # local development only
+      POSTGRES_DB: twiggy
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U twiggy"]
+      interval: 3s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8787:8787"]
+    environment:
+      DATABASE_URL: postgres://twiggy:twiggy@db:5432/twiggy
+      PUBLIC_URL: http://localhost:8787
+      CORS_ORIGINS: http://localhost:8787
+      SIM_TIME_SCALE: ${SIM_TIME_SCALE:-0.1}
+      # Optional LLM for Genie (offline planner when unset). Read from your shell or .env, never committed.
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+volumes:
+  pgdata:
