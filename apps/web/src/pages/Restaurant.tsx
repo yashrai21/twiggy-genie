@@ -1,0 +1,90 @@
+import { ArrowLeft, Clock, Info, Plus, ShieldAlert, Star } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router";
+import { CartPanel } from "../components/CartPanel";
+import { DietMark, DishArt, ErrorNote, JainChip, Spice, Spinner } from "../components/ui";
+import { api, rupees } from "../lib/api";
+import { useLive } from "../lib/live";
+
+export default function Restaurant() {
+  const { id } = useParams();
+  const { bumpCart } = useLive();
+  const [data, setData] = useState<any>(null);
+  const [showAll, setShowAll] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string; replaceDish?: string } | null>(null);
+
+  useEffect(() => {
+    api(`/api/restaurants/${id}/menu?only_safe=${!showAll}`).then(setData).catch((e) => setError(e.message));
+  }, [id, showAll]);
+
+  const add = async (dish_id: string, replace_cart = false) => {
+    try {
+      const r = await api("/api/cart/items", { method: "POST", body: { dish_id, quantity: 1, replace_cart } });
+      setNotice({ kind: "ok", text: `Added. ${r.change}` });
+      bumpCart();
+    } catch (e: any) {
+      setNotice({ kind: "err", text: e.message, replaceDish: e.code === "CART_RESTAURANT_MISMATCH" ? dish_id : undefined });
+    }
+  };
+
+  if (error) return <div className="p-6"><ErrorNote>{error}</ErrorNote></div>;
+  if (!data) return <div className="p-6"><Spinner label="Loading menu" /></div>;
+  const r = data.restaurant;
+  const groups = data.dishes.reduce((acc: Record<string, any[]>, d: any) => ((acc[d.category ?? "Menu"] ??= []).push(d), acc), {});
+
+  return (
+    <div className="flex h-full">
+      <div className="min-w-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+        <div className="mx-auto max-w-3xl">
+          <Link to="/app/explore" className="btn-ghost -ml-3 mb-2"><ArrowLeft className="h-4 w-4" />Explore</Link>
+          <div className="card p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div><h1 className="text-2xl font-extrabold">{r.name}</h1><p className="text-sm text-stone-500">{r.cuisines.join(", ")} · {r.area}, {r.city}</p></div>
+              <span className="chip bg-green-50 text-green-700"><Star className="h-3 w-3 fill-current" />{r.rating}</span>
+            </div>
+            {r.description && <p className="mt-3 text-sm text-stone-600">{r.description}</p>}
+            {r.content_warning && <p className="mt-2 flex items-center gap-1.5 text-xs text-amber-700"><ShieldAlert className="h-3.5 w-3.5" />{r.content_warning}</p>}
+            <div className="mt-3 flex flex-wrap gap-2 text-xs">
+              <span className="chip bg-stone-100 text-stone-700"><Clock className="h-3 w-3" />{r.eta_minutes} min ({r.prep_minutes} prep + {r.travel_minutes} travel)</span>
+              <span className="chip bg-stone-100 text-stone-700">{r.distance_km} km</span>
+              {!r.is_open && <span className="chip bg-ink text-white">Closed: not taking orders</span>}
+            </div>
+          </div>
+
+          <div className="mt-4 flex items-center justify-between">
+            <p className="flex items-center gap-1.5 text-xs text-stone-500"><Info className="h-3.5 w-3.5" />{data.hidden_unsafe_or_unavailable ? `${data.hidden_unsafe_or_unavailable} dishes hidden for your diet/allergens.` : "Every dish shown fits your profile."}</p>
+            <label className="flex items-center gap-2 text-xs text-stone-600"><input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />Show all dishes</label>
+          </div>
+          {notice && (
+            <div className={`mt-3 rounded-xl px-3 py-2 text-sm ${notice.kind === "ok" ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>
+              {notice.text}
+              {notice.replaceDish && <button className="ml-2 font-semibold underline" onClick={() => add(notice.replaceDish!, true)}>Start a new cart with this</button>}
+            </div>
+          )}
+
+          {Object.entries(groups).map(([cat, dishes]) => (
+            <section key={cat} className="mt-6">
+              <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-stone-500">{cat}</h2>
+              <div className="card divide-y divide-stone-100">
+                {(dishes as any[]).map((d) => (
+                  <div key={d.dish_id} className={`flex gap-4 p-4 ${d.safe_for_you ? "" : "bg-stone-50/60"}`}>
+                    <DishArt name={d.name} src={d.image_url} diet={d.diet_type} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5"><DietMark type={d.diet_type} /><h3 className="font-semibold">{d.name}</h3>{d.jain_friendly && <JainChip />}</div>
+                      {d.description && <p className="mt-0.5 text-xs text-stone-500">{d.description}</p>}
+                      <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs"><span className="font-bold text-ink">{rupees(d.price)}</span><Spice level={d.spice_level} /><span className="text-stone-500">{d.prep_minutes} min prep</span>{d.allergens.length > 0 && <span className="text-stone-500">Contains: {d.allergens.join(", ").replace(/_/g, " ")}</span>}</div>
+                      {!d.safe_for_you && <p className="mt-1 text-xs font-medium text-red-600">{d.blocked_reasons.join(" · ")}</p>}
+                    </div>
+                    <button className="btn-outline h-9 self-center px-3" disabled={!d.safe_for_you || !r.accepting_orders} onClick={() => add(d.dish_id)} aria-label={`Add ${d.name}`}><Plus className="h-4 w-4" />Add</button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+      <aside className="hidden w-[360px] shrink-0 border-l border-stone-200 bg-white lg:block"><CartPanel /></aside>
+    </div>
+  );
+}

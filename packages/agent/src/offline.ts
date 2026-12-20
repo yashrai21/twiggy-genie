@@ -50,8 +50,10 @@ function fmtCart(c: any): string {
 }
 
 function quantityIn(text: string): number | undefined {
-  const t = text.toLowerCase();
-  const m = t.match(/\b(\d{1,2})\s*(?:x|×|plates?|portions?|of|nos?|pieces?)?\b/) ?? t.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|double)\b/);
+  // "the first one" / "that one" name an option, not a quantity.
+  const t = text.toLowerCase().replace(/\b(first|second|third|fourth|fifth|last|that|this|1st|2nd|3rd)\s+one\b/g, " ");
+  const explicit = t.match(/\b(?:make it|make that|change (?:it )?to|set (?:it )?to)\s+(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen)\b/);
+  const m = explicit ?? t.match(/\b(\d{1,2})\s*(?:x|×|plates?|portions?|of|nos?|pieces?)?\b/) ?? t.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|ek|do|teen|double)\b/);
   if (!m) return undefined;
   const n = /^\d+$/.test(m[1]) ? Number(m[1]) : NUM[m[1]];
   return n && n > 0 && n <= 20 ? n : undefined;
@@ -207,7 +209,7 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
   else if (/\b(add|i'?ll take|give me|lena hai|daal do|chahiye)\b/i.test(t) && (ordinalIn(t) || mem.options.length || mem.last_restaurant_id || t.replace(/\badd\b/, "").trim().length > 2)) {
     const ord = ordinalIn(t);
     const replace = /\b(new cart|start (over|a new|fresh))\b/i.test(t);
-    const qty = quantityIn(t.replace(/\b(first|second|third|1st|2nd|3rd)\b/g, "")) ?? 1;
+    const qty = quantityIn(t) ?? 1;
     let chosen: DishOption | undefined;
     if (ord && mem.options.length) chosen = ord === -1 ? mem.options[mem.options.length - 1] : mem.options[ord - 1];
     const nameWords = t.replace(/\b(add|also|and|a|an|the|one|two|three|please|to|my|cart|too|as well|i'?ll take|give me)\b/g, " ").replace(/\d+/g, " ").split(/\s+/).filter((w) => w.length > 2);
