@@ -6,7 +6,7 @@ services:
     name: twiggy-genie
     runtime: docker
     region: singapore    # same region as the Neon database
-    plan: starter        # free instances sleep after inactivity (slow first load); starter stays up
+    plan: free           # no card needed; sleeps after 15 min idle. Switch to starter for always-on.
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
