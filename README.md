@@ -146,6 +146,8 @@ Offline planner, 31 intents, synthetic dev dataset, at commit `4fa422e` (full ta
 |---|---|---|---|---|---|---|
 | **31/31 (100%)** | 0 | 0 / 0 | 0 | 3.77 | 13 / 20 ms | $0 (no LLM) |
 
+The same suite against the **live deployment** (`EVAL_BASE_URL=https://twiggy-genie.onrender.com npm run eval`, Render free instance in Singapore plus Neon Postgres) also passed **31/31 with 0 violations**, with turn latency p50 / p95 of 117 / 606 ms ([evals/results/live-offline.md](evals/results/live-offline.md)).
+
 **Read this with care.** We wrote these intents ourselves and fixed the planner using their failures. The history of those fixes is in [docs/EVALUATION.md](docs/EVALUATION.md#what-the-evals-caught-and-what-we-changed). So this is an in-distribution number, not a blind score. **An LLM-mode run has not been done yet:** no API key was available while building. Run `LLM_PROVIDER=anthropic LLM_API_KEY=… npm run eval` to produce `evals/results/llm-<model>.md`.
 
 ## Tests
