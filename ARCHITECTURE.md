@@ -72,10 +72,12 @@ data/dev        Synthetic dataset (data/official takes precedence when present)
 | `restaurants` | id, name, description, cuisines[], city, area, lat/lng, rating, is_open, opening_hours, avg_prep_minutes, raw JSONB | `raw` keeps the original dataset row |
 | `dishes` | id, restaurant_id, name, description, cuisine, category, diet_type `veg`/`egg`/`nonveg`, jain_friendly, spice_level 0–3, allergens[], price, prep_minutes, is_available, raw | |
 | `carts` | user_id (PK), restaurant_id, **version** | One cart per user, one restaurant per cart. `version` increments on every change. |
-| `cart_items` | user_id, dish_id, quantity (1–20) | |
+| `cart_items` | user_id, dish_id, quantity (1–20), for_user_ids UUID[] | `for_user_ids` is null for the owner's own dishes; a group checkout sets the people each line is for, and pricing checks the line against their profiles |
 | `confirmations` | id `cnf_…`, user_id, cart_version, cart_hash, total, requires_amount_ack, preview JSONB, expires_at, used_at, superseded_at | Issued by `preview_order` |
 | `orders` | id `ord_…`, user_id, restaurant_id, **confirmation_id (unique)**, status (`CHECK`), items JSONB (snapshot), subtotal, delivery_fee, platform_fee, taxes, total, distance_km, prep/travel/eta minutes, delivery_address, cancel_reason, placed_at, updated_at | The items snapshot keeps prices as they were at order time |
 | `order_events` | order_id, status, at, note | Timeline for tracking |
+| `order_ratings` | order_id (PK), user_id, stars 1–5, comment | Delivered orders only |
+| `group_orders` / `group_order_items` | id, **code** (unique), host_user_id, restaurant_id, status, order_id, expires_at / group_id, user_id, dish_id, quantity | Each member's dishes; the host moves them into their cart |
 | `conversations` / `messages` | id, user_id, state JSONB / role, content JSONB | Genie history and gate state (last preview, clarification flag) |
 
 Migrations are plain SQL in `packages/core/src/db/migrations.ts` and are append-only.

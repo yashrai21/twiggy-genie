@@ -263,8 +263,10 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
   /** Three picks for the time of day ("surprise me", "what should I eat?"). */
   const recommend = async () => {
     const meal = mealPeriod(input.user.now);
+    const weather = input.user.weather;
     const picks: DishOption[] = [];
-    for (const hint of meal.hint.split(", ").slice(0, 4)) {
+    // Weather ideas first (rain -> pakora, chai), then the meal period's.
+    for (const hint of [...(weather?.ideas ?? []).slice(0, 2), ...meal.hint.split(", ")].slice(0, 5)) {
       if (picks.length >= 3) break;
       const { args } = parseSearch(hint);
       const r = await call("search_restaurants", { ...args, sort_by: "rating", limit: 3 });
@@ -277,7 +279,7 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
     mem.last_search = { args: { sort_by: "rating" }, avoid: mem.avoid };
     mem.shown_ids = picks.map((p) => p.dish_id);
     emit({ type: "options", options: picks });
-    say(`It's ${meal.label} time (${meal.ist}). My top-rated picks near you:\n${picks.map(fmtDish).join("\n")}\n\nSay "add the first one", or tell me a craving or a budget.`);
+    say(`It's ${meal.label} time (${meal.ist})${weather ? ` and ${weather.description} in ${input.user.city}` : ""}. My top-rated picks near you:\n${picks.map(fmtDish).join("\n")}\n\nSay "add the first one", or tell me a craving or a budget.`);
   };
 
   // 1. Confirming a shown preview.
@@ -301,6 +303,10 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
       if (r.ok) say(`Started a new cart.\n\n${fmtCart(r.data.cart)}`);
       else say(`I couldn't start a new cart: ${r.data?.error?.message ?? "unknown error"}`);
     }
+  }
+  // 2c. Group orders are a web feature; explain how to start one.
+  else if (/\b(group order|order (for|with) (my )?(friends|team|office|flatmates|roommates|colleagues)|split the bill|everyone picks)\b/i.test(t)) {
+    say("Group orders: open a restaurant from **Explore** and tap **Start a group order**, then share the 8-letter code. Each friend signs in and picks their own dishes, checked against *their* diet and allergens, and sees their share of the bill. You move it to your cart and confirm here or on the cart page. Join one from the **Group** tab.");
   }
   // 3. Tracking.
   else if (/\b(track|status|where('?s| is) my (order|food)|kab aayega|kitna time)\b/i.test(t)) {
@@ -442,7 +448,8 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
   // 12. Greeting.
   else if (/^(hi|hello|hey|namaste|hola|yo)\b/i.test(t) && t.length < 20) {
     const meal = mealPeriod(input.user.now);
-    say(`Hi ${input.user.name.split(" ")[0]}! It's ${meal.label} time. Want ${meal.hint.split(", ").slice(0, 3).join(", ")}? Tell me what you feel like, a budget, or how fast you need it.`);
+    const w = input.user.weather;
+    say(`Hi ${input.user.name.split(" ")[0]}! It's ${meal.label} time${w ? `, and ${w.description} in ${input.user.city}` : ""}. Want${w?.ideas.length ? ` ${w.ideas.slice(0, 2).join(" or ")}, or` : ""} ${meal.hint.split(", ").slice(0, 3).join(", ")}? Tell me what you feel like, a budget, or how fast you need it.`);
   }
   // 13. Search (or one clarifying question if there is nothing to go on).
   else {

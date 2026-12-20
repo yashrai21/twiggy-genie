@@ -1,6 +1,6 @@
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, RotateCcw, Star } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { OrderTimeline } from "../components/OrderTimeline";
 import { DishArt, Empty, ErrorNote, Spinner } from "../components/ui";
 import { api, rupees } from "../lib/api";
@@ -13,7 +13,7 @@ const STATUS_STYLE: Record<string, string> = {
 export const StatusChip = ({ s }: { s: string }) => <span className={`chip ${STATUS_STYLE[s] ?? ""}`}>{s.replace(/_/g, " ").toLowerCase()}</span>;
 
 export function Orders() {
-  const { orderEvent } = useLive();
+  const { orderEvent, bumpCart } = useLive();
   const [orders, setOrders] = useState<any[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { api("/api/orders").then((r) => setOrders(r.orders)).catch((e) => setError(e.message)); }, [orderEvent]);
@@ -43,7 +43,7 @@ export function Orders() {
 export function OrderDetail() {
   const { id } = useParams();
   const [params] = useSearchParams();
-  const { orderEvent } = useLive();
+  const { orderEvent, bumpCart } = useLive();
   const [order, setOrder] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -52,6 +52,23 @@ export function OrderDetail() {
   // Fallback refresh in case the live stream drops.
   useEffect(() => { const t = setInterval(() => api(`/api/orders/${id}`).then(setOrder).catch(() => {}), 15000); return () => clearInterval(t); }, [id]);
 
+  const [notice, setNotice] = useState<string | null>(null);
+  const nav = useNavigate();
+  const rate = async (stars: number) => {
+    try { setOrder(await api(`/api/orders/${id}/rating`, { method: "POST", body: { stars, comment: order?.rating?.comment ?? "" } })); setNotice("Thanks for rating!"); } catch (e: any) { setError(e.message); }
+  };
+  const reorder = async (replace_cart = false) => {
+    setBusy(true);
+    try {
+      const r = await api(`/api/orders/${id}/reorder`, { method: "POST", body: { replace_cart } });
+      bumpCart();
+      setNotice(`Added ${r.added.join(", ") || "nothing"} to your cart.${r.skipped.length ? ` Skipped: ${r.skipped.map((s: any) => `${s.name} (${s.reason})`).join("; ")}.` : ""}`);
+      if (r.added.length) nav(`/app/restaurants/${order.restaurant.restaurant_id}`);
+    } catch (e: any) {
+      if (e.code === "CART_RESTAURANT_MISMATCH" && confirm("Your cart has dishes from another restaurant. Replace it with this order?")) { setBusy(false); return reorder(true); }
+      setError(e.message);
+    } finally { setBusy(false); }
+  };
   const cancel = async () => {
     if (!confirm("Cancel this order?")) return;
     setBusy(true);
@@ -71,7 +88,7 @@ export function OrderDetail() {
           </div>
           {order.status !== "CANCELLED" && order.status !== "DELIVERED" && <p className="mt-3 text-3xl font-extrabold text-brand-600">{order.minutes_remaining} min <span className="text-base font-semibold text-stone-500">to go</span></p>}
           <p className="mt-1 text-xs text-stone-400">ETA {order.eta_minutes} min = {order.prep_minutes} min prep + {order.travel_minutes} min ride ({order.distance_km} km){order.simulator_time_scale !== 1 ? ` · demo clock runs ${Math.round(1 / order.simulator_time_scale)}× faster` : ""}</p>
-          <ul className="mt-5 space-y-1.5 text-sm">{order.items.map((i: any) => <li key={i.dish_id} className="flex justify-between"><span>{i.quantity}× {i.name}</span><span>{rupees(i.line_total)}</span></li>)}</ul>
+          <ul className="mt-5 space-y-1.5 text-sm">{order.items.map((i: any) => <li key={i.dish_id} className="flex justify-between"><span>{i.quantity}× {i.name}{i.for_names ? <span className="text-stone-400"> · for {i.for_names.join(", ")}</span> : null}</span><span>{rupees(i.line_total)}</span></li>)}</ul>
           <div className="mt-3 space-y-1 border-t border-stone-200 pt-3 text-sm text-stone-600">
             <div className="flex justify-between"><span>Delivery</span><span>{rupees(order.delivery_fee)}</span></div>
             <div className="flex justify-between"><span>Platform fee + GST</span><span>{rupees(order.platform_fee + order.taxes)}</span></div>
@@ -79,7 +96,23 @@ export function OrderDetail() {
           </div>
           <p className="mt-3 text-xs text-stone-500">Delivering to {order.delivery_address}</p>
           {error && <div className="mt-3"><ErrorNote>{error}</ErrorNote></div>}
-          {order.cancellable && <button className="btn-outline mt-4 text-red-600" disabled={busy} onClick={cancel}>Cancel order</button>}
+          {notice && <p className="mt-3 rounded-xl bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</p>}
+          <div className="mt-4 flex flex-wrap gap-2">
+            {order.cancellable && <button className="btn-outline text-red-600" disabled={busy} onClick={cancel}>Cancel order</button>}
+            {order.status !== "PLACED" && order.status !== "ACCEPTED" && <button className="btn-outline" disabled={busy} onClick={() => reorder()}><RotateCcw className="h-4 w-4" />Order again</button>}
+          </div>
+          {order.can_rate && (
+            <div className="mt-5 rounded-xl bg-stone-50 p-4">
+              <p className="text-sm font-semibold">{order.rating ? "Your rating" : "How was it?"}</p>
+              <div className="mt-1 flex gap-1" role="radiogroup" aria-label="Rate this order">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button key={n} role="radio" aria-checked={order.rating?.stars === n} aria-label={`${n} star${n > 1 ? "s" : ""}`} onClick={() => rate(n)} className="p-0.5 transition hover:scale-110">
+                    <Star className={`h-7 w-7 ${n <= (order.rating?.stars ?? 0) ? "fill-amber-400 text-amber-400" : "text-stone-300"}`} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
         <div className="card p-5"><h2 className="mb-4 font-bold">Live status</h2><OrderTimeline order={order} /></div>
       </div>

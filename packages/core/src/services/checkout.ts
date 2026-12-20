@@ -116,7 +116,7 @@ export class CheckoutService {
 
       const prep = Math.max(...priced.lines.map((l) => l.dish.prep_minutes));
       const orderId = newOrderId();
-      const items = priced.lines.map((l) => ({ dish_id: l.dish.id, name: l.dish.name, unit_price: l.dish.price, quantity: l.quantity, line_total: l.dish.price * l.quantity, diet_type: l.dish.diet_type, allergens: l.dish.allergens }));
+      const items = priced.lines.map((l) => ({ dish_id: l.dish.id, name: l.dish.name, unit_price: l.dish.price, quantity: l.quantity, line_total: l.dish.price * l.quantity, diet_type: l.dish.diet_type, allergens: l.dish.allergens, ...(l.for_names ? { for_names: l.for_names, for_self: l.for_self } : {}) }));
       await q.query(
         `INSERT INTO orders (id,user_id,restaurant_id,confirmation_id,status,items,subtotal,delivery_fee,platform_fee,taxes,total,distance_km,prep_minutes,travel_minutes,eta_minutes,delivery_address)
          VALUES ($1,$2,$3,$4,'PLACED',$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
@@ -124,6 +124,9 @@ export class CheckoutService {
          v.distance_km ?? 0, prep, (v.eta_minutes ?? prep) - prep, v.eta_minutes ?? prep, user.address || user.city],
       );
       await q.query(`INSERT INTO order_events (order_id,status,note) VALUES ($1,'PLACED','Order placed')`, [orderId]);
+      if (lines.some((l) => l.for_user_ids?.length)) {
+        await q.query(`UPDATE group_orders SET status='ordered', order_id=$1 WHERE host_user_id=$2 AND status='in_cart'`, [orderId, user.id]);
+      }
       await q.query(`UPDATE confirmations SET used_at=now() WHERE id=$1`, [conf.id]);
       await q.query(`DELETE FROM cart_items WHERE user_id=$1`, [user.id]);
       await q.query(`UPDATE carts SET version=version+1, restaurant_id=NULL, updated_at=now() WHERE user_id=$1`, [user.id]);

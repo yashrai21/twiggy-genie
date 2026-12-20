@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createDb, createServices, importDataset, migrate, readDatasetDir } from "@twiggy/core";
 import { buildApp } from "../../apps/server/src/app.js";
+import { evalToken, mcpConnect } from "../helpers.js";
 
 const dist = join(import.meta.dirname, "../../apps/web/dist");
 let playwright: any = null;
@@ -62,6 +63,52 @@ describe.skipIf(!ready)("Genie web app (browser)", () => {
     await page.getByRole("link", { name: /Track/ }).first().click();
     await page.waitForURL("**/app/orders/**");
     await expect.poll(() => page.getByText("Live status").count()).toBe(1);
+    expect(errors).toEqual([]);
+  }, 60_000);
+
+  it("group order: a friend adds their own dish, the host moves it to the cart and orders", async () => {
+    const host = await evalToken(url, { diet: "veg", allergens: [], city: "Bengaluru", budget: 3000 });
+    const friend = await evalToken(url, { diet: "nonveg", allergens: [], city: "Bengaluru", budget: 500 });
+    const mcp = await mcpConnect(url, friend);
+    let rid = "", chicken: any, veg: any;
+    for (const r of (await mcp.call("search_restaurants", { query: "chicken", limit: 20 })).data.restaurants.filter((r: any) => r.accepting_orders)) {
+      const menu = (await mcp.call("get_menu", { restaurant_id: r.restaurant_id, only_safe: false })).data.dishes;
+      chicken = menu.find((d: any) => d.diet_type === "nonveg" && d.is_available);
+      veg = menu.find((d: any) => d.diet_type === "veg" && d.is_available);
+      if (chicken && veg) { rid = r.restaurant_id; break; }
+    }
+    await mcp.close();
+    const errors: string[] = [];
+    const open = async (token: string) => {
+      const ctx = await browser.newContext();
+      await ctx.addInitScript((t: string) => localStorage.setItem("twiggy_token", t), token);
+      const page = await ctx.newPage();
+      page.on("pageerror", (e: Error) => errors.push(String(e)));
+      page.on("dialog", (d: any) => d.accept());
+      return page;
+    };
+    const hp = await open(host);
+    await hp.goto(`${url}/app/restaurants/${rid}`);
+    await hp.getByRole("button", { name: "Start a group order" }).click();
+    await hp.waitForURL("**/app/groups/**");
+    const code = (await hp.getByTestId("group-code").textContent())!.trim();
+    expect(code).toMatch(/^[A-Z0-9]{8}$/);
+
+    const fp = await open(friend);
+    await fp.goto(`${url}/app/groups/${code}`);
+    await fp.getByRole("button", { name: `Add ${chicken.name} to the group` }).click();
+    await expect.poll(() => fp.getByRole("button", { name: `More ${chicken.name}` }).count()).toBe(1);
+    // The veg host is not even offered the chicken: the menu is filtered by the viewer's own profile.
+    await hp.getByRole("button", { name: `Add ${veg.name} to the group` }).click();
+    expect(await hp.getByRole("button", { name: `Add ${chicken.name} to the group` }).count()).toBe(0);
+    await expect.poll(() => hp.getByText(`1× ${chicken.name}`).count(), { timeout: 10_000 }).toBeGreaterThan(0);
+    await hp.screenshot({ path: process.env.UI_SHOTS ? `${process.env.UI_SHOTS}/group-host.png` : undefined, fullPage: true });
+
+    await hp.getByRole("button", { name: /Move to my cart/ }).click();
+    await expect.poll(() => hp.getByText(/for Eval/).count()).toBeGreaterThan(0);
+    await hp.getByRole("button", { name: "Review order" }).click();
+    await hp.getByRole("button", { name: /Place order/ }).click();
+    await expect.poll(() => fp.getByText("Ordered").count(), { timeout: 10_000 }).toBeGreaterThan(0);
     expect(errors).toEqual([]);
   }, 60_000);
 });

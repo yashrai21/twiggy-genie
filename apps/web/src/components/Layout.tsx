@@ -1,4 +1,4 @@
-import { ClipboardList, Compass, LogOut, MessageCircle, Sparkles, User } from "lucide-react";
+import { ClipboardList, Compass, LogOut, MessageCircle, Sparkles, User, Users } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
 import { useAuth } from "../lib/auth";
 import { useLive } from "../lib/live";
@@ -7,6 +7,7 @@ const NAV = [
   { to: "/app/chat", label: "Genie", icon: MessageCircle },
   { to: "/app/explore", label: "Explore", icon: Compass },
   { to: "/app/orders", label: "Orders", icon: ClipboardList },
+  { to: "/app/groups", label: "Group", icon: Users },
   { to: "/app/profile", label: "Profile", icon: User },
 ];
 
@@ -44,7 +45,7 @@ export function AppLayout() {
       </aside>
       <header className="flex items-center justify-between border-b border-stone-200 bg-white px-4 py-3 md:hidden"><Logo small /><button className="btn-ghost p-2" aria-label="Log out" onClick={logout}><LogOut className="h-4 w-4" /></button></header>
       <main className="min-h-0 flex-1 overflow-y-auto"><Outlet /></main>
-      <nav className="grid grid-cols-4 border-t border-stone-200 bg-white md:hidden" aria-label="Main mobile">
+      <nav className="grid grid-cols-5 border-t border-stone-200 bg-white md:hidden" aria-label="Main mobile">
         {NAV.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${isActive ? "text-brand-600" : "text-stone-500"}`}><Icon className="h-5 w-5" />{label}</NavLink>
         ))}

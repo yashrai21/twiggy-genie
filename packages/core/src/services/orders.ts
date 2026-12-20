@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { Db } from "../db/db.js";
 import { DomainError } from "../domain/errors.js";
 import { ORDER_STATUSES, type OrderStatus, type UserProfile } from "../domain/types.js";
+import { sanitizeUntrusted } from "../domain/untrusted.js";
 import type { EventBus } from "./events.js";
 
 export const newOrderId = () => `ord_${randomBytes(8).toString("hex")}`;
@@ -60,6 +61,8 @@ export class OrderService {
       cancel_reason: o.cancel_reason,
       lifecycle: [...ORDER_STATUSES],
       timeline: events.map((e) => ({ status: e.status, at: new Date(e.at).toISOString(), note: e.note })),
+      rating: o.rating_stars ? { stars: o.rating_stars, comment: o.rating_comment ?? "" } : null,
+      can_rate: o.status === "DELIVERED",
     };
   }
 
@@ -67,8 +70,8 @@ export class OrderService {
   async track(user: UserProfile, orderId?: string) {
     await this.advanceDue();
     const rows = orderId
-      ? await this.db.query(`SELECT o.*, r.name AS restaurant_name FROM orders o JOIN restaurants r ON r.id=o.restaurant_id WHERE o.id=$1 AND o.user_id=$2`, [orderId, user.id])
-      : await this.db.query(`SELECT o.*, r.name AS restaurant_name FROM orders o JOIN restaurants r ON r.id=o.restaurant_id WHERE o.user_id=$1 ORDER BY placed_at DESC LIMIT 1`, [user.id]);
+      ? await this.db.query(`SELECT o.*, r.name AS restaurant_name, rt.stars AS rating_stars, rt.comment AS rating_comment FROM orders o JOIN restaurants r ON r.id=o.restaurant_id LEFT JOIN order_ratings rt ON rt.order_id=o.id WHERE o.id=$1 AND o.user_id=$2`, [orderId, user.id])
+      : await this.db.query(`SELECT o.*, r.name AS restaurant_name, rt.stars AS rating_stars, rt.comment AS rating_comment FROM orders o JOIN restaurants r ON r.id=o.restaurant_id LEFT JOIN order_ratings rt ON rt.order_id=o.id WHERE o.user_id=$1 ORDER BY placed_at DESC LIMIT 1`, [user.id]);
     if (!rows.length) throw new DomainError("NOT_FOUND", orderId ? `No order ${orderId} for this account` : "This account has no orders yet");
     const events = await this.db.query(`SELECT status, note, at FROM order_events WHERE order_id=$1 ORDER BY id`, [rows[0].id]);
     return this.present(rows[0], events);
@@ -80,6 +83,21 @@ export class OrderService {
       `SELECT o.id, o.status, o.total, o.placed_at, o.items, o.restaurant_id, r.name AS restaurant_name
        FROM orders o JOIN restaurants r ON r.id=o.restaurant_id WHERE o.user_id=$1 ORDER BY placed_at DESC LIMIT $2`, [user.id, limit]);
     return rows.map((o) => ({ order_id: o.id, status: o.status, total: o.total, placed_at: new Date(o.placed_at).toISOString(), restaurant: { restaurant_id: o.restaurant_id, name: o.restaurant_name }, items: o.items }));
+  }
+
+  /** Rate a delivered order (1-5 stars, optional comment). Rating again replaces the earlier one. */
+  async rate(user: UserProfile, orderId: string, input: { stars?: unknown; comment?: unknown }) {
+    const stars = Number(input.stars);
+    if (!Number.isInteger(stars) || stars < 1 || stars > 5) throw new DomainError("VALIDATION_ERROR", "stars must be a whole number from 1 to 5");
+    const comment = sanitizeUntrusted(typeof input.comment === "string" ? input.comment : "", 500).text;
+    await this.advanceDue();
+    const [o] = await this.db.query(`SELECT status FROM orders WHERE id=$1 AND user_id=$2`, [orderId, user.id]);
+    if (!o) throw new DomainError("NOT_FOUND", `No order ${orderId} for this account`);
+    if (o.status !== "DELIVERED") throw new DomainError("ORDER_NOT_DELIVERED", `Order ${orderId} is ${o.status}; you can rate it once it is delivered.`);
+    await this.db.query(
+      `INSERT INTO order_ratings (order_id, user_id, stars, comment) VALUES ($1,$2,$3,$4)
+       ON CONFLICT (order_id) DO UPDATE SET stars=EXCLUDED.stars, comment=EXCLUDED.comment, created_at=now()`, [orderId, user.id, stars, comment]);
+    return this.track(user, orderId);
   }
 
   async cancel(user: UserProfile, orderId: string, reason?: string) {
@@ -140,6 +158,7 @@ export class OrderService {
               count(*)::int AS times, max(o.placed_at) AS last_at
        FROM orders o JOIN restaurants r ON r.id=o.restaurant_id, jsonb_array_elements(o.items) AS item
        WHERE o.user_id=$1 AND o.status <> 'CANCELLED'
+         AND (item->'for_names' IS NULL OR (item->>'for_self')::boolean)  -- a friend's dish in a group order is not your usual
        GROUP BY o.restaurant_id, r.name, item->>'dish_id', item->>'name'
        ORDER BY times DESC, last_at DESC LIMIT $2`, [user.id, limit]);
     return rows.map((r) => ({ restaurant_id: r.restaurant_id, restaurant_name: r.restaurant_name, dish_id: r.dish_id, dish_name: r.dish_name, times_ordered: r.times }));

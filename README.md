@@ -152,8 +152,9 @@ Every item marked ✅ is covered by automated tests or by the browser walkthroug
 | **G3** | Live tracking over SSE | ✅ | `/api/events`; order page timeline; cart panel also updates when you order from Claude Desktop |
 | Bonus | Voice in and out | ✅ | Web Speech API mic and spoken replies (browser support varies) |
 | Bonus | Hinglish | ✅ partial | The LLM prompt replies in Hinglish; the offline planner understands common words and phrases (*chahiye, teekha, jaldi, sasta, kuch aur dikhao, 300 ke andar*, …) |
-| Bonus | Time-of-day suggestions | ✅ | Meal period in IST goes into the prompt; "surprise me" returns top-rated picks for that meal |
-| Bonus | Group orders, weather | ❌ | Not built |
+| Bonus | Time-of-day and weather suggestions | ✅ | Meal period in IST, plus current weather from Open-Meteo (free, no key; rain → chai and pakora, heat → lassi and cold coffee). Weather goes into the prompt, the chat page's suggestion chips and "surprise me". If Open-Meteo is unreachable or `WEATHER=off`, it falls back to time of day and shows no weather. Unit-tested with recorded responses. |
+| Bonus | Group orders | ✅ | Start one from any restaurant page and share the 8-letter code. Each friend picks with their own account, **checked against their own diet and allergens**, and sees their bill share. The host moves it to their cart and confirms through the normal preview → yes path, which re-checks every line against the right person's profile ([docs/API.md](docs/API.md#group-orders-bonus)). |
+| Extra | Reorder and ratings | ✅ | "Order again" re-adds a past order (re-checked; unsafe dishes skipped with a reason). Delivered orders can be rated 1–5 stars. |
 
 ## Eval results
 

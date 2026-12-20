@@ -1,6 +1,6 @@
-import { ArrowLeft, Clock, Info, Plus, ShieldAlert, Star } from "lucide-react";
+import { ArrowLeft, Clock, Info, Plus, ShieldAlert, Star, Users } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { CartPanel } from "../components/CartPanel";
 import { DietMark, DishArt, ErrorNote, JainChip, Spice, Spinner } from "../components/ui";
 import { api, rupees } from "../lib/api";
@@ -9,6 +9,7 @@ import { useLive } from "../lib/live";
 export default function Restaurant() {
   const { id } = useParams();
   const { bumpCart } = useLive();
+  const nav = useNavigate();
   const [data, setData] = useState<any>(null);
   const [showAll, setShowAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +27,11 @@ export default function Restaurant() {
     } catch (e: any) {
       setNotice({ kind: "err", text: e.message, replaceDish: e.code === "CART_RESTAURANT_MISMATCH" ? dish_id : undefined });
     }
+  };
+
+  const startGroup = async () => {
+    try { const g = await api("/api/groups", { method: "POST", body: { restaurant_id: id } }); nav(`/app/groups/${g.code}`); }
+    catch (e: any) { setNotice({ kind: "err", text: e.message }); }
   };
 
   if (error) return <div className="p-6"><ErrorNote>{error}</ErrorNote></div>;
@@ -50,6 +56,9 @@ export default function Restaurant() {
               <span className="chip bg-stone-100 text-stone-700">{r.distance_km} km</span>
               {!r.is_open && <span className="chip bg-ink text-white">Closed: not taking orders</span>}
             </div>
+            {r.accepting_orders && (
+              <button className="btn-outline mt-4" onClick={startGroup}><Users className="h-4 w-4" />Start a group order</button>
+            )}
           </div>
 
           <div className="mt-4 flex items-center justify-between">

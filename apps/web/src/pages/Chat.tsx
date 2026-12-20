@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { Bot, Mic, MicOff, Plus, Send, ShoppingBag, Volume2, VolumeX } from "lucide-react";
+import { Bot, Clock, CloudSun, Mic, MicOff, Plus, Send, ShoppingBag, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { CartPanel } from "../components/CartPanel";
@@ -22,12 +22,10 @@ interface UiMessage {
 
 const CONVO_KEY = "genie_conversation";
 
-function suggestions(hour: number, usual: any[]) {
-  const base = hour < 11 ? ["Something light for breakfast under ₹150", "Filter coffee and a masala dosa"]
-    : hour < 16 ? ["Veg thali-style lunch under ₹300", "Biryani that arrives in 35 minutes"]
-    : hour < 19 ? ["Spicy chaat under ₹150", "Momos and a cold coffee"]
-    : ["Something spicy under ₹300 in 30 minutes", "Paneer dinner for two under ₹700"];
-  return [...(usual[0] ? [`My usual from ${usual[0].restaurant_name}`] : []), ...base, "Track my order"];
+const FALLBACK_PROMPTS = ["Something spicy under ₹300 in 30 minutes", "Filter coffee and a masala dosa", "Surprise me"];
+
+function suggestions(prompts: string[] | undefined, usual: any[]) {
+  return [...(usual[0] ? [`My usual from ${usual[0].restaurant_name}`] : []), ...(prompts ?? FALLBACK_PROMPTS), "Track my order"];
 }
 
 /** Rebuild chat bubbles from stored provider-neutral messages. */
@@ -64,9 +62,10 @@ export default function Chat() {
   const [speak, setSpeak] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const recRef = useRef<any>(null);
-  const chips = useMemo(() => suggestions(new Date().getHours(), usual), [usual]);
+  const [ideas, setIdeas] = useState<any>(null);
+  const chips = useMemo(() => suggestions(ideas?.prompts, usual), [ideas, usual]);
 
-  useEffect(() => { api("/api/meta").then(setMeta).catch(() => {}); }, []);
+  useEffect(() => { api("/api/meta").then(setMeta).catch(() => {}); api("/api/suggestions").then(setIdeas).catch(() => {}); }, []);
   useEffect(() => {
     if (!conversation) return;
     api(`/api/conversations/${conversation}`).then((c) => setMessages(fromHistory(c.messages))).catch(() => { localStorage.removeItem(CONVO_KEY); setConversation(null); });
@@ -160,6 +159,12 @@ export default function Chat() {
                 <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-200"><Bot className="h-7 w-7" /></div>
                 <h2 className="text-2xl font-extrabold">What are you craving, {user?.name.split(" ")[0]}?</h2>
                 <p className="mt-1 text-sm text-stone-500">Say it the way you'd tell a friend. I'll check your diet and allergens on every dish.</p>
+                {ideas && (
+                  <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-200" data-testid="context-badge">
+                    {ideas.weather ? <CloudSun className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />}
+                    {ideas.meal.label} · {ideas.meal.ist}{ideas.weather ? ` · ${ideas.weather.description} in ${user?.city}` : ""}
+                  </p>
+                )}
                 <div className="mt-6 flex flex-wrap justify-center gap-2">
                   {chips.map((c) => <button key={c} onClick={() => send(c)} className="chip border border-stone-200 bg-white px-3.5 py-2 text-sm text-stone-700 shadow-sm transition hover:border-brand-300 hover:text-brand-700">{c}</button>)}
                 </div>

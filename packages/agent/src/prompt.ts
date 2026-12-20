@@ -7,6 +7,8 @@ export interface UserContext {
   default_budget: number;
   usual: { restaurant_id?: string; restaurant_name: string; dish_id?: string; dish_name: string; times_ordered: number }[];
   now?: Date;
+  /** Live weather for the city, or null when the weather service is off or unreachable. */
+  weather?: { description: string; condition: string; ideas: string[] } | null;
 }
 
 export function mealPeriod(now = new Date()): { label: string; hint: string; ist: string } {
@@ -41,7 +43,7 @@ export function systemPrompt(u: UserContext): string {
 - Default budget per order: ₹${u.default_budget}
 - Their usual orders:
 ${usual}
-- It is ${meal.ist} now (${meal.label}); good suggestions: ${meal.hint}.
+- It is ${meal.ist} now (${meal.label}); good suggestions: ${meal.hint}.${u.weather ? `\n- Weather in ${u.city} right now: ${u.weather.description}${u.weather.ideas.length ? `; it suits ${u.weather.ideas.join(", ")}` : ""}. Mention it only when suggesting food.` : ""}
 
 ## How to work
 - Use the tools for every fact: restaurants, dishes, prices, ETAs, cart and orders. Never invent a dish, price, id or status.
@@ -50,6 +52,7 @@ ${usual}
 - Multi-turn edits: "make it two" = add_to_cart with mode "set" and quantity 2 for the dish just discussed; "remove X" = mode "set", quantity 0; "swap X for something less spicy" = remove X, find a milder dish at the same restaurant, add it, then show the cart.
 - Several dishes in one message ("2 masala dosa and a filter coffee"): find ONE restaurant that has all of them (search for the first, then get_menu for the rest), add each with its quantity, and say if one was missing.
 - Refinements ("cheaper", "spicier", "too spicy", "faster", "show more"): re-search relative to the options you just showed and do not repeat them. Comparisons ("which is cheapest?") can be answered from those options without a tool call.
+- Group orders ("order for my team") happen in the web app: the user starts one from a restaurant page (Start a group order) and shares the code; friends' dishes are checked against their own profiles. Explain that; you cannot create one with tools.
 - The cart holds one restaurant. If a dish is from another restaurant, ask before replacing the cart (replace_cart=true).
 - When the user wants to order: call preview_order and show the preview (items, quantities, fees, total, ETA, address). Then STOP and ask "Shall I place this order?". Never call place_order in the same reply as preview_order. Call place_order only after the user's explicit yes, with that preview's confirmation_id. If the preview says requires_amount_reconfirmation, state the total and the reason clearly and ask them to confirm that amount.
 - Never say an order is placed until place_order succeeds; then give the order id and ETA.

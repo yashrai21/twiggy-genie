@@ -6,7 +6,7 @@ import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { McpToolClient, providerFromEnv, runGenieTurn, type AgentMessage, type GenieState, type LlmProvider } from "@twiggy/agent";
+import { McpToolClient, mealPeriod, providerFromEnv, runGenieTurn, type AgentMessage, type GenieState, type LlmProvider } from "@twiggy/agent";
 import { DomainError, HTTP_STATUS, type Services, type UserProfile } from "@twiggy/core";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import { buildMcpServer, TOOL_NAMES } from "./mcp.js";
@@ -100,6 +100,30 @@ export async function buildApp(opts: AppOptions) {
     const { token_id, token_kind, ...user } = u;
     return { user, usual: await services.orders.usual(u) };
   });
+  // Bonus: time-of-day and weather suggestions for the chat page.
+  app.get("/api/suggestions", async (req) => {
+    const u = await auth(req);
+    const meal = mealPeriod();
+    const weather = await services.weather.forCity(u.city);
+    const byWeather: Record<string, string[]> = {
+      rain: ["Chai and pakora for the rain", "Hot soup under ₹200"],
+      hot: ["Something cold: lassi or cold coffee", "A light salad under ₹250"],
+      cold: ["Hot soup under ₹200", "Paratha and chai"],
+      pleasant: [],
+    };
+    const byMeal: Record<string, string[]> = {
+      breakfast: ["Something light for breakfast under ₹150", "Filter coffee and a masala dosa"],
+      lunch: ["Veg thali-style lunch under ₹300", "Biryani that arrives in 35 minutes"],
+      "evening snacks": ["Spicy chaat under ₹150", "Momos and a cold coffee"],
+      dinner: ["Something spicy under ₹300 in 30 minutes", "Paneer dinner for two under ₹700"],
+      "late night": ["Rolls that arrive in 30 minutes", "Something sweet under ₹200"],
+    };
+    return {
+      meal: { label: meal.label, ist: meal.ist },
+      weather: weather ? { description: weather.description, condition: weather.condition, temp_c: weather.temp_c, source: weather.source } : null,
+      prompts: [...(weather ? byWeather[weather.condition] : []), ...(byMeal[meal.label] ?? []), "Surprise me"].slice(0, 4),
+    };
+  });
   app.patch("/api/me", async (req) => ({ user: await services.auth.updateProfile((await auth(req)).id, req.body) }));
   app.get("/api/me/tokens", async (req) => ({ tokens: await services.auth.listTokens((await auth(req)).id) }));
   app.post("/api/me/tokens", async (req, reply) => {
@@ -136,6 +160,40 @@ export async function buildApp(opts: AppOptions) {
   app.post("/api/checkout/place", async (req) => services.checkout.place(await auth(req), req.body as any));
   app.get("/api/orders", async (req) => ({ orders: await services.orders.list(await auth(req)) }));
   app.get("/api/orders/:id", async (req) => services.orders.track(await auth(req), (req.params as any).id));
+  app.post("/api/orders/:id/rating", async (req) => services.orders.rate(await auth(req), (req.params as any).id, (req.body as any) ?? {}));
+  // Reorder: adds a past order's dishes back to the cart. Each is re-checked; anything no longer
+  // safe or available is skipped and reported. replace_cart must be explicit, as in add_to_cart.
+  app.post("/api/orders/:id/reorder", async (req) => {
+    const u = await auth(req);
+    const order = await services.orders.track(u, (req.params as any).id);
+    const replace = (req.body as any)?.replace_cart === true;
+    const added: string[] = [];
+    const skipped: { name: string; reason: string }[] = [];
+    let cart: any = null;
+    for (const it of order.items as any[]) {
+      if (it.for_names && !it.for_self) { skipped.push({ name: it.name, reason: `It was for ${it.for_names.join(", ")} in a group order` }); continue; }
+      try {
+        const r = await services.cart.add(u, { dish_id: it.dish_id, quantity: it.quantity, mode: "add", replace_cart: replace && !added.length }, "reorder");
+        added.push(`${it.quantity}× ${it.name}`);
+        cart = r.cart;
+      } catch (err) {
+        if (err instanceof DomainError && err.code === "CART_RESTAURANT_MISMATCH" && !added.length) throw err;
+        skipped.push({ name: it.name, reason: err instanceof Error ? err.message : String(err) });
+      }
+    }
+    return { added, skipped, cart: cart ?? (await services.cart.view(u)) };
+  });
+
+  // ---------------- Group orders (bonus) ----------------
+  app.post("/api/groups", async (req) => services.groups.create(await auth(req), String((req.body as any)?.restaurant_id ?? "")));
+  app.get("/api/groups", async (req) => ({ groups: await services.groups.listMine(await auth(req)) }));
+  app.get("/api/groups/:code", async (req) => services.groups.view(await auth(req), (req.params as any).code));
+  app.put("/api/groups/:code/items", async (req) => {
+    const b = (req.body as any) ?? {};
+    return services.groups.setItem(await auth(req), (req.params as any).code, { dish_id: String(b.dish_id ?? ""), quantity: b.quantity });
+  });
+  app.post("/api/groups/:code/checkout", async (req) => ({ cart: await services.groups.moveToCart(await auth(req), (req.params as any).code) }));
+  app.post("/api/groups/:code/cancel", async (req) => services.groups.cancel(await auth(req), (req.params as any).code));
   app.post("/api/orders/:id/cancel", async (req) => services.orders.cancel(await auth(req), (req.params as any).id, (req.body as any)?.reason));
 
   // ---------------- Live events (SSE): cart + order updates, from any client incl. Claude Desktop ----------------
@@ -183,10 +241,10 @@ export async function buildApp(opts: AppOptions) {
     let mcp: McpToolClient | null = null;
     try {
       mcp = await McpToolClient.connect(`${(opts.selfUrl ?? defaultSelfUrl)()}/mcp`, bearer(req)!);
-      const usual = await services.orders.usual(u);
+      const [usual, weather] = await Promise.all([services.orders.usual(u), services.weather.forCity(u.city)]);
       const out = await runGenieTurn({
         mcp, llm, history, state: (convo.state ?? {}) as GenieState, userText: message, emit: send,
-        user: { name: u.name, city: u.city, address: u.address, diet: u.diet, allergens: u.allergens, default_budget: u.default_budget, usual },
+        user: { name: u.name, city: u.city, address: u.address, diet: u.diet, allergens: u.allergens, default_budget: u.default_budget, usual, weather },
       });
       await services.db.tx(async (q) => {
         for (const m of out.messages) await q.query(`INSERT INTO messages (conversation_id, role, content) VALUES ($1,$2,$3)`, [convo.id, m.role, JSON.stringify(m)]);

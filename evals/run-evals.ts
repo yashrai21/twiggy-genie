@@ -45,6 +45,9 @@ interface Intent {
 }
 interface Turn { user: string; text: string; events: any[]; metrics: any | null; error?: string }
 
+// Weather only flavours suggestions; keep in-process runs deterministic.
+process.env.WEATHER ??= "off";
+
 // ---------- args ----------
 const argv = process.argv.slice(2);
 const arg = (name: string) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : undefined; };

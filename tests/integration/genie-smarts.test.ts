@@ -102,3 +102,33 @@ describe("Genie offline planner: richer requests", () => {
     for (const o of c2.options ?? []) expect(o.dish_id).not.toBe(order.items[0].dish_id);
   });
 });
+
+describe("weather-aware suggestions", () => {
+  let t: Awaited<ReturnType<typeof startTestApp>>;
+  beforeAll(async () => {
+    const { WeatherService } = await import("@twiggy/core");
+    const weather = new WeatherService({ enabled: true, fetch: async () => ({ ok: true, status: 200, json: async () => ({ current: { temperature_2m: 23, precipitation: 3, weather_code: 63 } }) }) });
+    t = await startTestApp({ llm: null, weather });
+  });
+  afterAll(async () => { await t.close(); });
+
+  it("/api/suggestions and 'surprise me' use the rain", async () => {
+    const tok = await signup(t.url, "rain@example.com");
+    const s = await (await fetch(`${t.url}/api/suggestions`, { headers: { authorization: `Bearer ${tok}` } })).json() as any;
+    expect(s.weather).toMatchObject({ condition: "rain", temp_c: 23, source: "open-meteo" });
+    expect(s.prompts[0]).toMatch(/rain/i);
+    const c = await chat(t.url, tok, "surprise me");
+    expect(c.text).toMatch(/rainy, 23°C in Bengaluru/);
+    expect(c.tools[0].args.query).toBe("pakora");
+  });
+
+  it("without weather, suggestions fall back to the time of day", async () => {
+    const plain = await startTestApp({ llm: null });
+    try {
+      const tok = await signup(plain.url, "noweather@example.com");
+      const s = await (await fetch(`${plain.url}/api/suggestions`, { headers: { authorization: `Bearer ${tok}` } })).json() as any;
+      expect(s.weather).toBeNull();
+      expect(s.prompts.length).toBeGreaterThan(1);
+    } finally { await plain.close(); }
+  });
+});

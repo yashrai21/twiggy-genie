@@ -9,6 +9,7 @@ import { LiveProvider } from "./lib/live";
 import { Login, Signup } from "./pages/Auth";
 import Chat from "./pages/Chat";
 import Explore from "./pages/Explore";
+import Group, { Groups } from "./pages/Group";
 import Landing from "./pages/Landing";
 import { OrderDetail, Orders } from "./pages/Orders";
 import Profile from "./pages/Profile";
@@ -36,6 +37,8 @@ createRoot(document.getElementById("root")!).render(
               <Route path="restaurants/:id" element={<Restaurant />} />
               <Route path="orders" element={<Orders />} />
               <Route path="orders/:id" element={<OrderDetail />} />
+              <Route path="groups" element={<Groups />} />
+              <Route path="groups/:code" element={<Group />} />
               <Route path="profile" element={<Profile />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

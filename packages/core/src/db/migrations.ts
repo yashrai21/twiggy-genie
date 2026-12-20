@@ -160,6 +160,43 @@ CREATE TABLE messages (
 CREATE INDEX messages_conversation_idx ON messages(conversation_id, id);
 `,
   },
+  {
+    id: "002_ratings_groups",
+    sql: `
+CREATE TABLE order_ratings (
+  order_id    TEXT PRIMARY KEY REFERENCES orders(id) ON DELETE CASCADE,
+  user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  stars       INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
+  comment     TEXT NOT NULL DEFAULT '',
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Group orders: friends add dishes, each checked against their own profile; the host checks out.
+CREATE TABLE group_orders (
+  id            TEXT PRIMARY KEY,
+  code          TEXT NOT NULL UNIQUE,
+  host_user_id  UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  restaurant_id TEXT NOT NULL REFERENCES restaurants(id),
+  status        TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','in_cart','ordered','cancelled')),
+  order_id      TEXT REFERENCES orders(id),
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at    TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX group_orders_host_idx ON group_orders(host_user_id, created_at DESC);
+CREATE TABLE group_order_items (
+  group_id  TEXT NOT NULL REFERENCES group_orders(id) ON DELETE CASCADE,
+  user_id   UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  dish_id   TEXT NOT NULL REFERENCES dishes(id),
+  quantity  INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 20),
+  added_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (group_id, user_id, dish_id)
+);
+
+-- Who a cart line is for. NULL means the cart owner; a group checkout sets the members.
+-- The order path checks each line against these people's profiles.
+ALTER TABLE cart_items ADD COLUMN for_user_ids UUID[];
+`,
+  },
 ];
 
 export async function migrate(db: Db): Promise<string[]> {

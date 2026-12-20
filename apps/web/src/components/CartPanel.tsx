@@ -52,7 +52,7 @@ export function CartPanel({ compact = false }: { compact?: boolean }) {
                   <DishArt name={i.name} size="sm" diet={i.diet_type} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5"><DietMark type={i.diet_type} /><p className="truncate text-sm font-semibold">{i.name}</p></div>
-                    <p className="text-xs text-stone-500">{rupees(i.unit_price)} each</p>
+                    <p className="text-xs text-stone-500">{rupees(i.unit_price)} each{i.for_names ? ` · for ${i.for_names.join(", ")}` : ""}</p>
                     {!i.safe_for_you && <p className="text-xs text-red-600">{i.blocked_reasons[0]}</p>}
                   </div>
                   {!compact && (
@@ -109,7 +109,7 @@ export function PreviewModal({ preview, onClose }: { preview: any; onClose: () =
           <div><h2 className="text-lg font-bold">Confirm your order</h2><p className="text-sm text-stone-500">{preview.restaurant.name} · ~{preview.eta_minutes} min</p></div>
           <button aria-label="Close" className="btn-ghost p-1.5" onClick={onClose}><X className="h-4 w-4" /></button>
         </div>
-        <ul className="mb-4 space-y-1.5 text-sm">{preview.items.map((i: any) => <li key={i.dish_id} className="flex justify-between"><span>{i.quantity}× {i.name}</span><span>{rupees(i.line_total)}</span></li>)}</ul>
+        <ul className="mb-4 space-y-1.5 text-sm">{preview.items.map((i: any) => <li key={i.dish_id} className="flex justify-between"><span>{i.quantity}× {i.name}{i.for_names ? <span className="text-stone-400"> · for {i.for_names.join(", ")}</span> : null}</span><span>{rupees(i.line_total)}</span></li>)}</ul>
         <div className="space-y-1 border-t border-stone-200 pt-3 text-sm">
           <Row k="Subtotal" v={rupees(preview.subtotal)} />
           <Row k="Delivery" v={rupees(preview.delivery_fee)} />
