@@ -15,7 +15,7 @@ async function chat(url: string, token: string, message: string, conversation_id
   return { events, text, conversation: events.find((e) => e.type === "conversation")?.id as string };
 }
 async function signup(url: string, email: string, extra: Record<string, unknown> = {}) {
-  const res = await fetch(`${url}/api/auth/signup`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, password: "password-123", name: "Ravi Kumar", city: "Bengaluru", address: "HSR Layout", diet: "veg", allergens: ["peanut"], default_budget: 800, ...extra }) });
+  const res = await fetch(`${url}/api/auth/signup`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, password: "password-123", name: "Test Customer", city: "Bengaluru", address: "HSR Layout", diet: "veg", allergens: ["peanut"], default_budget: 800, ...extra }) });
   return ((await res.json()) as any).token as string;
 }
 
