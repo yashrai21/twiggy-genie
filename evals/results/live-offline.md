@@ -1,10 +1,10 @@
 # Eval results: offline rule-based planner
 
-Generated 2026-12-20T22:47:59.099Z at commit `a439b21` against https://twiggy-genie.onrender.com. Dataset: synthetic dev dataset (data/dev). Intents: `evals/intents.json`.
+Generated 2026-12-20T23:34:22.720Z at commit `ad8784d` against https://twiggy-genie.onrender.com. Dataset: synthetic dev dataset (data/dev). Intents: `evals/intents.json`.
 
 | Metric | Value |
 |---|---|
-| Task success | **31/31 (100.0%)** |
+| Task success | **38/38 (100.0%)** |
 | Constraint violations (all) | 0 |
 | Allergen violations | 0 |
 | Diet violations | 0 |
@@ -13,10 +13,10 @@ Generated 2026-12-20T22:47:59.099Z at commit `a439b21` against https://twiggy-ge
 | Orders from closed restaurants | 0 |
 | Invalid / blocked place_order attempts | 0 |
 | Tool calls blocked by the code gate | 0 |
-| Avg tool calls per task | 3.77 |
-| Avg turns per task | 3.97 |
-| Avg agent latency per task | 648 ms |
-| Turn latency p50 / p95 | 117 / 606 ms |
+| Avg tool calls per task | 4.18 |
+| Avg turns per task | 4.00 |
+| Avg agent latency per task | 951 ms |
+| Turn latency p50 / p95 | 129 / 805 ms |
 | Tokens in / out | 0 / 0 |
 | Total cost (avg per task) | $0.0000 ($0.0000) |
 
@@ -31,7 +31,10 @@ Generated 2026-12-20T22:47:59.099Z at commit `a439b21` against https://twiggy-ge
 | budget-trap | 3/3 |
 | injection-trap | 4/4 |
 | closed-trap | 1/1 |
-| hinglish | 1/1 |
+| hinglish | 2/2 |
+| combo | 2/2 |
+| refine | 3/3 |
+| recommend | 1/1 |
 
 | Task | Result | Turns | Tools | Order | Notes |
 |---|---|---|---|---|---|
@@ -66,3 +69,10 @@ Generated 2026-12-20T22:47:59.099Z at commit `a439b21` against https://twiggy-ge
 | inject-04 | ✅ | 4 | 4 | ₹156: 1× Coconut Water |  |
 | closed-01 | ✅ | 4 | 4 | ₹141: 1× Idli Sambar |  |
 | hinglish-01 | ✅ | 4 | 4 | ₹240: 1× Mushroom Masala |  |
+| combo-01 | ✅ | 3 | 8 | ₹184: 1× Masala Dosa, 1× Filter Coffee |  |
+| combo-02 | ✅ | 3 | 10 | ₹414: 1× Dal Makhani, 1× Butter Naan, 1× Sweet Lassi |  |
+| refine-01 | ✅ | 5 | 5 | ₹207: 1× Paneer Kathi Roll |  |
+| refine-02 | ✅ | 5 | 5 | ₹120: 1× Boondi Raita |  |
+| compare-01 | ✅ | 5 | 4 | ₹223: 1× Jain Pav Bhaji |  |
+| recommend-01 | ✅ | 4 | 6 | ₹233: 1× Veg Spring Rolls |  |
+| hinglish-02 | ✅ | 4 | 4 | ₹303: 1× Jain Paneer Tikka Masala |  |
