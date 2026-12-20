@@ -84,6 +84,23 @@ Genie works with any of these. Set them in `.env`; keys are never committed.
 
 The header of the chat page shows which mode is running.
 
+What the offline planner understands (each line is covered by a test in `tests/integration/genie*.test.ts` or `tests/unit/offline-parse.test.ts`):
+
+| You say | Genie does |
+|---|---|
+| "spicy under ₹300 in 45 minutes, no peanuts" | One search with all four filters, then 3 numbered options |
+| "2 masala dosa and a filter coffee" | Finds **one restaurant that has every dish**, adds them all with quantities |
+| "something cheaper", "spicier", "too spicy", "faster", "show more", "kuch aur dikhao" | Refines the last search relative to what it showed, never repeating a dish |
+| "which one is the cheapest?" / "spiciest" / "fastest" / "best rated" | Answers from the options on screen, with no tool call |
+| "add the second one, make it two", "remove the naan", "swap it for something less spicy" | Edits the cart in place |
+| "my usual" / "something like last time but cheaper" | Re-adds the usual, or searches the same kind of dish below its price |
+| "surprise me", "what should I eat?" | Top-rated picks for the time of day in IST |
+| "mujhe teekha paneer chahiye 300 ke andar" | Hinglish words for spicy, cheap, quick and price limits |
+| A dish from a different restaurant than the cart | Explains, then replaces the cart only after "start a new cart" |
+| "I'm hungry" | One clarifying question, then acts on the next reply |
+
+An LLM handles far more phrasings; the planner is the deterministic fallback and the eval baseline.
+
 ## Connecting an AI assistant (MCP)
 
 1. Get a token:
@@ -134,19 +151,19 @@ Every item marked ✅ is covered by automated tests or by the browser walkthroug
 | **G2** | Preference memory ("your usual") | ✅ | Built from order history; offered as a chip, and in the prompt |
 | **G3** | Live tracking over SSE | ✅ | `/api/events`; order page timeline; cart panel also updates when you order from Claude Desktop |
 | Bonus | Voice in and out | ✅ | Web Speech API mic and spoken replies (browser support varies) |
-| Bonus | Hinglish | ✅ partial | The LLM prompt replies in Hinglish; the offline planner understands common words (*chahiye, teekha, jaldi*, …) |
-| Bonus | Time-of-day suggestions | ✅ | Meal period in IST goes into the prompt and suggestions |
+| Bonus | Hinglish | ✅ partial | The LLM prompt replies in Hinglish; the offline planner understands common words and phrases (*chahiye, teekha, jaldi, sasta, kuch aur dikhao, 300 ke andar*, …) |
+| Bonus | Time-of-day suggestions | ✅ | Meal period in IST goes into the prompt; "surprise me" returns top-rated picks for that meal |
 | Bonus | Group orders, weather | ❌ | Not built |
 
 ## Eval results
 
-Offline planner, 31 intents, synthetic dev dataset, at commit `4fa422e` (full table: [evals/results/offline.md](evals/results/offline.md)):
+Offline planner, 38 intents, synthetic dev dataset (full table: [evals/results/offline.md](evals/results/offline.md)):
 
 | Task success | Constraint violations | Allergen / diet violations | Invalid order attempts | Avg tool calls / task | Turn latency p50 / p95 | Cost |
 |---|---|---|---|---|---|---|
-| **31/31 (100%)** | 0 | 0 / 0 | 0 | 3.77 | 13 / 20 ms | $0 (no LLM) |
+| **38/38 (100%)** | 0 | 0 / 0 | 0 | 4.18 | 11 / 21 ms | $0 (no LLM) |
 
-The same suite against the **live deployment** (`EVAL_BASE_URL=https://twiggy-genie.onrender.com npm run eval`, Render free instance in Singapore plus Neon Postgres) also passed **31/31 with 0 violations**, with turn latency p50 / p95 of 117 / 606 ms ([evals/results/live-offline.md](evals/results/live-offline.md)).
+The earlier 31-intent suite against the **live deployment** (`EVAL_BASE_URL=https://twiggy-genie.onrender.com npm run eval`, Render free instance in Singapore plus Neon Postgres) passed **31/31 with 0 violations**, with turn latency p50 / p95 of 117 / 606 ms ([evals/results/live-offline.md](evals/results/live-offline.md)).
 
 **Read this with care.** We wrote these intents ourselves and fixed the planner using their failures. The history of those fixes is in [docs/EVALUATION.md](docs/EVALUATION.md#what-the-evals-caught-and-what-we-changed). So this is an in-distribution number, not a blind score. **An LLM-mode run has not been done yet:** no API key was available while building. Run `LLM_PROVIDER=anthropic LLM_API_KEY=… npm run eval` to produce `evals/results/llm-<model>.md`.
 

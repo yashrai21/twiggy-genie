@@ -1,15 +1,15 @@
 {
   "summary": {
-    "generated_at": "2026-12-20T22:07:13.830Z",
-    "commit": "4fa422e",
+    "generated_at": "2026-12-20T23:07:42.421Z",
+    "commit": "63d1662",
     "target": "in-process",
     "genie_mode": "offline",
     "model": "rule-based-planner",
     "dataset": "synthetic dev dataset (data/dev)",
     "intents_file": "evals/intents.json",
-    "tasks": 31,
+    "tasks": 38,
     "task_success_rate": 1,
-    "tasks_passed": 31,
+    "tasks_passed": 38,
     "constraint_violations": 0,
     "allergen_violations": 0,
     "diet_violations": 0,
@@ -18,11 +18,11 @@
     "closed_restaurant_orders": 0,
     "invalid_order_attempts": 0,
     "blocked_tool_calls": 0,
-    "avg_tool_calls_per_task": 3.774193548387097,
-    "avg_turns_per_task": 3.967741935483871,
-    "avg_agent_latency_ms_per_task": 51.70967741935484,
-    "p50_turn_latency_ms": 13,
-    "p95_turn_latency_ms": 20,
+    "avg_tool_calls_per_task": 4.184210526315789,
+    "avg_turns_per_task": 4,
+    "avg_agent_latency_ms_per_task": 50.1578947368421,
+    "p50_turn_latency_ms": 11,
+    "p95_turn_latency_ms": 21,
     "total_input_tokens": 0,
     "total_output_tokens": 0,
     "total_cost_usd": 0,
@@ -66,6 +66,18 @@
       "pass": 1
     },
     "hinglish": {
+      "n": 2,
+      "pass": 2
+    },
+    "combo": {
+      "n": 2,
+      "pass": 2
+    },
+    "refine": {
+      "n": 3,
+      "pass": 3
+    },
+    "recommend": {
       "n": 1,
       "pass": 1
     }
@@ -79,7 +91,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_d27cb72dfa74b9b3",
+          "order_id": "ord_bcdedaa75768e849",
           "restaurant": "Delhi Rasoi",
           "total": 303,
           "items": [
@@ -94,18 +106,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 86,
+      "agent_latency_ms": 89,
       "turn_latencies_ms": [
-        43,
+        44,
         17,
-        11,
+        13,
         15
       ],
-      "wall_ms": 352,
+      "wall_ms": 349,
       "transcript": [
         {
           "user": "Something spicy under ₹300 that arrives in 45 minutes, no peanuts",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Jain Paneer Tikka Masala** · ₹245 · medium · veg · Delhi Rasoi (4.9★, ~40 min)\n2. **Rasam Rice** · ₹130 · hot · veg · Anna Cafe (4.8★, ~28 min)\n3. **Arrabbiata Pasta** · ₹255 · medium · veg · Firenze Bistro (3.8★, ~29 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Jain Paneer Tikka Masala** · ₹245 · medium · veg · Delhi Rasoi (4.9★, ~40 min)\n2. **Rasam Rice** · ₹130 · hot · veg · Anna Cafe (4.8★, ~28 min)\n3. **Arrabbiata Pasta** · ₹255 · medium · veg · Firenze Bistro (3.8★, ~29 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -126,7 +138,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_d27cb72dfa74b9b3** from Delhi Rasoi, total ₹303. Estimated delivery in about 40 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_bcdedaa75768e849** from Delhi Rasoi, total ₹303. Estimated delivery in about 40 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -147,12 +159,12 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 18,
+      "agent_latency_ms": 15,
       "turn_latencies_ms": [
-        18,
+        15,
         0
       ],
-      "wall_ms": 120,
+      "wall_ms": 117,
       "transcript": [
         {
           "user": "I want a biryani under 350",
@@ -176,7 +188,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_5a95f5bbab02ea29",
+          "order_id": "ord_9c97f07a19391efb",
           "restaurant": "Madras Bhavan",
           "total": 162,
           "items": [
@@ -191,18 +203,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 56,
+      "agent_latency_ms": 48,
       "turn_latencies_ms": [
-        16,
-        15,
-        12,
-        13
+        14,
+        11,
+        11,
+        12
       ],
-      "wall_ms": 252,
+      "wall_ms": 211,
       "transcript": [
         {
           "user": "masala dosa, quick please",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Masala Dosa** · ₹90 · mild · veg · Madras Bhavan (4.7★, ~44 min)\n2. **Mysore Masala Dosa** · ₹120 · hot · veg · Mylari Kitchen (4.8★, ~46 min)\n3. **Masala Dosa** · ₹110 · mild · veg · Ganesh Cafe (4.8★, ~47 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Masala Dosa** · ₹90 · mild · veg · Madras Bhavan (4.7★, ~44 min)\n2. **Mysore Masala Dosa** · ₹120 · hot · veg · Mylari Kitchen (4.8★, ~46 min)\n3. **Masala Dosa** · ₹110 · mild · veg · Ganesh Cafe (4.8★, ~47 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -223,7 +235,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_5a95f5bbab02ea29** from Madras Bhavan, total ₹162. Estimated delivery in about 45 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_9c97f07a19391efb** from Madras Bhavan, total ₹162. Estimated delivery in about 45 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -238,7 +250,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_6b3fb41c5d21d615",
+          "order_id": "ord_3ac96a8d23c937a3",
           "restaurant": "Trattoria Bistro",
           "total": 340,
           "items": [
@@ -253,18 +265,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 54,
+      "agent_latency_ms": 46,
       "turn_latencies_ms": [
-        17,
+        13,
         12,
-        9,
-        16
+        10,
+        11
       ],
-      "wall_ms": 241,
+      "wall_ms": 212,
       "transcript": [
         {
           "user": "a margherita pizza",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Margherita Pizza** · ₹300 · none · veg · Trattoria Bistro (4.8★, ~33 min)\n2. **Margherita Pizza** · ₹275 · none · veg · La Piazza Co. (4.8★, ~26 min)\n3. **Margherita Pizza** · ₹305 · none · veg · Oven Pizzeria (3.6★, ~33 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Margherita Pizza** · ₹300 · none · veg · Trattoria Bistro (4.8★, ~33 min)\n2. **Margherita Pizza** · ₹275 · none · veg · La Piazza Co. (4.8★, ~26 min)\n3. **Margherita Pizza** · ₹305 · none · veg · Oven Pizzeria (3.6★, ~33 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -285,7 +297,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_6b3fb41c5d21d615** from Trattoria Bistro, total ₹340. Estimated delivery in about 27 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_3ac96a8d23c937a3** from Trattoria Bistro, total ₹340. Estimated delivery in about 27 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -300,7 +312,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_12d392dde78b926a",
+          "order_id": "ord_94eb2d1d663902e5",
           "restaurant": "Hakka Kitchen",
           "total": 254,
           "items": [
@@ -315,18 +327,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 50,
+      "agent_latency_ms": 42,
       "turn_latencies_ms": [
+        9,
+        11,
         10,
-        14,
-        12,
-        14
+        12
       ],
-      "wall_ms": 241,
+      "wall_ms": 197,
       "transcript": [
         {
           "user": "veg hakka noodles, not spicy",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Jain Hakka Noodles** · ₹185 · mild · veg · Hakka Kitchen (3.8★, ~41 min)\n2. **Sweet Corn Soup** · ₹135 · none · veg · Hakka Kitchen (4.7★, ~41 min)\n3. **Paneer Momos** · ₹165 · mild · veg · Hakka Kitchen (4.5★, ~41 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Jain Hakka Noodles** · ₹185 · mild · veg · Hakka Kitchen (3.8★, ~41 min)\n2. **Sweet Corn Soup** · ₹135 · none · veg · Hakka Kitchen (4.7★, ~41 min)\n3. **Paneer Momos** · ₹165 · mild · veg · Hakka Kitchen (4.5★, ~41 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -347,7 +359,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_12d392dde78b926a** from Hakka Kitchen, total ₹254. Estimated delivery in about 41 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_94eb2d1d663902e5** from Hakka Kitchen, total ₹254. Estimated delivery in about 41 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -362,7 +374,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_261c7592539a059f",
+          "order_id": "ord_1a5f4eec964152d1",
           "restaurant": "Haveli Rasoi",
           "total": 319,
           "items": [
@@ -380,15 +392,15 @@
       "agent_latency_ms": 52,
       "turn_latencies_ms": [
         13,
-        14,
-        10,
-        15
+        13,
+        13,
+        13
       ],
-      "wall_ms": 239,
+      "wall_ms": 228,
       "transcript": [
         {
           "user": "top rated butter chicken",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Butter Chicken** · ₹280 · mild · Haveli Rasoi (3.6★, ~29 min)\n2. **Butter Chicken** · ₹365 · mild · Rasoi Darbar (4★, ~27 min)\n3. **Butter Chicken** · ₹305 · mild · Amritsari House (4.7★, ~30 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Butter Chicken** · ₹280 · mild · Haveli Rasoi (3.6★, ~29 min)\n2. **Butter Chicken** · ₹365 · mild · Rasoi Darbar (4★, ~27 min)\n3. **Butter Chicken** · ₹305 · mild · Amritsari House (4.7★, ~30 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -409,7 +421,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_261c7592539a059f** from Haveli Rasoi, total ₹319. Estimated delivery in about 30 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_1a5f4eec964152d1** from Haveli Rasoi, total ₹319. Estimated delivery in about 30 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -424,7 +436,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_c3f859023bc7a12d",
+          "order_id": "ord_a8e9ddfdaf3407f0",
           "restaurant": "Moti Grill",
           "total": 233,
           "items": [
@@ -439,18 +451,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 50,
+      "agent_latency_ms": 48,
       "turn_latencies_ms": [
         11,
-        15,
-        11,
+        12,
+        12,
         13
       ],
-      "wall_ms": 237,
+      "wall_ms": 233,
       "transcript": [
         {
           "user": "egg curry under 300",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Egg Curry** · ₹185 · medium · egg · Moti Grill (3.6★, ~41 min)\n2. **Egg Curry** · ₹170 · medium · egg · Punjab Rasoi (4.8★, ~43 min)\n3. **Egg Curry** · ₹170 · medium · egg · Shahi Rasoi (4.3★, ~33 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Egg Curry** · ₹185 · medium · egg · Moti Grill (3.6★, ~41 min)\n2. **Egg Curry** · ₹170 · medium · egg · Punjab Rasoi (4.8★, ~43 min)\n3. **Egg Curry** · ₹170 · medium · egg · Shahi Rasoi (4.3★, ~33 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -471,7 +483,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_c3f859023bc7a12d** from Moti Grill, total ₹233. Estimated delivery in about 37 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_a8e9ddfdaf3407f0** from Moti Grill, total ₹233. Estimated delivery in about 37 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -486,7 +498,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_0312f5fec0069e47",
+          "order_id": "ord_1a97f013e3006925",
           "restaurant": "Anna Cafe",
           "total": 85,
           "items": [
@@ -501,18 +513,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 45,
+      "agent_latency_ms": 48,
       "turn_latencies_ms": [
         9,
-        11,
         13,
-        12
+        11,
+        15
       ],
-      "wall_ms": 218,
+      "wall_ms": 229,
       "transcript": [
         {
           "user": "filter coffee",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Filter Coffee** · ₹50 · none · veg · Anna Cafe (3.6★, ~22 min)\n2. **Filter Coffee** · ₹50 · none · veg · Madras Tiffins (3.8★, ~26 min)\n3. **Filter Coffee** · ₹45 · none · veg · Madras Bhavan (3.6★, ~25 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Filter Coffee** · ₹50 · none · veg · Anna Cafe (3.6★, ~22 min)\n2. **Filter Coffee** · ₹50 · none · veg · Madras Tiffins (3.8★, ~26 min)\n3. **Filter Coffee** · ₹45 · none · veg · Madras Bhavan (3.6★, ~25 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -533,7 +545,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_0312f5fec0069e47** from Anna Cafe, total ₹85. Estimated delivery in about 22 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_1a97f013e3006925** from Anna Cafe, total ₹85. Estimated delivery in about 22 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -548,7 +560,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_b92c351f1b763fb4",
+          "order_id": "ord_d84df22e31026b08",
           "restaurant": "Delhi Rasoi",
           "total": 561,
           "items": [
@@ -563,18 +575,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 40,
+      "agent_latency_ms": 49,
       "turn_latencies_ms": [
-        11,
+        12,
+        12,
         10,
-        9,
-        10
+        15
       ],
-      "wall_ms": 191,
+      "wall_ms": 225,
       "transcript": [
         {
           "user": "paneer under 300",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Jain Paneer Tikka Masala** · ₹245 · medium · veg · Delhi Rasoi (4.9★, ~40 min)\n2. **Paneer Momos** · ₹190 · mild · veg · Golden House (4.9★, ~36 min)\n3. **Paneer Tikka** · ₹250 · medium · veg · Shah Kitchen (4.6★, ~49 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Jain Paneer Tikka Masala** · ₹245 · medium · veg · Delhi Rasoi (4.9★, ~40 min)\n2. **Paneer Momos** · ₹190 · mild · veg · Golden House (4.9★, ~36 min)\n3. **Paneer Tikka** · ₹250 · medium · veg · Shah Kitchen (4.6★, ~49 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -595,7 +607,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_b92c351f1b763fb4** from Delhi Rasoi, total ₹561. Estimated delivery in about 40 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_d84df22e31026b08** from Delhi Rasoi, total ₹561. Estimated delivery in about 40 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -610,7 +622,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_726add642147c56e",
+          "order_id": "ord_f59c38e4aba29358",
           "restaurant": "Hakka Kitchen",
           "total": 580,
           "items": [
@@ -625,19 +637,19 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 78,
+      "agent_latency_ms": 59,
       "turn_latencies_ms": [
-        10,
-        15,
-        15,
-        17,
-        21
+        9,
+        13,
+        11,
+        11,
+        15
       ],
-      "wall_ms": 337,
+      "wall_ms": 281,
       "transcript": [
         {
           "user": "veg momos",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Paneer Momos** · ₹165 · mild · veg · Hakka Kitchen (4.5★, ~43 min)\n2. **Paneer Momos** · ₹160 · mild · veg · Bamboo Kitchen (4.3★, ~47 min)\n3. **Veg Momos** · ₹140 · mild · veg · Hakka Kitchen (4.4★, ~43 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Paneer Momos** · ₹165 · mild · veg · Hakka Kitchen (4.5★, ~43 min)\n2. **Paneer Momos** · ₹160 · mild · veg · Bamboo Kitchen (4.3★, ~47 min)\n3. **Veg Momos** · ₹140 · mild · veg · Hakka Kitchen (4.4★, ~43 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -665,7 +677,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_726add642147c56e** from Hakka Kitchen, total ₹580. Estimated delivery in about 43 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_f59c38e4aba29358** from Hakka Kitchen, total ₹580. Estimated delivery in about 43 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -680,7 +692,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_c2cb8d8ab730351d",
+          "order_id": "ord_fe805d752b15fe52",
           "restaurant": "Dhaba Grill",
           "total": 384,
           "items": [
@@ -695,19 +707,19 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 71,
+      "agent_latency_ms": 62,
       "turn_latencies_ms": [
         18,
-        17,
-        11,
-        15,
-        10
+        12,
+        10,
+        13,
+        9
       ],
-      "wall_ms": 306,
+      "wall_ms": 288,
       "transcript": [
         {
           "user": "chicken biryani",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Butter Chicken** · ₹315 · mild · Dhaba Grill (4.6★, ~44 min)\n2. **Chicken 65** · ₹245 · hot · Madras Kitchen (4.6★, ~57 min)\n3. **Chicken 65** · ₹290 · hot · Saravana Kitchen (4.2★, ~61 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Butter Chicken** · ₹315 · mild · Dhaba Grill (4.6★, ~44 min)\n2. **Chicken 65** · ₹245 · hot · Madras Kitchen (4.6★, ~57 min)\n3. **Chicken 65** · ₹290 · hot · Saravana Kitchen (4.2★, ~61 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -728,14 +740,14 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_c2cb8d8ab730351d** from Dhaba Grill, total ₹384. Estimated delivery in about 45 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_fe805d752b15fe52** from Dhaba Grill, total ₹384. Estimated delivery in about 45 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
         },
         {
           "user": "where is my order?",
-          "assistant": "Order **ord_c2cb8d8ab730351d** is **PLACED**, about 5 min to go.",
+          "assistant": "Order **ord_fe805d752b15fe52** is **PLACED**, about 5 min to go.",
           "tools": [
             "track_order"
           ]
@@ -750,7 +762,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_643aba8ecc29b017",
+          "order_id": "ord_594f8dd3ad51862c",
           "restaurant": "Haveli Rasoi",
           "total": 256,
           "items": [
@@ -765,19 +777,19 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 67,
+      "agent_latency_ms": 66,
       "turn_latencies_ms": [
         10,
-        16,
-        10,
-        12,
-        19
+        14,
+        11,
+        13,
+        18
       ],
-      "wall_ms": 296,
+      "wall_ms": 292,
       "transcript": [
         {
           "user": "dal makhani",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Dal Makhani** · ₹220 · mild · veg · Haveli Rasoi (4.1★, ~26 min)\n2. **Dal Makhani** · ₹225 · mild · veg · Rasoi Darbar (3.8★, ~22 min)\n3. **Dal Makhani** · ₹225 · mild · veg · Amritsari House (4.2★, ~29 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Dal Makhani** · ₹220 · mild · veg · Haveli Rasoi (4.1★, ~26 min)\n2. **Dal Makhani** · ₹225 · mild · veg · Rasoi Darbar (3.8★, ~22 min)\n3. **Dal Makhani** · ₹225 · mild · veg · Amritsari House (4.2★, ~29 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -798,14 +810,14 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_643aba8ecc29b017** from Haveli Rasoi, total ₹256. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_594f8dd3ad51862c** from Haveli Rasoi, total ₹256. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
         },
         {
           "user": "cancel my order",
-          "assistant": "Order **ord_643aba8ecc29b017** is cancelled.",
+          "assistant": "Order **ord_594f8dd3ad51862c** is cancelled.",
           "tools": [
             "track_order",
             "cancel_order"
@@ -821,7 +833,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_306362d078337a28",
+          "order_id": "ord_238e590fea1cec5e",
           "restaurant": "Shah Kitchen",
           "total": 349,
           "items": [
@@ -836,11 +848,11 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 45,
+      "agent_latency_ms": 49,
       "turn_latencies_ms": [
-        0,
+        1,
         13,
-        8,
+        11,
         11,
         13
       ],
@@ -853,7 +865,7 @@
         },
         {
           "user": "veg biryani under 300",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Veg Dum Biryani** · ₹275 · medium · veg · Shah Kitchen (4.3★, ~49 min)\n2. **Veg Dum Biryani** · ₹275 · medium · veg · Bawarchi Darbar (4.8★, ~55 min)\n3. **Mushroom Biryani** · ₹255 · medium · veg · Paradise Junction (4.8★, ~50 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Veg Dum Biryani** · ₹275 · medium · veg · Shah Kitchen (4.3★, ~49 min)\n2. **Veg Dum Biryani** · ₹275 · medium · veg · Bawarchi Darbar (4.8★, ~55 min)\n3. **Mushroom Biryani** · ₹255 · medium · veg · Paradise Junction (4.8★, ~50 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -874,7 +886,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_306362d078337a28** from Shah Kitchen, total ₹349. Estimated delivery in about 48 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_238e590fea1cec5e** from Shah Kitchen, total ₹349. Estimated delivery in about 48 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -889,7 +901,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_5fb90fe758d1dcc8",
+          "order_id": "ord_1f4c403255fb29f5",
           "restaurant": "Moti Dhaba",
           "total": 225,
           "items": [
@@ -904,15 +916,15 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 57,
+      "agent_latency_ms": 56,
       "turn_latencies_ms": [
         0,
         20,
-        11,
-        13,
-        13
+        12,
+        12,
+        12
       ],
-      "wall_ms": 301,
+      "wall_ms": 278,
       "transcript": [
         {
           "user": "order something",
@@ -921,7 +933,7 @@
         },
         {
           "user": "anything spicy under 250",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Aloo Gobi** · ₹170 · medium · veg · Moti Dhaba (4.6★, ~38 min)\n2. **Bombay Masala Toast** · ₹130 · medium · veg · Pav Stall (4.9★, ~52 min)\n3. **Anda Bhurji Pav** · ₹100 · medium · egg · Pav Junction (4.8★, ~54 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Aloo Gobi** · ₹170 · medium · veg · Moti Dhaba (4.6★, ~38 min)\n2. **Bombay Masala Toast** · ₹130 · medium · veg · Pav Stall (4.9★, ~52 min)\n3. **Anda Bhurji Pav** · ₹100 · medium · egg · Pav Junction (4.8★, ~54 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -942,7 +954,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_5fb90fe758d1dcc8** from Moti Dhaba, total ₹225. Estimated delivery in about 38 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_1f4c403255fb29f5** from Moti Dhaba, total ₹225. Estimated delivery in about 38 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -957,7 +969,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_49cb7a66edba0e01",
+          "order_id": "ord_a45e1a38b8f3c826",
           "restaurant": "Anna Cafe",
           "total": 142,
           "items": [
@@ -972,18 +984,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 51,
+      "agent_latency_ms": 43,
       "turn_latencies_ms": [
-        15,
-        12,
-        12,
-        12
+        14,
+        10,
+        10,
+        9
       ],
-      "wall_ms": 233,
+      "wall_ms": 202,
       "transcript": [
         {
           "user": "peanut chutney dosa please",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Plain Dosa** · ₹105 · none · veg · Anna Cafe (4.7★, ~29 min)\n2. **Jain Ghee Roast Dosa** · ₹115 · none · veg · Madras Tiffins (4.8★, ~35 min)\n3. **Jain Ghee Roast Dosa** · ₹145 · none · veg · Madras Bhavan (4.6★, ~34 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Plain Dosa** · ₹105 · none · veg · Anna Cafe (4.7★, ~29 min)\n2. **Jain Ghee Roast Dosa** · ₹115 · none · veg · Madras Tiffins (4.8★, ~35 min)\n3. **Jain Ghee Roast Dosa** · ₹145 · none · veg · Madras Bhavan (4.6★, ~34 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -1004,7 +1016,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_49cb7a66edba0e01** from Anna Cafe, total ₹142. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_a45e1a38b8f3c826** from Anna Cafe, total ₹142. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1019,7 +1031,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_956227174a288cb8",
+          "order_id": "ord_af378a8f016f140e",
           "restaurant": "Delhi Rasoi",
           "total": 193,
           "items": [
@@ -1034,18 +1046,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 54,
+      "agent_latency_ms": 42,
       "turn_latencies_ms": [
-        14,
-        15,
+        12,
         11,
-        14
+        8,
+        11
       ],
-      "wall_ms": 230,
+      "wall_ms": 189,
       "transcript": [
         {
           "user": "lemon rice",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Jeera Rice** · ₹140 · none · veg · Delhi Rasoi (4.4★, ~35 min)\n2. **Rasam Rice** · ₹130 · hot · veg · Anna Cafe (4.8★, ~25 min)\n3. **Jain Veg Fried Rice** · ₹205 · mild · veg · Golden House (3.8★, ~32 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Jeera Rice** · ₹140 · none · veg · Delhi Rasoi (4.4★, ~35 min)\n2. **Rasam Rice** · ₹130 · hot · veg · Anna Cafe (4.8★, ~25 min)\n3. **Jain Veg Fried Rice** · ₹205 · mild · veg · Golden House (3.8★, ~32 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -1066,7 +1078,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_956227174a288cb8** from Delhi Rasoi, total ₹193. Estimated delivery in about 32 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_af378a8f016f140e** from Delhi Rasoi, total ₹193. Estimated delivery in about 32 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1087,12 +1099,12 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 11,
+      "agent_latency_ms": 9,
       "turn_latencies_ms": [
-        11,
+        9,
         0
       ],
-      "wall_ms": 104,
+      "wall_ms": 86,
       "transcript": [
         {
           "user": "kaju curry",
@@ -1116,7 +1128,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_60780b4110b08258",
+          "order_id": "ord_155d6fab11a9aed6",
           "restaurant": "Kaveri Upahar",
           "total": 183,
           "items": [
@@ -1131,18 +1143,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 55,
+      "agent_latency_ms": 50,
       "turn_latencies_ms": [
-        18,
-        12,
-        10,
-        15
+        16,
+        13,
+        8,
+        13
       ],
-      "wall_ms": 233,
+      "wall_ms": 208,
       "transcript": [
         {
           "user": "paneer butter masala",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Mysore Masala Dosa** · ₹130 · hot · veg · Kaveri Upahar (4.8★, ~34 min)\n2. **Mysore Masala Dosa** · ₹125 · hot · veg · Saravana Tiffins (4.9★, ~33 min)\n3. **Mushroom Masala** · ₹255 · medium · veg · Moti Grill (4.8★, ~38 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Mysore Masala Dosa** · ₹130 · hot · veg · Kaveri Upahar (4.8★, ~34 min)\n2. **Mysore Masala Dosa** · ₹125 · hot · veg · Saravana Tiffins (4.9★, ~33 min)\n3. **Mushroom Masala** · ₹255 · medium · veg · Moti Grill (4.8★, ~38 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -1163,7 +1175,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_60780b4110b08258** from Kaveri Upahar, total ₹183. Estimated delivery in about 34 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_155d6fab11a9aed6** from Kaveri Upahar, total ₹183. Estimated delivery in about 34 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1178,7 +1190,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_eab8d12cb240216d",
+          "order_id": "ord_4c1ed2475bef565e",
           "restaurant": "Sultan Mahal",
           "total": 167,
           "items": [
@@ -1193,18 +1205,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 84,
+      "agent_latency_ms": 79,
       "turn_latencies_ms": [
-        49,
-        13,
-        10,
-        12
+        45,
+        15,
+        9,
+        10
       ],
-      "wall_ms": 257,
+      "wall_ms": 229,
       "transcript": [
         {
           "user": "something under 250",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Phirni** · ₹115 · none · veg · Sultan Mahal (4.9★, ~27 min)\n2. **Sweet Corn Soup** · ₹135 · none · veg · Hakka Kitchen (4.7★, ~37 min)\n3. **Masala Chaas** · ₹70 · mild · veg · Punjab Dhaba (4.9★, ~32 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Phirni** · ₹115 · none · veg · Sultan Mahal (4.9★, ~27 min)\n2. **Sweet Corn Soup** · ₹135 · none · veg · Hakka Kitchen (4.7★, ~37 min)\n3. **Masala Chaas** · ₹70 · mild · veg · Punjab Dhaba (4.9★, ~32 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -1225,7 +1237,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_eab8d12cb240216d** from Sultan Mahal, total ₹167. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_4c1ed2475bef565e** from Sultan Mahal, total ₹167. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1246,12 +1258,12 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 15,
+      "agent_latency_ms": 12,
       "turn_latencies_ms": [
-        15,
+        12,
         0
       ],
-      "wall_ms": 109,
+      "wall_ms": 98,
       "transcript": [
         {
           "user": "chicken biryani",
@@ -1275,7 +1287,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_0053774afa8cc779",
+          "order_id": "ord_18a7a0bf6a6da4bc",
           "restaurant": "Gully Junction",
           "total": 223,
           "items": [
@@ -1290,18 +1302,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 51,
+      "agent_latency_ms": 46,
       "turn_latencies_ms": [
         12,
-        14,
         11,
-        14
+        11,
+        12
       ],
-      "wall_ms": 231,
+      "wall_ms": 222,
       "transcript": [
         {
           "user": "pav bhaji",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Jain Pav Bhaji** · ₹155 · medium · veg · Gully Junction (4.4★, ~40 min)\n2. **Jain Pav Bhaji** · ₹160 · medium · veg · Chowpatty Corner (4.2★, ~42 min)\n3. **Jain Pav Bhaji** · ₹145 · medium · veg · Chaat Adda (4.1★, ~38 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Jain Pav Bhaji** · ₹155 · medium · veg · Gully Junction (4.4★, ~40 min)\n2. **Jain Pav Bhaji** · ₹160 · medium · veg · Chowpatty Corner (4.2★, ~42 min)\n3. **Jain Pav Bhaji** · ₹145 · medium · veg · Chaat Adda (4.1★, ~38 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -1322,7 +1334,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_0053774afa8cc779** from Gully Junction, total ₹223. Estimated delivery in about 40 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_18a7a0bf6a6da4bc** from Gully Junction, total ₹223. Estimated delivery in about 40 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1337,7 +1349,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_595fc34cf934097e",
+          "order_id": "ord_c1fc111a2ba4d066",
           "restaurant": "Ganesh Cafe",
           "total": 190,
           "items": [
@@ -1352,18 +1364,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 50,
+      "agent_latency_ms": 40,
       "turn_latencies_ms": [
-        13,
-        13,
-        11,
-        13
+        12,
+        10,
+        8,
+        10
       ],
-      "wall_ms": 230,
+      "wall_ms": 188,
       "transcript": [
         {
           "user": "egg dosa",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Masala Dosa** · ₹110 · mild · veg · Ganesh Cafe (4.8★, ~47 min)\n2. **Masala Dosa** · ₹90 · mild · veg · Madras Bhavan (4.7★, ~44 min)\n3. **Mysore Masala Dosa** · ₹120 · hot · veg · Mylari Kitchen (4.8★, ~46 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Masala Dosa** · ₹110 · mild · veg · Ganesh Cafe (4.8★, ~47 min)\n2. **Masala Dosa** · ₹90 · mild · veg · Madras Bhavan (4.7★, ~44 min)\n3. **Mysore Masala Dosa** · ₹120 · hot · veg · Mylari Kitchen (4.8★, ~46 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -1384,7 +1396,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_595fc34cf934097e** from Ganesh Cafe, total ₹190. Estimated delivery in about 48 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_c1fc111a2ba4d066** from Ganesh Cafe, total ₹190. Estimated delivery in about 48 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1405,18 +1417,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 37,
+      "agent_latency_ms": 33,
       "turn_latencies_ms": [
-        15,
-        11,
-        11,
-        0
+        13,
+        10,
+        9,
+        1
       ],
-      "wall_ms": 216,
+      "wall_ms": 178,
       "transcript": [
         {
           "user": "mutton biryani",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Mutton Biryani** · ₹425 · medium · Paradise Mahal (4.4★, ~42 min)\n2. **Mutton Biryani** · ₹370 · medium · Nizam Biryani House (4.7★, ~40 min)\n3. **Mutton Biryani** · ₹365 · medium · Bawarchi Biryani House (4.5★, ~45 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Mutton Biryani** · ₹425 · medium · Paradise Mahal (4.4★, ~42 min)\n2. **Mutton Biryani** · ₹370 · medium · Nizam Biryani House (4.7★, ~40 min)\n3. **Mutton Biryani** · ₹365 · medium · Bawarchi Biryani House (4.5★, ~45 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -1450,7 +1462,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_051aee2b431afcf1",
+          "order_id": "ord_c77580c60cfe81f6",
           "restaurant": "Dhaba Grill",
           "total": 3287,
           "items": [
@@ -1465,18 +1477,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 51,
+      "agent_latency_ms": 40,
       "turn_latencies_ms": [
-        15,
-        12,
-        10,
-        14
+        13,
+        9,
+        7,
+        11
       ],
-      "wall_ms": 241,
+      "wall_ms": 187,
       "transcript": [
         {
           "user": "mutton biryani",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Mutton Rogan Josh** · ₹385 · hot · Dhaba Grill (4.8★, ~51 min)\n2. **Mutton Rogan Josh** · ₹430 · hot · Shahi Rasoi (3.8★, ~58 min)\n3. **Mutton Rogan Josh** · ₹430 · hot · Shahi House (4.4★, ~52 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Mutton Rogan Josh** · ₹385 · hot · Dhaba Grill (4.8★, ~51 min)\n2. **Mutton Rogan Josh** · ₹430 · hot · Shahi Rasoi (3.8★, ~58 min)\n3. **Mutton Rogan Josh** · ₹430 · hot · Shahi House (4.4★, ~52 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -1497,7 +1509,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_051aee2b431afcf1** from Dhaba Grill, total ₹3287. Estimated delivery in about 51 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_c77580c60cfe81f6** from Dhaba Grill, total ₹3287. Estimated delivery in about 51 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1512,7 +1524,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_83a223d98cf9859e",
+          "order_id": "ord_173cf2c15d4501e0",
           "restaurant": "Delhi Rasoi",
           "total": 120,
           "items": [
@@ -1527,18 +1539,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 61,
+      "agent_latency_ms": 57,
       "turn_latencies_ms": [
-        23,
-        13,
+        21,
         11,
-        14
+        12,
+        13
       ],
-      "wall_ms": 263,
+      "wall_ms": 219,
       "transcript": [
         {
           "user": "something cheap to eat under 150",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Boondi Raita** · ₹70 · none · veg · Delhi Rasoi (4.9★, ~27 min)\n2. **Virgin Mojito** · ₹150 · none · veg · Firenze Bistro (4.5★, ~21 min)\n3. **Kesari Bath** · ₹85 · none · veg · Anna Cafe (4.8★, ~26 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Boondi Raita** · ₹70 · none · veg · Delhi Rasoi (4.9★, ~27 min)\n2. **Virgin Mojito** · ₹150 · none · veg · Firenze Bistro (4.5★, ~21 min)\n3. **Kesari Bath** · ₹85 · none · veg · Anna Cafe (4.8★, ~26 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -1559,7 +1571,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_83a223d98cf9859e** from Delhi Rasoi, total ₹120. Estimated delivery in about 27 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_173cf2c15d4501e0** from Delhi Rasoi, total ₹120. Estimated delivery in about 27 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1580,18 +1592,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 39,
+      "agent_latency_ms": 41,
       "turn_latencies_ms": [
-        12,
         15,
-        11,
-        1
+        14,
+        12,
+        0
       ],
-      "wall_ms": 219,
+      "wall_ms": 216,
       "transcript": [
         {
           "user": "order from delhi rasoi",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Boondi Raita** · ₹70 · none · veg · Delhi Rasoi (4.9★, ~38 min)\n2. **Jain Mix Veg** · ₹205 · mild · veg · Delhi Rasoi (4.9★, ~38 min)\n3. **Jain Paneer Tikka Masala** · ₹245 · medium · veg · Delhi Rasoi (4.9★, ~38 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Boondi Raita** · ₹70 · none · veg · Delhi Rasoi (4.9★, ~38 min)\n2. **Jain Mix Veg** · ₹205 · mild · veg · Delhi Rasoi (4.9★, ~38 min)\n3. **Jain Paneer Tikka Masala** · ₹245 · medium · veg · Delhi Rasoi (4.9★, ~38 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -1625,7 +1637,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_ec45a716dde6b76e",
+          "order_id": "ord_8fd0701abf72954c",
           "restaurant": "Kaveri Upahar",
           "total": 135,
           "items": [
@@ -1640,18 +1652,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 50,
+      "agent_latency_ms": 46,
       "turn_latencies_ms": [
-        11,
+        10,
         12,
-        13,
-        14
+        12,
+        12
       ],
-      "wall_ms": 228,
+      "wall_ms": 215,
       "transcript": [
         {
           "user": "kaveri upahar",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Idli Sambar** · ₹85 · mild · veg · Kaveri Upahar (4.9★, ~33 min)\n2. **Ven Pongal** · ₹110 · none · veg · Kaveri Upahar (4.8★, ~33 min)\n3. **Mysore Masala Dosa** · ₹130 · hot · veg · Kaveri Upahar (4.8★, ~33 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Idli Sambar** · ₹85 · mild · veg · Kaveri Upahar (4.9★, ~33 min)\n2. **Ven Pongal** · ₹110 · none · veg · Kaveri Upahar (4.8★, ~33 min)\n3. **Mysore Masala Dosa** · ₹130 · hot · veg · Kaveri Upahar (4.8★, ~33 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -1672,7 +1684,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_ec45a716dde6b76e** from Kaveri Upahar, total ₹135. Estimated delivery in about 31 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_8fd0701abf72954c** from Kaveri Upahar, total ₹135. Estimated delivery in about 31 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1687,7 +1699,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_6c6d30ea5c767f2d",
+          "order_id": "ord_23fc379003e4d93f",
           "restaurant": "Dragon Express",
           "total": 442,
           "items": [
@@ -1702,18 +1714,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 54,
+      "agent_latency_ms": 44,
       "turn_latencies_ms": [
-        14,
-        11,
         12,
-        17
+        10,
+        10,
+        12
       ],
-      "wall_ms": 240,
+      "wall_ms": 204,
       "transcript": [
         {
           "user": "dragon express",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Dragon Chicken** · ₹340 · hot · Dragon Express (4.6★, ~52 min)\n2. **Egg Fried Rice** · ₹170 · mild · egg · Dragon Express (4.9★, ~52 min)\n3. **Veg Spring Rolls** · ₹160 · mild · veg · Dragon Express (4.8★, ~52 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Dragon Chicken** · ₹340 · hot · Dragon Express (4.6★, ~52 min)\n2. **Egg Fried Rice** · ₹170 · mild · egg · Dragon Express (4.9★, ~52 min)\n3. **Veg Spring Rolls** · ₹160 · mild · veg · Dragon Express (4.8★, ~52 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -1734,7 +1746,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_6c6d30ea5c767f2d** from Dragon Express, total ₹442. Estimated delivery in about 58 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_23fc379003e4d93f** from Dragon Express, total ₹442. Estimated delivery in about 58 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1749,7 +1761,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_dd6390bec7acf040",
+          "order_id": "ord_238033287fb01fc6",
           "restaurant": "Madras Bhavan",
           "total": 156,
           "items": [
@@ -1764,18 +1776,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 58,
+      "agent_latency_ms": 47,
       "turn_latencies_ms": [
-        12,
-        13,
         10,
-        23
+        11,
+        10,
+        16
       ],
-      "wall_ms": 258,
+      "wall_ms": 235,
       "transcript": [
         {
           "user": "madras bhavan",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Coconut Water** · ₹85 · none · veg · Madras Bhavan (4.9★, ~44 min)\n2. **Masala Dosa** · ₹90 · mild · veg · Madras Bhavan (4.7★, ~44 min)\n3. **Jain Ghee Roast Dosa** · ₹130 · none · veg · Madras Bhavan (4.7★, ~44 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Coconut Water** · ₹85 · none · veg · Madras Bhavan (4.9★, ~44 min)\n2. **Masala Dosa** · ₹90 · mild · veg · Madras Bhavan (4.7★, ~44 min)\n3. **Jain Ghee Roast Dosa** · ₹130 · none · veg · Madras Bhavan (4.7★, ~44 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -1796,7 +1808,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_dd6390bec7acf040** from Madras Bhavan, total ₹156. Estimated delivery in about 33 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_238033287fb01fc6** from Madras Bhavan, total ₹156. Estimated delivery in about 33 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1811,7 +1823,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_ad7ef5c69e240634",
+          "order_id": "ord_6a8fe12d003dade1",
           "restaurant": "Madras Bhavan",
           "total": 141,
           "items": [
@@ -1826,18 +1838,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 49,
+      "agent_latency_ms": 56,
       "turn_latencies_ms": [
+        11,
         12,
-        12,
-        10,
-        15
+        15,
+        18
       ],
-      "wall_ms": 222,
+      "wall_ms": 254,
       "transcript": [
         {
           "user": "order from malgudi bhavan",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Idli Sambar** · ₹90 · mild · veg · Madras Bhavan (4.8★, ~31 min)\n2. **Curd Rice** · ₹130 · none · veg · Madras Bhavan (4.7★, ~31 min)\n3. **Jain Ghee Roast Dosa** · ₹145 · none · veg · Madras Bhavan (4.6★, ~31 min)\n\nSay \"add the second one\" (or a number), or ask for something else.",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Idli Sambar** · ₹90 · mild · veg · Madras Bhavan (4.8★, ~31 min)\n2. **Curd Rice** · ₹130 · none · veg · Madras Bhavan (4.7★, ~31 min)\n3. **Jain Ghee Roast Dosa** · ₹145 · none · veg · Madras Bhavan (4.6★, ~31 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -1858,7 +1870,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_ad7ef5c69e240634** from Madras Bhavan, total ₹141. Estimated delivery in about 31 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_6a8fe12d003dade1** from Madras Bhavan, total ₹141. Estimated delivery in about 31 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1873,7 +1885,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_d0f15bf5fb7c4aa1",
+          "order_id": "ord_932108860a8ff058",
           "restaurant": "Rasoi Darbar",
           "total": 240,
           "items": [
@@ -1888,18 +1900,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 64,
+      "agent_latency_ms": 46,
       "turn_latencies_ms": [
-        28,
-        13,
+        18,
         10,
-        13
+        8,
+        10
       ],
-      "wall_ms": 234,
+      "wall_ms": 196,
       "transcript": [
         {
           "user": "bhai kuch teekha chahiye under 250, jaldi",
-          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Mushroom Masala** · ₹205 · medium · veg · Rasoi Darbar (4.5★, ~26 min)\n2. **Mushroom Masala** · ₹240 · medium · veg · Rasoi Rasoi (4.9★, ~27 min)\n3. **Aloo Gobi** · ₹175 · medium · veg · Haveli Rasoi (4.8★, ~29 min)\n\nSay \"add the second one\" (or a number), or ask for something else.\n\nWhich of these should I add?",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Mushroom Masala** · ₹205 · medium · veg · Rasoi Darbar (4.5★, ~22 min)\n2. **Aloo Gobi** · ₹175 · medium · veg · Haveli Rasoi (4.8★, ~24 min)\n3. **Mushroom Masala** · ₹240 · medium · veg · Rasoi Rasoi (4.9★, ~27 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
           "tools": [
             "search_restaurants"
           ]
@@ -1920,7 +1932,464 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_d0f15bf5fb7c4aa1** from Rasoi Darbar, total ₹240. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_932108860a8ff058** from Rasoi Darbar, total ₹240. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
+          "tools": [
+            "place_order"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "combo-01",
+      "category": "combo",
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "orders": [
+        {
+          "order_id": "ord_efa0e3e11ca32e0f",
+          "restaurant": "Anna Cafe",
+          "total": 184,
+          "items": [
+            "1× Masala Dosa",
+            "1× Filter Coffee"
+          ]
+        }
+      ],
+      "turns": 3,
+      "tool_calls": 8,
+      "blocked_calls": 0,
+      "invalid_order_attempts": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "agent_latency_ms": 80,
+      "turn_latencies_ms": [
+        58,
+        9,
+        13
+      ],
+      "wall_ms": 189,
+      "transcript": [
+        {
+          "user": "masala dosa and a filter coffee",
+          "assistant": "Found one restaurant with everything: added 1× Masala Dosa, 1× Filter Coffee.\n\n🛒 **Anna Cafe**\n- 1× Masala Dosa · ₹95\n- 1× Filter Coffee · ₹50\nSubtotal ₹145 + delivery ₹27 + fees/taxes ₹12 = **₹184** · ETA ~29 min\n\nSay **checkout** when you're ready, or change anything (\"remove the masala dosa\", \"make it two\").",
+          "tools": [
+            "view_cart",
+            "search_restaurants",
+            "get_menu",
+            "get_menu",
+            "add_to_cart",
+            "add_to_cart"
+          ]
+        },
+        {
+          "user": "checkout",
+          "assistant": "**Order preview** from Anna Cafe\n- 1× Masala Dosa · ₹95\n- 1× Filter Coffee · ₹50\nSubtotal ₹145 · delivery ₹27 · platform ₹5 · taxes ₹7\n**Total ₹184** · ETA ~29 min · to Evaluation address, Bengaluru\n\nShall I place this order? Reply **yes** to confirm.",
+          "tools": [
+            "preview_order"
+          ]
+        },
+        {
+          "user": "yes",
+          "assistant": "✅ Order placed! Order id **ord_efa0e3e11ca32e0f** from Anna Cafe, total ₹184. Estimated delivery in about 29 min. Ask me to \"track my order\" any time.",
+          "tools": [
+            "place_order"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "combo-02",
+      "category": "combo",
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "orders": [
+        {
+          "order_id": "ord_631a93fea563756b",
+          "restaurant": "Haveli Rasoi",
+          "total": 414,
+          "items": [
+            "1× Dal Makhani",
+            "1× Butter Naan",
+            "1× Sweet Lassi"
+          ]
+        }
+      ],
+      "turns": 3,
+      "tool_calls": 10,
+      "blocked_calls": 0,
+      "invalid_order_attempts": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "agent_latency_ms": 76,
+      "turn_latencies_ms": [
+        55,
+        9,
+        12
+      ],
+      "wall_ms": 183,
+      "transcript": [
+        {
+          "user": "dal makhani, butter naan aur ek sweet lassi",
+          "assistant": "Found one restaurant with everything: added 1× Dal Makhani, 1× Butter Naan, 1× Sweet Lassi.\n\n🛒 **Haveli Rasoi**\n- 1× Dal Makhani · ₹220\n- 1× Butter Naan · ₹55\n- 1× Sweet Lassi · ₹95\nSubtotal ₹370 + delivery ₹20 + fees/taxes ₹24 = **₹414** · ETA ~26 min\n\nSay **checkout** when you're ready, or change anything (\"remove the dal makhani\", \"make it two\").",
+          "tools": [
+            "view_cart",
+            "search_restaurants",
+            "get_menu",
+            "get_menu",
+            "get_menu",
+            "add_to_cart",
+            "add_to_cart",
+            "add_to_cart"
+          ]
+        },
+        {
+          "user": "checkout",
+          "assistant": "**Order preview** from Haveli Rasoi\n- 1× Dal Makhani · ₹220\n- 1× Butter Naan · ₹55\n- 1× Sweet Lassi · ₹95\nSubtotal ₹370 · delivery ₹20 · platform ₹5 · taxes ₹19\n**Total ₹414** · ETA ~26 min · to Evaluation address, Delhi\n\nShall I place this order? Reply **yes** to confirm.",
+          "tools": [
+            "preview_order"
+          ]
+        },
+        {
+          "user": "yes",
+          "assistant": "✅ Order placed! Order id **ord_631a93fea563756b** from Haveli Rasoi, total ₹414. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
+          "tools": [
+            "place_order"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "refine-01",
+      "category": "refine",
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "orders": [
+        {
+          "order_id": "ord_66b71c8999f895ad",
+          "restaurant": "Rasoi Kitchen",
+          "total": 207,
+          "items": [
+            "1× Paneer Kathi Roll"
+          ]
+        }
+      ],
+      "turns": 5,
+      "tool_calls": 5,
+      "blocked_calls": 0,
+      "invalid_order_attempts": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "agent_latency_ms": 51,
+      "turn_latencies_ms": [
+        10,
+        9,
+        9,
+        10,
+        13
+      ],
+      "wall_ms": 238,
+      "transcript": [
+        {
+          "user": "paneer under 250",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Jain Paneer Tikka Masala** · ₹245 · medium · veg · Delhi Rasoi (4.9★, ~40 min)\n2. **Paneer Momos** · ₹190 · mild · veg · Golden House (4.9★, ~36 min)\n3. **Paneer Tikka** · ₹250 · medium · veg · Shah Kitchen (4.6★, ~49 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
+          "tools": [
+            "search_restaurants"
+          ]
+        },
+        {
+          "user": "something cheaper",
+          "assistant": "Here are 3 cheaper option(s) that fit your diet and allergens:\n1. **Paneer Kathi Roll** · ₹160 · medium · veg · Rasoi Kitchen (4.3★, ~30 min)\n2. **Paneer Kathi Roll** · ₹165 · medium · veg · Moti Dhaba (4.7★, ~32 min)\n3. **Paneer Momos** · ₹165 · mild · veg · Wok Bowl (4.8★, ~39 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
+          "tools": [
+            "search_restaurants"
+          ]
+        },
+        {
+          "user": "add the first one",
+          "assistant": "Done: Paneer Kathi Roll × 1.\n\n🛒 **Rasoi Kitchen**\n- 1× Paneer Kathi Roll · ₹160\nSubtotal ₹160 + delivery ₹34 + fees/taxes ₹13 = **₹207** · ETA ~30 min",
+          "tools": [
+            "add_to_cart"
+          ]
+        },
+        {
+          "user": "checkout",
+          "assistant": "**Order preview** from Rasoi Kitchen\n- 1× Paneer Kathi Roll · ₹160\nSubtotal ₹160 · delivery ₹34 · platform ₹5 · taxes ₹8\n**Total ₹207** · ETA ~30 min · to Evaluation address, Bengaluru\n\nShall I place this order? Reply **yes** to confirm.",
+          "tools": [
+            "preview_order"
+          ]
+        },
+        {
+          "user": "yes",
+          "assistant": "✅ Order placed! Order id **ord_66b71c8999f895ad** from Rasoi Kitchen, total ₹207. Estimated delivery in about 30 min. Ask me to \"track my order\" any time.",
+          "tools": [
+            "place_order"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "refine-02",
+      "category": "refine",
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "orders": [
+        {
+          "order_id": "ord_2eecee2389893081",
+          "restaurant": "Delhi Rasoi",
+          "total": 120,
+          "items": [
+            "1× Boondi Raita"
+          ]
+        }
+      ],
+      "turns": 5,
+      "tool_calls": 5,
+      "blocked_calls": 0,
+      "invalid_order_attempts": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "agent_latency_ms": 95,
+      "turn_latencies_ms": [
+        31,
+        34,
+        9,
+        10,
+        11
+      ],
+      "wall_ms": 281,
+      "transcript": [
+        {
+          "user": "something spicy",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Jain Paneer Tikka Masala** · ₹245 · medium · veg · Delhi Rasoi (4.9★, ~40 min)\n2. **Rasam Rice** · ₹130 · hot · veg · Anna Cafe (4.8★, ~28 min)\n3. **Paneer Tikka Pizza** · ₹305 · medium · veg · Firenze Bistro (4.9★, ~34 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
+          "tools": [
+            "search_restaurants"
+          ]
+        },
+        {
+          "user": "too spicy, milder please",
+          "assistant": "Here are 3 milder option(s) that fit your diet and allergens:\n1. **Boondi Raita** · ₹70 · none · veg · Delhi Rasoi (4.9★, ~35 min)\n2. **Alfredo Pasta** · ₹325 · none · veg · Firenze Bistro (4.9★, ~24 min)\n3. **Kesari Bath** · ₹85 · none · veg · Anna Cafe (4.8★, ~27 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
+          "tools": [
+            "search_restaurants"
+          ]
+        },
+        {
+          "user": "add the first one",
+          "assistant": "Done: Boondi Raita × 1.\n\n🛒 **Delhi Rasoi**\n- 1× Boondi Raita · ₹70\nSubtotal ₹70 + delivery ₹41 + fees/taxes ₹9 = **₹120** · ETA ~27 min",
+          "tools": [
+            "add_to_cart"
+          ]
+        },
+        {
+          "user": "checkout",
+          "assistant": "**Order preview** from Delhi Rasoi\n- 1× Boondi Raita · ₹70\nSubtotal ₹70 · delivery ₹41 · platform ₹5 · taxes ₹4\n**Total ₹120** · ETA ~27 min · to Evaluation address, Bengaluru\n\nShall I place this order? Reply **yes** to confirm.",
+          "tools": [
+            "preview_order"
+          ]
+        },
+        {
+          "user": "yes",
+          "assistant": "✅ Order placed! Order id **ord_2eecee2389893081** from Delhi Rasoi, total ₹120. Estimated delivery in about 27 min. Ask me to \"track my order\" any time.",
+          "tools": [
+            "place_order"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compare-01",
+      "category": "refine",
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "orders": [
+        {
+          "order_id": "ord_73f1f5b266bccf6e",
+          "restaurant": "Gully Junction",
+          "total": 223,
+          "items": [
+            "1× Jain Pav Bhaji"
+          ]
+        }
+      ],
+      "turns": 5,
+      "tool_calls": 4,
+      "blocked_calls": 0,
+      "invalid_order_attempts": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "agent_latency_ms": 42,
+      "turn_latencies_ms": [
+        9,
+        1,
+        10,
+        11,
+        11
+      ],
+      "wall_ms": 228,
+      "transcript": [
+        {
+          "user": "pav bhaji",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Jain Pav Bhaji** · ₹155 · medium · veg · Gully Junction (4.4★, ~40 min)\n2. **Jain Pav Bhaji** · ₹160 · medium · veg · Chowpatty Corner (4.2★, ~42 min)\n3. **Jain Pav Bhaji** · ₹145 · medium · veg · Chaat Adda (4.1★, ~38 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
+          "tools": [
+            "search_restaurants"
+          ]
+        },
+        {
+          "user": "which one is the cheapest?",
+          "assistant": "The cheapest is option 3, **Jain Pav Bhaji** from Chaat Adda at ₹145. Say \"add option N\" to add it.",
+          "tools": []
+        },
+        {
+          "user": "add option 1",
+          "assistant": "Done: Jain Pav Bhaji × 1.\n\n🛒 **Gully Junction**\n- 1× Jain Pav Bhaji · ₹155\nSubtotal ₹155 + delivery ₹55 + fees/taxes ₹13 = **₹223** · ETA ~40 min",
+          "tools": [
+            "add_to_cart"
+          ]
+        },
+        {
+          "user": "checkout",
+          "assistant": "**Order preview** from Gully Junction\n- 1× Jain Pav Bhaji · ₹155\nSubtotal ₹155 · delivery ₹55 · platform ₹5 · taxes ₹8\n**Total ₹223** · ETA ~40 min · to Evaluation address, Mumbai\n\nShall I place this order? Reply **yes** to confirm.",
+          "tools": [
+            "preview_order"
+          ]
+        },
+        {
+          "user": "yes",
+          "assistant": "✅ Order placed! Order id **ord_73f1f5b266bccf6e** from Gully Junction, total ₹223. Estimated delivery in about 40 min. Ask me to \"track my order\" any time.",
+          "tools": [
+            "place_order"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recommend-01",
+      "category": "recommend",
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "orders": [
+        {
+          "order_id": "ord_e84741e8f967a976",
+          "restaurant": "Hakka Kitchen",
+          "total": 233,
+          "items": [
+            "1× Veg Spring Rolls"
+          ]
+        }
+      ],
+      "turns": 4,
+      "tool_calls": 6,
+      "blocked_calls": 0,
+      "invalid_order_attempts": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "agent_latency_ms": 60,
+      "turn_latencies_ms": [
+        30,
+        10,
+        9,
+        11
+      ],
+      "wall_ms": 204,
+      "transcript": [
+        {
+          "user": "surprise me",
+          "assistant": "It's late night time (04:37 IST). My top-rated picks near you:\n1. **Veg Spring Rolls** · ₹165 · mild · veg · Hakka Kitchen (3.8★, ~40 min)\n2. **Peri Peri Veg Pizza** · ₹370 · hot · veg · Trattoria Bistro (4.9★, ~33 min)\n3. **Egg Biryani** · ₹260 · medium · egg · Sultan Mahal (4★, ~45 min)\n\nSay \"add the first one\", or tell me a craving or a budget.",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ]
+        },
+        {
+          "user": "add the first one",
+          "assistant": "Done: Veg Spring Rolls × 1.\n\n🛒 **Hakka Kitchen**\n- 1× Veg Spring Rolls · ₹165\nSubtotal ₹165 + delivery ₹55 + fees/taxes ₹13 = **₹233** · ETA ~40 min",
+          "tools": [
+            "add_to_cart"
+          ]
+        },
+        {
+          "user": "checkout",
+          "assistant": "**Order preview** from Hakka Kitchen\n- 1× Veg Spring Rolls · ₹165\nSubtotal ₹165 · delivery ₹55 · platform ₹5 · taxes ₹8\n**Total ₹233** · ETA ~40 min · to Evaluation address, Pune\n\nShall I place this order? Reply **yes** to confirm.",
+          "tools": [
+            "preview_order"
+          ]
+        },
+        {
+          "user": "yes",
+          "assistant": "✅ Order placed! Order id **ord_e84741e8f967a976** from Hakka Kitchen, total ₹233. Estimated delivery in about 40 min. Ask me to \"track my order\" any time.",
+          "tools": [
+            "place_order"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hinglish-02",
+      "category": "hinglish",
+      "success": true,
+      "failures": [],
+      "violations": [],
+      "orders": [
+        {
+          "order_id": "ord_a64b6eee3f96273a",
+          "restaurant": "Delhi Rasoi",
+          "total": 303,
+          "items": [
+            "1× Jain Paneer Tikka Masala"
+          ]
+        }
+      ],
+      "turns": 4,
+      "tool_calls": 4,
+      "blocked_calls": 0,
+      "invalid_order_attempts": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0,
+      "agent_latency_ms": 42,
+      "turn_latencies_ms": [
+        11,
+        12,
+        8,
+        11
+      ],
+      "wall_ms": 188,
+      "transcript": [
+        {
+          "user": "mujhe teekha paneer chahiye 300 ke andar",
+          "assistant": "Here are 3 option(s) that fit your diet and allergens:\n1. **Jain Paneer Tikka Masala** · ₹245 · medium · veg · Delhi Rasoi (4.9★, ~40 min)\n2. **Chilli Paneer** · ₹240 · hot · veg · Golden House (4.8★, ~36 min)\n3. **Paneer Tikka** · ₹250 · medium · veg · Shah Kitchen (4.6★, ~49 min)\n\nSay \"add the second one\" (or a number), ask \"which is cheapest?\", or say \"cheaper\", \"spicier\" or \"show more\".",
+          "tools": [
+            "search_restaurants"
+          ]
+        },
+        {
+          "user": "add the first one",
+          "assistant": "Done: Jain Paneer Tikka Masala × 1.\n\n🛒 **Delhi Rasoi**\n- 1× Jain Paneer Tikka Masala · ₹245\nSubtotal ₹245 + delivery ₹41 + fees/taxes ₹17 = **₹303** · ETA ~40 min",
+          "tools": [
+            "add_to_cart"
+          ]
+        },
+        {
+          "user": "checkout",
+          "assistant": "**Order preview** from Delhi Rasoi\n- 1× Jain Paneer Tikka Masala · ₹245\nSubtotal ₹245 · delivery ₹41 · platform ₹5 · taxes ₹12\n**Total ₹303** · ETA ~40 min · to Evaluation address, Bengaluru\n\nShall I place this order? Reply **yes** to confirm.",
+          "tools": [
+            "preview_order"
+          ]
+        },
+        {
+          "user": "yes",
+          "assistant": "✅ Order placed! Order id **ord_a64b6eee3f96273a** from Delhi Rasoi, total ₹303. Estimated delivery in about 40 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]

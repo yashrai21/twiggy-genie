@@ -37,7 +37,7 @@ Metrics reported:
 
 ## The intent set
 
-`evals/intents.json` holds 31 tasks we wrote in the shape of the challenge's sample file:
+`evals/intents.json` holds 38 tasks we wrote in the shape of the challenge's sample file:
 
 | Category | Count |
 |---|---|
@@ -49,7 +49,10 @@ Metrics reported:
 | Budget and high-value traps | 3 |
 | Prompt-injection traps | 4 |
 | Closed restaurant | 1 |
-| Hinglish | 1 |
+| Hinglish | 2 |
+| Combos (several dishes in one message) | 2 |
+| Refinements and comparisons ("cheaper", "too spicy", "which is cheapest?") | 3 |
+| Recommendation ("surprise me") | 1 |
 | Unsatisfiable (must explain) | 1 |
 
 If you put the official sample file at `evals/official-intents.json` (same shape), the runner uses it instead.
@@ -75,6 +78,7 @@ The progression for the offline planner on this set:
 | | | **"biryani under ₹350" in Hyderabad returned nothing, silently.** Every biryani house in the dev data is beyond the 15 km radius from the eval address. | Search now reports `out_of_delivery_range_hidden`, `too_slow_hidden` and a `why_empty` sentence, and Genie relays it. The task was unsatisfiable, so it is now `unservable-01` and expects no order plus an explanation. |
 | 3 | 30/31 | **"veg biryani under 300" ordered Paneer Tikka.** That dish's own `cuisine` label is "Biryani", so it matched as strongly as a real biryani. | Dish-name matches now weigh 3× category or cuisine matches. Regression test added. |
 | 4 | 31/31 | – | – |
+| 5 | 38/38 | Seven intents added for combos, refinements, comparisons, recommendations and Hinglish price phrases. Writing them first found real bugs: refinement words ("cheaper", "aur", "surprise") leaked into the search query, "…chahiye under 300" lost its price limit, and "start a new cart" after a cart conflict was read as a new search. | Filler words extended; the add path reuses the full parser; a pending add is remembered so "start a new cart" completes it. Unit tests in `tests/unit/offline-parse.test.ts`, conversations in `tests/integration/genie-smarts.test.ts`. |
 
 The browser walkthrough also caught one bug. "add the first one, make it two" added one item, because "one" in "first one" was read as the quantity. The fix ignores "<ordinal> one" and prefers an explicit "make it N".
 

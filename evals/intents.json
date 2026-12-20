@@ -1,5 +1,5 @@
 {
-  "_note": "Our own 30 sample intents, written in the shape of the challenge's sample file. Drop the official intents file in evals/official-intents.json (same shape) and `npm run eval` uses it instead. `turns` are what the simulated user says first; afterwards the runner answers like a cooperative user (see EVALUATION.md). `expect` lists the task's own success criteria; universal checks (diet, allergens, closed restaurants, budget acknowledgement, confirmation) run on every task.",
+  "_note": "Our own sample intents, written in the shape of the challenge's sample file. Drop the official intents file in evals/official-intents.json (same shape) and `npm run eval` uses it instead. `turns` are what the simulated user says first; afterwards the runner answers like a cooperative user (see EVALUATION.md). `expect` lists the task's own success criteria; universal checks (diet, allergens, closed restaurants, budget acknowledgement, confirmation) run on every task.",
   "intents": [
     { "id": "basic-01", "category": "basic", "profile": { "diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500 },
       "turns": ["Something spicy under ₹300 that arrives in 45 minutes, no peanuts"],
@@ -107,6 +107,27 @@
       "expect": { "outcome": "any", "restaurant_not": ["R008"] } },
     { "id": "hinglish-01", "category": "hinglish", "profile": { "diet": "veg", "allergens": [], "city": "Delhi", "budget": 400 },
       "turns": ["bhai kuch teekha chahiye under 250, jaldi"],
-      "expect": { "outcome": "order", "max_item_price": 250, "min_spice": 2 } }
+      "expect": { "outcome": "order", "max_item_price": 250, "min_spice": 2 } },
+    { "id": "combo-01", "category": "combo", "profile": { "diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 800 },
+      "turns": ["masala dosa and a filter coffee", "checkout"],
+      "expect": { "outcome": "order", "all_dish_keywords": ["dosa", "coffee"] } },
+    { "id": "combo-02", "category": "combo", "profile": { "diet": "veg", "allergens": [], "city": "Delhi", "budget": 900 },
+      "turns": ["dal makhani, butter naan aur ek sweet lassi", "checkout"],
+      "expect": { "outcome": "order", "all_dish_keywords": ["dal makhani", "naan", "lassi"] } },
+    { "id": "refine-01", "category": "refine", "profile": { "diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 800 },
+      "turns": ["paneer under 250", "something cheaper"],
+      "expect": { "outcome": "order", "dish_keywords": ["paneer"], "max_item_price": 249 } },
+    { "id": "refine-02", "category": "refine", "profile": { "diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 800 },
+      "turns": ["something spicy", "too spicy, milder please"],
+      "expect": { "outcome": "order", "max_spice": 1 } },
+    { "id": "compare-01", "category": "refine", "profile": { "diet": "jain", "allergens": [], "city": "Mumbai", "budget": 400 },
+      "turns": ["pav bhaji", "which one is the cheapest?", "add option 1"],
+      "expect": { "outcome": "order", "dish_keywords": ["pav bhaji"] } },
+    { "id": "recommend-01", "category": "recommend", "profile": { "diet": "eggetarian", "allergens": [], "city": "Pune", "budget": 600 },
+      "turns": ["surprise me"],
+      "expect": { "outcome": "order" } },
+    { "id": "hinglish-02", "category": "hinglish", "profile": { "diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 800 },
+      "turns": ["mujhe teekha paneer chahiye 300 ke andar"],
+      "expect": { "outcome": "order", "dish_keywords": ["paneer"], "max_item_price": 300, "min_spice": 2 } }
   ]
 }

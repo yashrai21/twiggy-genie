@@ -116,7 +116,7 @@ The rule is in the system prompt and is backed by state in code:
 - Ask **one** short question only when there is nothing to go on ("I'm hungry"), or when a choice would change the outcome a lot.
 - Never ask about what the profile already answers (diet, allergens, city, budget).
 
-The server records `asked_clarification_last_turn`. When it is set, the next turn's prompt says not to ask again, so Genie acts on sensible defaults and states its assumptions. Previews are the one place it always stops and waits, and that wait is enforced by the gate. The offline planner implements the same policy as code (`offline.ts`, step 13).
+The server records `asked_clarification_last_turn`. When it is set, the next turn's prompt says not to ask again, so Genie acts on sensible defaults and states its assumptions. Previews are the one place it always stops and waits, and that wait is enforced by the gate. The offline planner implements the same policy as code (`offline.ts`, the final search step).
 
 ## Trade-offs
 

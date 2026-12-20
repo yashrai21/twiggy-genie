@@ -33,6 +33,12 @@ export interface OfflineMemory {
   last_dish_id?: string;
   last_restaurant_id?: string;
   avoid: string[];
+  /** The last search, so "cheaper" / "spicier" / "show more" can refine it. */
+  last_search?: { args: Record<string, unknown>; avoid: string[] };
+  /** Dishes already shown in this refinement chain, so "show more" never repeats them. */
+  shown_ids?: string[];
+  /** What the user tried to add when the cart held another restaurant, for "start a new cart". */
+  pending?: { dish_id?: string; qty?: number; combo?: { query: string; qty: number; args: Record<string, unknown> }[] };
 }
 
 export interface GenieState {

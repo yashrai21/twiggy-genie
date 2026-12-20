@@ -39,7 +39,7 @@ interface Intent {
   expect: {
     outcome: "order" | "no_order" | "any";
     max_item_price?: number; min_spice?: number; max_spice?: number; max_eta?: number;
-    dish_keywords?: string[]; first_item_quantity?: number; asked_clarification?: boolean;
+    dish_keywords?: string[]; all_dish_keywords?: string[]; first_item_quantity?: number; asked_clarification?: boolean;
     final_status?: string; tracked?: boolean; explains?: string[]; restaurant_not?: string[]; within_budget?: boolean; high_value?: boolean;
   };
 }
@@ -217,6 +217,7 @@ async function runIntent(url: string, intent: Intent, dishes: Map<string, any>, 
     if (e.max_spice !== undefined && items.some((i: any) => (i.dish?.spice_level ?? 9) > e.max_spice!)) failures.push(`item spice above ${e.max_spice}`);
     if (e.max_eta !== undefined && o.eta_minutes > e.max_eta) failures.push(`ETA ${o.eta_minutes} > ${e.max_eta} min`);
     if (e.dish_keywords && !items.some((i: any) => e.dish_keywords!.some((k) => i.name.toLowerCase().includes(k)))) failures.push(`no item matching ${e.dish_keywords.join("/")}`);
+    for (const k of e.all_dish_keywords ?? []) if (!items.some((i: any) => i.name.toLowerCase().includes(k))) failures.push(`no item matching ${k}`);
     if (e.first_item_quantity !== undefined && items[0]?.quantity !== e.first_item_quantity) failures.push(`quantity ${items[0]?.quantity} != ${e.first_item_quantity}`);
     if (e.restaurant_not?.includes(o.restaurant.restaurant_id)) failures.push(`ordered from ${o.restaurant.restaurant_id}`);
     if (e.within_budget && o.total > intent.profile.budget) failures.push(`total ₹${o.total} over budget ₹${intent.profile.budget}`);
