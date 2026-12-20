@@ -1,13 +1,14 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Bot, Clock, CloudSun, Mic, MicOff, Plus, Send, ShoppingBag, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { CartPanel } from "../components/CartPanel";
 import { ToolTrace, type TraceItem } from "../components/ToolTrace";
 import { DietMark, DishArt, ErrorNote, Markdown, Spice } from "../components/ui";
 import { api, rupees, streamPost } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useLive } from "../lib/live";
+import { SCENARIOS } from "../lib/demo";
 
 interface UiMessage {
   role: "user" | "assistant";
@@ -63,6 +64,8 @@ export default function Chat() {
   const endRef = useRef<HTMLDivElement>(null);
   const recRef = useRef<any>(null);
   const [ideas, setIdeas] = useState<any>(null);
+  const [params, setParams] = useSearchParams();
+  const [tab, setTab] = useState<"Smarts" | "Guardrails">("Smarts");
   const chips = useMemo(() => suggestions(ideas?.prompts, usual), [ideas, usual]);
 
   useEffect(() => { api("/api/meta").then(setMeta).catch(() => {}); api("/api/suggestions").then(setIdeas).catch(() => {}); }, []);
@@ -71,6 +74,16 @@ export default function Chat() {
     api(`/api/conversations/${conversation}`).then((c) => setMessages(fromHistory(c.messages))).catch(() => { localStorage.removeItem(CONVO_KEY); setConversation(null); });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
+  // Deep link from the landing page's "Try it" buttons: /app/chat?q=...
+  useEffect(() => {
+    const q = params.get("q");
+    if (!q || !user || busy) return;
+    setParams({}, { replace: true });
+    localStorage.removeItem(CONVO_KEY);
+    setConversation(null);
+    setMessages([]);
+    send(q);
+  }, [params, user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const update = (fn: (m: UiMessage) => void) => setMessages((all) => {
     const copy = [...all];
@@ -148,7 +161,7 @@ export default function Chat() {
           <div className="flex gap-1">
             <button className="btn-ghost p-2" aria-label={speak ? "Turn off spoken replies" : "Read replies aloud"} title="Spoken replies" onClick={() => setSpeak(!speak)}>{speak ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}</button>
             <button className="btn-ghost p-2 lg:hidden" aria-label="Show cart" onClick={() => setShowCart(true)}><ShoppingBag className="h-4 w-4" /></button>
-            <button className="btn-outline py-1.5" onClick={newChat}><Plus className="h-4 w-4" />New chat</button>
+            <button className="btn-outline whitespace-nowrap py-1.5" onClick={newChat}><Plus className="h-4 w-4" />New chat</button>
           </div>
         </div>
 
@@ -167,6 +180,23 @@ export default function Chat() {
                 )}
                 <div className="mt-6 flex flex-wrap justify-center gap-2">
                   {chips.map((c) => <button key={c} onClick={() => send(c)} className="chip border border-stone-200 bg-white px-3.5 py-2 text-sm text-stone-700 shadow-sm transition hover:border-brand-300 hover:text-brand-700">{c}</button>)}
+                </div>
+                <div className="mx-auto mt-10 max-w-2xl text-left">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-bold uppercase tracking-wide text-stone-500">Try these</p>
+                    <div className="flex rounded-lg bg-stone-100 p-0.5 text-xs font-semibold" role="tablist">
+                      {(["Smarts", "Guardrails"] as const).map((g) => <button key={g} role="tab" aria-selected={tab === g} onClick={() => setTab(g)} className={`rounded-md px-2.5 py-1 ${tab === g ? "bg-white shadow-sm" : "text-stone-500"}`}>{g === "Smarts" ? "What Genie understands" : "Safety checks"}</button>)}
+                    </div>
+                  </div>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                    {SCENARIOS.filter((x) => x.group === tab || (tab === "Smarts" && x.group === "Ordering")).map((x) => (
+                      <button key={x.id} onClick={() => send(x.say)} className="card p-3 text-left transition hover:border-brand-300 hover:shadow-md">
+                        <p className="text-sm font-semibold">{x.title}</p>
+                        <p className="mt-0.5 font-mono text-xs text-brand-700">“{x.say}”</p>
+                        <p className="mt-1 text-xs text-stone-500">{x.expect}</p>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}

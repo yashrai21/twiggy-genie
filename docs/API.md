@@ -29,6 +29,10 @@ JSON over HTTPS. Authenticated routes take `Authorization: Bearer <token>`. Erro
 | GET/POST | `/api/me/tokens` | List tokens, or create a 90-day MCP token (shown once) |
 | DELETE | `/api/me/tokens/:id` | Revoke |
 
+### `POST /api/auth/demo`
+
+`{persona: "veg" | "jain" | "nonveg"}` → `{user, token}`: a fresh throwaway user with that demo profile and a one-day session (`DEMO_TRY=0` disables it; 20/min per IP). `GET /api/meta` lists the personas under `demo`.
+
 ## Catalogue
 
 | Method | Path | Notes |

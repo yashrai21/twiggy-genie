@@ -38,6 +38,9 @@ type FetchLike = (url: string, init?: { signal?: AbortSignal }) => Promise<{ ok:
 
 export class WeatherService {
   private cache = new Map<string, { at: number; value: Weather | null }>();
+  /** Why the last call failed, for /api/meta and the status page. Never contains secrets (there are none). */
+  lastError: string | null = null;
+  lastOkAt: string | null = null;
 
   constructor(
     private opts: { enabled?: boolean; fetch?: FetchLike; ttlMs?: number; failTtlMs?: number; timeoutMs?: number; baseUrl?: string } = {},
@@ -60,6 +63,7 @@ export class WeatherService {
       const url = `${this.opts.baseUrl ?? "https://api.open-meteo.com"}/v1/forecast?latitude=${at.lat}&longitude=${at.lng}&current=temperature_2m,precipitation,weather_code&timezone=Asia%2FKolkata`;
       const f = this.opts.fetch ?? (globalThis.fetch as unknown as FetchLike);
       const res = await f(url, { signal: AbortSignal.timeout(this.opts.timeoutMs ?? 2500) });
+      if (!res.ok) this.lastError = `Open-Meteo answered HTTP ${res.status}`;
       if (res.ok) {
         const c = (await res.json())?.current;
         const temp = Number(c?.temperature_2m);
@@ -71,10 +75,13 @@ export class WeatherService {
             description: `${IDEAS[condition].line}, ${Math.round(temp)}°C`,
             ideas: IDEAS[condition].ideas, source: "open-meteo", fetched_at: new Date(now).toISOString(),
           };
-        }
+          this.lastError = null;
+          this.lastOkAt = value.fetched_at;
+        } else this.lastError = "Open-Meteo response had no current temperature";
       }
-    } catch {
+    } catch (err: any) {
       value = null; // timeout or network error: suggestions fall back to time of day
+      this.lastError = `${err?.name ?? "Error"}: ${String(err?.cause?.code ?? err?.message ?? err).slice(0, 120)}`;
     }
     this.cache.set(key, { at: now, value });
     return value;

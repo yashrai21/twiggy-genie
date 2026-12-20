@@ -131,6 +131,21 @@ export class AuthService {
     return { token: t.token, user };
   }
 
+  /**
+   * "Try it as Asha": a fresh, throwaway user with a demo persona's profile and a
+   * one-day session. Each visitor gets their own cart and orders, so judges
+   * trying the demo at the same time never see each other's state.
+   */
+  async createDemoUser(persona: { name: string; city: string; address: string; diet: string; allergens: readonly string[]; default_budget: number }) {
+    const id = randomUUID().slice(0, 8);
+    const user = await this.insertUser({
+      email: `demo-${id}-${Date.now()}@demo.twiggy.local`, password_hash: null, name: persona.name, address: persona.address,
+      city: persona.city, diet: persona.diet, allergens: [...persona.allergens], default_budget: persona.default_budget, is_eval: true,
+    });
+    const t = await this.issueToken(user.id, "session", "demo", 1);
+    return { user, token: t.token };
+  }
+
   /** Resolves a bearer token to its user, or throws UNAUTHENTICATED. */
   async authenticate(token: string | undefined | null): Promise<UserProfile & { token_id: string; token_kind: string }> {
     if (!token) throw new DomainError("UNAUTHENTICATED", "Missing bearer token");

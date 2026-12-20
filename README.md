@@ -31,16 +31,20 @@ These are public demo accounts; their profiles are reset on every boot.
 | `demo.jain@twiggy.test` | `genie-demo-pass` | Jain, Mumbai, ₹400 |
 | `demo.nonveg@twiggy.test` | `genie-demo-pass` | Non-veg, shellfish allergy, Hyderabad, ₹2,500 |
 
-You can also sign up with any email.
+You can also sign up with any email, or, quickest, use **Try as Asha / Mehul / Farhan** on the home page. Each click creates a fresh throwaway account with that persona's profile, so people trying the demo at the same time never share a cart.
 
-Things to try in Genie:
-- "something spicy under ₹300 that arrives in 45 minutes"
-- "add the second one, make it two"
-- "checkout", then "yes"
-- "track my order"
-- "my usual"
+**For judges, the fastest path:**
+1. The home page's **"Things to try, including the traps"**: each card signs you in as the right persona and sends the first message (combo orders, "cheaper", Hinglish, allergen and Jain traps, prompt injection, the ₹2,000 re-ask, a closed restaurant).
+2. **MCP playground** (`/app/playground`): call the 8 tools from the browser with your own token, as Claude Desktop would, including a forged confirmation id and a peanut dish for a peanut-allergic user.
+3. **Status** (`/status`, public): live checks of the API, database, MCP endpoint, Genie mode and weather, plus the last committed eval run.
+4. **Group order**: open a restaurant and choose *Start a group order*, then open the invite in a second browser as another persona.
 
-You can also hold the mic button and speak.
+| | |
+|---|---|
+| ![Landing page](docs/screenshots/landing-full.png) | ![Genie chat with a combo order and a preview](docs/screenshots/chat.png) |
+| ![Explore](docs/screenshots/explore.png) | ![MCP playground refusing a forged confirmation id](docs/screenshots/playground.png) |
+
+Screenshots are produced by `npx tsx scripts/screenshots.ts` against the dev dataset.
 
 ## Quick start
 
@@ -154,6 +158,7 @@ Every item marked ✅ is covered by automated tests or by the browser walkthroug
 | Bonus | Hinglish | ✅ partial | The LLM prompt replies in Hinglish; the offline planner understands common words and phrases (*chahiye, teekha, jaldi, sasta, kuch aur dikhao, 300 ke andar*, …) |
 | Bonus | Time-of-day and weather suggestions | ✅ | Meal period in IST, plus current weather from Open-Meteo (free, no key; rain → chai and pakora, heat → lassi and cold coffee). Weather goes into the prompt, the chat page's suggestion chips and "surprise me". If Open-Meteo is unreachable or `WEATHER=off`, it falls back to time of day and shows no weather. Unit-tested with recorded responses. |
 | Bonus | Group orders | ✅ | Start one from any restaurant page and share the 8-letter code. Each friend picks with their own account, **checked against their own diet and allergens**, and sees their bill share. The host moves it to their cart and confirms through the normal preview → yes path, which re-checks every line against the right person's profile ([docs/API.md](docs/API.md#group-orders-bonus)). |
+| Extra | Judge demo | ✅ | One-click persona logins (fresh account each time), guided scenarios including the traps, MCP playground, public status page. Browser-tested in `tests/e2e/ui.test.ts`. |
 | Extra | Reorder and ratings | ✅ | "Order again" re-adds a past order (re-checked; unsafe dishes skipped with a reason). Delivered orders can be rated 1–5 stars. |
 
 ## Eval results

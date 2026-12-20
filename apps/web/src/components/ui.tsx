@@ -12,6 +12,33 @@ export function DishArt({ name, size = "md", src, diet }: { name: string; size?:
   );
 }
 
+const CUISINE_THEME: Record<string, [string, string]> = {
+  "north indian": ["#f97316", "#b91c1c"], "south indian": ["#16a34a", "#a3e635"], biryani: ["#d97706", "#7c2d12"],
+  chinese: ["#dc2626", "#f59e0b"], "street food": ["#facc15", "#ea580c"], pizza: ["#ef4444", "#fb923c"], italian: ["#ef4444", "#fb923c"],
+};
+
+/** Restaurant cover art: a cuisine-coloured backdrop with its top dishes, no external images. */
+export function Cover({ cuisines, dishes, height = "h-36", children }: { cuisines: string[]; dishes: { name: string; diet_type?: string }[]; height?: string; children?: ReactNode }) {
+  const key = cuisines.map((c) => c.toLowerCase()).find((c) => CUISINE_THEME[c]) ?? "";
+  const [a, b] = CUISINE_THEME[key] ?? ["#fb923c", "#e11d48"];
+  const picks = dishes.slice(0, 3);
+  while (picks.length < 3 && dishes.length) picks.push(dishes[picks.length % dishes.length]);
+  const emojis = picks.map((d) => foodEmoji(d.name, d.diet_type));
+  return (
+    <div aria-hidden className={`relative ${height} overflow-hidden`} style={{ background: `linear-gradient(135deg, ${a}, ${b})` }}>
+      <div className="absolute inset-0 opacity-25" style={{ backgroundImage: "radial-gradient(rgba(255,255,255,.9) 1px, transparent 1.4px)", backgroundSize: "14px 14px" }} />
+      <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/15" />
+      <div className="absolute -bottom-12 -left-6 h-32 w-32 rounded-full bg-black/10" />
+      <div className="absolute inset-0 flex items-center justify-center gap-1">
+        {emojis[1] && <span className="-rotate-12 text-4xl opacity-90 drop-shadow-lg">{emojis[1]}</span>}
+        <span className="text-6xl drop-shadow-xl">{emojis[0] ?? "🍽️"}</span>
+        {emojis[2] && <span className="rotate-12 text-4xl opacity-90 drop-shadow-lg">{emojis[2]}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
 /** Indian food-label style marks: green square = veg, red = non-veg, amber = egg. */
 export function DietMark({ type }: { type: string }) {
   const color = type === "veg" ? "border-green-600 text-green-600" : type === "egg" ? "border-amber-500 text-amber-500" : "border-red-600 text-red-600";

@@ -12,6 +12,8 @@ interface AuthState {
   login: (email: string, password: string) => Promise<void>;
   signup: (body: Record<string, unknown>) => Promise<void>;
   logout: () => Promise<void>;
+  /** Signs in as a fresh throwaway user with a demo persona's profile. */
+  tryDemo: (persona: string) => Promise<void>;
   refresh: () => Promise<void>;
 }
 const Ctx = createContext<AuthState | null>(null);
@@ -48,12 +50,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(r.token);
     await refresh();
   };
+  const tryDemo = async (persona: string) => {
+    const r = await api("/api/auth/demo", { method: "POST", body: { persona } });
+    localStorage.removeItem("genie_conversation");
+    setToken(r.token);
+    await refresh();
+  };
   const logout = async () => {
     await api("/api/auth/logout", { method: "POST" }).catch(() => {});
     setToken(null);
     setUser(null);
   };
-  return <Ctx.Provider value={{ user, usual, loading, login, signup, logout, refresh }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ user, usual, loading, login, signup, logout, refresh, tryDemo }}>{children}</Ctx.Provider>;
 }
 
 export const useAuth = () => {

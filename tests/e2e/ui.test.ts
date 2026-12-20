@@ -66,6 +66,20 @@ describe.skipIf(!ready)("Genie web app (browser)", () => {
     expect(errors).toEqual([]);
   }, 60_000);
 
+  it("landing 'Try it' signs in as a persona and sends the scenario to Genie", async () => {
+    const page = await browser.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (e: Error) => errors.push(String(e)));
+    await page.goto(url);
+    await page.locator('#try').getByRole("button", { name: "Try it" }).nth(1).click(); // the combo scenario
+    await page.waitForURL("**/app/chat");
+    await expect.poll(() => page.getByText(/Found one restaurant with everything/).count(), { timeout: 15_000 }).toBeGreaterThan(0);
+    await page.goto(`${url}/app/playground`);
+    await page.getByRole("button", { name: "Forge a confirmation id" }).click();
+    await expect.poll(async () => (await page.getByTestId("mcp-result").textContent()) ?? "").toContain("CONFIRMATION_INVALID");
+    expect(errors).toEqual([]);
+  }, 60_000);
+
   it("group order: a friend adds their own dish, the host moves it to the cart and orders", async () => {
     const host = await evalToken(url, { diet: "veg", allergens: [], city: "Bengaluru", budget: 3000 });
     const friend = await evalToken(url, { diet: "nonveg", allergens: [], city: "Bengaluru", budget: 500 });

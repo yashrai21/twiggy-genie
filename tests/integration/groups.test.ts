@@ -136,3 +136,18 @@ describe("ratings and reorder", () => {
     await mcp.close();
   });
 });
+
+describe("demo personas", () => {
+  it("creates a fresh throwaway user per click with the persona's profile", async () => {
+    const post = (persona: string) => fetch(`${t.url}/api/auth/demo`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ persona }) });
+    const a = (await (await post("veg")).json()) as any;
+    const b = (await (await post("veg")).json()) as any;
+    expect(a.user).toMatchObject({ diet: "veg", allergens: ["peanut"], city: "Bengaluru" });
+    expect(a.user.id).not.toBe(b.user.id);
+    expect((await api("/api/me", a.token)).body.user.name).toBe("Asha (demo)");
+    expect((await post("admin")).status).toBe(404);
+    const meta = (await (await fetch(`${t.url}/api/meta`)).json()) as any;
+    expect(meta.demo.personas.map((p: any) => p.key)).toEqual(["veg", "jain", "nonveg"]);
+    expect(meta.demo.personas[0]).not.toHaveProperty("email");
+  });
+});

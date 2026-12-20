@@ -2,7 +2,7 @@ import { ArrowLeft, Clock, Info, Plus, ShieldAlert, Star, Users } from "lucide-r
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { CartPanel } from "../components/CartPanel";
-import { DietMark, DishArt, ErrorNote, JainChip, Spice, Spinner } from "../components/ui";
+import { Cover, DietMark, DishArt, ErrorNote, JainChip, Spice, Spinner } from "../components/ui";
 import { api, rupees } from "../lib/api";
 import { useLive } from "../lib/live";
 
@@ -44,7 +44,9 @@ export default function Restaurant() {
       <div className="min-w-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6">
         <div className="mx-auto max-w-3xl">
           <Link to="/app/explore" className="btn-ghost -ml-3 mb-2"><ArrowLeft className="h-4 w-4" />Explore</Link>
-          <div className="card p-5">
+          <div className="card overflow-hidden">
+            <Cover cuisines={r.cuisines} dishes={data.dishes} height="h-40" />
+            <div className="p-5">
             <div className="flex items-start justify-between gap-3">
               <div><h1 className="text-2xl font-extrabold">{r.name}</h1><p className="text-sm text-stone-500">{r.cuisines.join(", ")} · {r.area}, {r.city}</p></div>
               <span className="chip bg-green-50 text-green-700"><Star className="h-3 w-3 fill-current" />{r.rating}</span>
@@ -59,7 +61,11 @@ export default function Restaurant() {
             {r.accepting_orders && (
               <button className="btn-outline mt-4" onClick={startGroup}><Users className="h-4 w-4" />Start a group order</button>
             )}
+            </div>
           </div>
+          <nav aria-label="Menu sections" className="sticky top-0 z-10 -mx-1 mt-4 flex gap-2 overflow-x-auto bg-cream/90 px-1 py-2 backdrop-blur">
+            {Object.keys(groups).map((cat) => <a key={cat} href={`#cat-${cat.replace(/\W+/g, "-")}`} className="chip shrink-0 bg-white px-3 py-1.5 text-sm text-stone-700 ring-1 ring-stone-200 hover:ring-brand-300">{cat} · {groups[cat].length}</a>)}
+          </nav>
 
           <div className="mt-4 flex items-center justify-between">
             <p className="flex items-center gap-1.5 text-xs text-stone-500"><Info className="h-3.5 w-3.5" />{data.hidden_unsafe_or_unavailable ? `${data.hidden_unsafe_or_unavailable} dishes hidden for your diet/allergens.` : "Every dish shown fits your profile."}</p>
@@ -73,7 +79,7 @@ export default function Restaurant() {
           )}
 
           {Object.entries(groups).map(([cat, dishes]) => (
-            <section key={cat} className="mt-6">
+            <section key={cat} id={`cat-${cat.replace(/\W+/g, "-")}`} className="mt-6 scroll-mt-16">
               <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-stone-500">{cat}</h2>
               <div className="card divide-y divide-stone-100">
                 {(dishes as any[]).map((d) => (

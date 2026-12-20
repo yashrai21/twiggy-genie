@@ -12,7 +12,9 @@ import Explore from "./pages/Explore";
 import Group, { Groups } from "./pages/Group";
 import Landing from "./pages/Landing";
 import { OrderDetail, Orders } from "./pages/Orders";
+import Playground from "./pages/Playground";
 import Profile from "./pages/Profile";
+import Status from "./pages/Status";
 import Restaurant from "./pages/Restaurant";
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -30,6 +32,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/status" element={<Status />} />
             <Route path="/app" element={<RequireAuth><AppLayout /></RequireAuth>}>
               <Route index element={<Navigate to="chat" replace />} />
               <Route path="chat" element={<Chat />} />
@@ -39,6 +42,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="orders/:id" element={<OrderDetail />} />
               <Route path="groups" element={<Groups />} />
               <Route path="groups/:code" element={<Group />} />
+              <Route path="playground" element={<Playground />} />
               <Route path="profile" element={<Profile />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

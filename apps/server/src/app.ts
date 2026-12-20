@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import cors from "@fastify/cors";
@@ -9,6 +9,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { McpToolClient, mealPeriod, providerFromEnv, runGenieTurn, type AgentMessage, type GenieState, type LlmProvider } from "@twiggy/agent";
 import { DomainError, HTTP_STATUS, type Services, type UserProfile } from "@twiggy/core";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
+import { DEMO_USERS } from "./demo.js";
 import { buildMcpServer, TOOL_NAMES } from "./mcp.js";
 
 export interface AppOptions {
@@ -36,6 +37,8 @@ function limitKey(req: FastifyRequest): string {
 export async function buildApp(opts: AppOptions) {
   const { services } = opts;
   const llm = opts.llm === undefined ? providerFromEnv() : opts.llm;
+  const demoTry = process.env.DEMO_TRY !== "0";
+  const startedAt = new Date().toISOString();
   const app = Fastify({ logger: opts.logger ?? false, trustProxy: true, bodyLimit: 256 * 1024 });
 
   const origins = (process.env.CORS_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -72,16 +75,32 @@ export async function buildApp(opts: AppOptions) {
     await services.db.query("SELECT 1");
     return { ok: true, db: services.db.kind };
   });
+  // The last committed offline eval run, shown on the status page (read once; absent in some builds).
+  const evalFile = join(dirname(fileURLToPath(import.meta.url)), "../../../evals/results/offline.json");
+  let evalSummary: unknown = null;
+  try { const e = JSON.parse(readFileSync(evalFile, "utf8")); evalSummary = { ...e.summary, by_category: e.by_category }; } catch { /* not shipped */ }
+
   app.get("/api/meta", async () => ({
+    started_at: startedAt,
+    evals: evalSummary,
+    demo: { try_personas: demoTry, personas: demoTry ? DEMO_USERS.map(({ key, name, blurb, city, diet }) => ({ key, name, blurb, city, diet })) : [] },
     cities: await services.catalog.cities(),
     catalog: await services.catalog.stats(),
     genie: llm ? { mode: "llm", provider: llm.provider, model: llm.model } : { mode: "offline", provider: "rule-based-planner", model: null },
     mcp: { endpoint: "/mcp", transport: "streamable-http", tools: TOOL_NAMES },
+    weather: { enabled: services.weather.enabled, source: "open-meteo", last_ok_at: services.weather.lastOkAt, last_error: services.weather.lastError },
   }));
 
   // ---------------- Auth ----------------
   app.post("/api/auth/signup", strict, async (req, reply) => reply.status(201).send(await services.auth.signup(req.body)));
   app.post("/api/auth/login", strict, async (req) => services.auth.login(req.body));
+  // "Try it as Asha": a fresh throwaway user with a demo persona's profile (DEMO_TRY=0 disables).
+  app.post("/api/auth/demo", strict, async (req, reply) => {
+    const key = String((req.body as any)?.persona ?? "");
+    const p = DEMO_USERS.find((d) => d.key === key);
+    if (!demoTry || !p) return reply.status(404).send({ error: { code: "NOT_FOUND", message: "No such demo persona" } });
+    return services.auth.createDemoUser(p);
+  });
   app.post("/api/auth/logout", async (req) => {
     const t = bearer(req);
     if (t) await services.auth.logout(t);

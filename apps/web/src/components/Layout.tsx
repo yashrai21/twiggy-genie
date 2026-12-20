@@ -1,5 +1,5 @@
-import { ClipboardList, Compass, LogOut, MessageCircle, Sparkles, User, Users } from "lucide-react";
-import { NavLink, Outlet } from "react-router";
+import { Activity, ClipboardList, Compass, FlaskConical, LogOut, MessageCircle, Sparkles, User, Users } from "lucide-react";
+import { Link, NavLink, Outlet } from "react-router";
 import { useAuth } from "../lib/auth";
 import { useLive } from "../lib/live";
 
@@ -33,6 +33,9 @@ export function AppLayout() {
               <Icon className="h-4.5 w-4.5" />{label}
             </NavLink>
           ))}
+          <p className="px-3 pb-1 pt-5 text-[11px] font-bold uppercase tracking-wider text-stone-400">For builders</p>
+          <NavLink to="/app/playground" className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${isActive ? "bg-brand-50 text-brand-700" : "text-stone-600 hover:bg-stone-50"}`}><FlaskConical className="h-4.5 w-4.5" />MCP playground</NavLink>
+          <Link to="/status" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-stone-600 transition hover:bg-stone-50"><Activity className="h-4.5 w-4.5" />Status</Link>
         </nav>
         <div className="mt-auto space-y-3">
           <div className="rounded-xl bg-stone-50 p-3 text-xs text-stone-600">
