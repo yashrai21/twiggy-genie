@@ -1,0 +1,54 @@
+/** A business-rule failure with a stable machine-readable code. */
+export class DomainError extends Error {
+  constructor(
+    public readonly code: ErrorCode,
+    message: string,
+    public readonly details: Record<string, unknown> = {},
+  ) {
+    super(message);
+    this.name = "DomainError";
+  }
+}
+
+export type ErrorCode =
+  | "UNAUTHENTICATED"
+  | "VALIDATION_ERROR"
+  | "EMAIL_TAKEN"
+  | "INVALID_CREDENTIALS"
+  | "NOT_FOUND"
+  | "RESTAURANT_CLOSED"
+  | "RESTAURANT_NOT_DELIVERABLE"
+  | "DISH_UNAVAILABLE"
+  | "DIET_VIOLATION"
+  | "ALLERGEN_VIOLATION"
+  | "CART_RESTAURANT_MISMATCH"
+  | "CART_EMPTY"
+  | "QUANTITY_LIMIT"
+  | "CONFIRMATION_INVALID"
+  | "CONFIRMATION_EXPIRED"
+  | "CONFIRMATION_USED"
+  | "CONFIRMATION_STALE"
+  | "AMOUNT_RECONFIRMATION_REQUIRED"
+  | "ORDER_NOT_CANCELLABLE";
+
+export const HTTP_STATUS: Record<ErrorCode, number> = {
+  UNAUTHENTICATED: 401,
+  VALIDATION_ERROR: 400,
+  EMAIL_TAKEN: 409,
+  INVALID_CREDENTIALS: 401,
+  NOT_FOUND: 404,
+  RESTAURANT_CLOSED: 409,
+  RESTAURANT_NOT_DELIVERABLE: 409,
+  DISH_UNAVAILABLE: 409,
+  DIET_VIOLATION: 422,
+  ALLERGEN_VIOLATION: 422,
+  CART_RESTAURANT_MISMATCH: 409,
+  CART_EMPTY: 409,
+  QUANTITY_LIMIT: 422,
+  CONFIRMATION_INVALID: 403,
+  CONFIRMATION_EXPIRED: 410,
+  CONFIRMATION_USED: 409,
+  CONFIRMATION_STALE: 409,
+  AMOUNT_RECONFIRMATION_REQUIRED: 428,
+  ORDER_NOT_CANCELLABLE: 409,
+};

@@ -1,0 +1,32 @@
+{
+  "name": "twiggy-genie",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Order food from any AI assistant over MCP: Twiggy commerce API, Twiggy MCP server and the Genie web agent.",
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "concurrently -n server,web -c blue,magenta \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "npm run dev -w @twiggy/server",
+    "dev:web": "npm run dev -w @twiggy/web",
+    "build": "npm run build -w @twiggy/web",
+    "start": "npm run start -w @twiggy/server",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/import-dataset.ts",
+    "dataset:dev": "tsx scripts/generate-dev-dataset.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck -w @twiggy/web",
+    "test": "vitest run --project unit --project integration",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "vitest run --project e2e",
+    "eval": "tsx evals/run-evals.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "concurrently": "^9.1.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^4.0.0"
+  }
+}

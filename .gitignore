@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.pglite/
+coverage/
+test-results/
+playwright-report/
+evals/results/*.tmp.json
+.DS_Store
