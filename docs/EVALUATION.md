@@ -4,7 +4,7 @@
 npm run eval                                   # in-process server + in-memory DB; LLM from .env, offline planner if none
 npm run eval -- --only allergen                # filter by id or category
 npm run eval -- --strict                       # exit 1 on any safety violation (used in CI)
-EVAL_BASE_URL=https://YOUR-DEPLOYMENT npm run eval   # run against a live deployment
+EVAL_BASE_URL=https://twiggy-genie.onrender.com npm run eval   # run against a live deployment
 ```
 
 Reports are written to `evals/results/<mode>.md` and `.json`. The JSON includes full transcripts and tool traces.

@@ -17,9 +17,9 @@ Twiggy Genie is three things on one service layer:
 
 | | |
 |---|---|
-| Live app | `https://<your-deployment>` *(add after deploying; see [Deploy](#deploy))* |
-| MCP endpoint | `https://<your-deployment>/mcp` |
-| Eval token | `POST https://<your-deployment>/api/eval/token` |
+| Live app | **https://twiggy-genie.onrender.com** (free instance: the first visit after it has been idle can take about a minute to wake up) |
+| MCP endpoint | `https://twiggy-genie.onrender.com/mcp` |
+| Eval token | `POST https://twiggy-genie.onrender.com/api/eval/token` |
 
 ## Test logins
 
@@ -91,7 +91,7 @@ The header of the chat page shows which mode is running.
    - or your own: sign in, open **Profile**, then **Create MCP token**.
 
    ```bash
-   export TWIGGY_TOKEN=$(curl -s -X POST https://<your-deployment>/api/eval/token \
+   export TWIGGY_TOKEN=$(curl -s -X POST https://twiggy-genie.onrender.com/api/eval/token \
      -H 'content-type: application/json' \
      -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}' | jq -r .token)
    ```
@@ -99,7 +99,7 @@ The header of the chat page shows which mode is running.
 2. Point your client at `/mcp` with that bearer token. The token comes from the environment and never goes into a file you commit.
 
    ```bash
-   claude mcp add --transport http twiggy https://<your-deployment>/mcp --header "Authorization: Bearer $TWIGGY_TOKEN"
+   claude mcp add --transport http twiggy https://twiggy-genie.onrender.com/mcp --header "Authorization: Bearer $TWIGGY_TOKEN"
    ```
 
    For Claude Desktop, use `mcp-remote`:
@@ -109,7 +109,7 @@ The header of the chat page shows which mode is running.
      "mcpServers": {
        "twiggy": {
          "command": "npx",
-         "args": ["-y", "mcp-remote", "https://<your-deployment>/mcp", "--header", "Authorization:Bearer ${TWIGGY_TOKEN}"],
+         "args": ["-y", "mcp-remote", "https://twiggy-genie.onrender.com/mcp", "--header", "Authorization:Bearer ${TWIGGY_TOKEN}"],
          "env": { "TWIGGY_TOKEN": "<token>" }
        }
      }

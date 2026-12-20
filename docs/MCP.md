@@ -30,7 +30,7 @@ Tokens are passed through environment variables and are never written into confi
   "mcpServers": {
     "twiggy": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://YOUR-DEPLOYMENT/mcp", "--header", "Authorization:Bearer ${TWIGGY_TOKEN}"],
+      "args": ["-y", "mcp-remote", "https://twiggy-genie.onrender.com/mcp", "--header", "Authorization:Bearer ${TWIGGY_TOKEN}"],
       "env": { "TWIGGY_TOKEN": "<paste token here, or export it in your shell>" }
     }
   }
@@ -40,7 +40,7 @@ Tokens are passed through environment variables and are never written into confi
 **Claude Code**:
 
 ```bash
-claude mcp add --transport http twiggy https://YOUR-DEPLOYMENT/mcp --header "Authorization: Bearer $TWIGGY_TOKEN"
+claude mcp add --transport http twiggy https://twiggy-genie.onrender.com/mcp --header "Authorization: Bearer $TWIGGY_TOKEN"
 ```
 
 **MCP Inspector**:
