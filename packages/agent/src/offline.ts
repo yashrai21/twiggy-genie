@@ -14,7 +14,7 @@ import { mealPeriod } from "./prompt.js";
 const NUM: Record<string, number> = { one: 1, a: 1, an: 1, ek: 1, two: 2, do: 2, double: 2, three: 3, teen: 3, four: 4, char: 4, five: 5, paanch: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 const ORD: Record<string, number> = { first: 1, "1st": 1, second: 2, "2nd": 2, third: 3, "3rd": 3, fourth: 4, "4th": 4, fifth: 5, "5th": 5, last: -1 };
 
-const FILLER = new Set(("i im i'm me my want wanna would like to get order some something anything food please can you could give show find me for with and or under below less than within upto up max rs inr rupees rupee in on of a an the that which arrives arrive arriving deliver delivered delivery minutes minute mins min spicy spice hot fiery teekha tikha mild not less non no veg vegetarian nonveg jain eggetarian egg allergic allergy quick fast jaldi cheap budget hungry kuch khana mangwa do chahiye dikhao bhai yaar something's dish dishes meal good best nice tasty top rated highly options option suggest recommend what's whats is are there any lunch dinner breakfast snack snacks tonight today now").split(" "));
+const FILLER = new Set(("i im i'm me my want wanna would like to get order some something anything food please can you could give show find me for with and or under below less than within upto up max rs inr rupees rupee in on of a an the that which arrives arrive arriving deliver delivered delivery minutes minute mins min spicy spice hot fiery teekha tikha mild not less non no veg vegetarian nonveg jain eggetarian allergic allergy quick fast jaldi cheap budget hungry kuch khana mangwa do chahiye dikhao bhai yaar something's dish dishes meal good best nice tasty top rated highly options option suggest recommend what's whats is are there any lunch dinner breakfast snack snacks tonight today now").split(" "));
 
 export function parseSearch(text: string) {
   const t = text.toLowerCase();
@@ -25,7 +25,8 @@ export function parseSearch(text: string) {
   else if (/\b(spicy|teekha|tikha|fiery|hot)\b/.test(t)) args.min_spice_level = 2;
   const eta = t.match(/(?:in|within|under)\s*(\d{1,3})\s*(?:minutes|mins|min)\b/);
   if (eta) args.max_eta_minutes = Number(eta[1]);
-  else if (/\b(quick|fast|jaldi|asap)\b/.test(t)) args.max_eta_minutes = 35;
+  // "quick" is a preference (fastest first), not a hard cutoff; "in 30 minutes" is a hard limit.
+  else if (/\b(quick|fast|jaldi|asap)\b/.test(t)) args.sort_by = "eta";
   if (/\bjain\b/.test(t)) args.diet = "jain";
   else if (/\b(veg|vegetarian)\b/.test(t) && !/\bnon[- ]?veg\b/.test(t)) args.diet = "veg";
   if (/\b(top|best|highly)[- ]rated\b/.test(t)) { args.min_rating = 4; args.sort_by = "rating"; }
@@ -112,7 +113,9 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
     }
     mem.options = opts;
     if (!opts.length) {
-      say(`I couldn't find a dish that fits${args.max_price ? ` under ₹${args.max_price}` : ""}${args.max_eta_minutes ? ` within ${args.max_eta_minutes} min` : ""} and your diet/allergens${r.data.note ? `. ${r.data.note}` : ""}. Want me to relax a filter, like a higher budget or a different cuisine?`);
+      const fits = [args.max_price ? `under ₹${args.max_price}` : "", args.max_eta_minutes ? `within ${args.max_eta_minutes} min` : ""].filter(Boolean).join(" ");
+      const why = [r.data.note, r.data.why_empty ? `(${r.data.why_empty})` : ""].filter(Boolean).join(" ");
+      say(`I couldn't find a dish${fits ? ` ${fits}` : ""} that fits your diet and allergens and delivers to you${why ? ` ${why}` : ""}. Want me to try something else, or relax a filter like the budget?`);
       return;
     }
     emit({ type: "options", options: opts });

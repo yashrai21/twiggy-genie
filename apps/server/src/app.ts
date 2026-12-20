@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +25,12 @@ type AuthedUser = UserProfile & { token_id: string; token_kind: string };
 function bearer(req: FastifyRequest): string | undefined {
   const h = req.headers.authorization;
   return h?.startsWith("Bearer ") ? h.slice(7).trim() : undefined;
+}
+
+/** Rate-limit key: per bearer token (hashed) when present, else per client IP. */
+function limitKey(req: FastifyRequest): string {
+  const b = bearer(req);
+  return b ? `t:${createHash("sha256").update(b).digest("base64url").slice(0, 22)}` : `ip:${req.ip}`;
 }
 
 export async function buildApp(opts: AppOptions) {
@@ -147,7 +154,7 @@ export async function buildApp(opts: AppOptions) {
     return { id: c.id, title: c.title, messages: rows.map((r) => ({ role: r.role, ...r.content })) };
   });
 
-  app.post("/api/chat", { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } }, async (req, reply) => {
+  app.post("/api/chat", { config: { rateLimit: { max: 30, timeWindow: "1 minute", keyGenerator: limitKey } } }, async (req, reply) => {
     const u = await auth(req);
     const body = (req.body ?? {}) as { message?: string; conversation_id?: string };
     const message = String(body.message ?? "").trim().slice(0, 2000);
@@ -190,7 +197,7 @@ export async function buildApp(opts: AppOptions) {
   const mcpUnauthorized = (reply: FastifyReply, message: string) =>
     reply.status(401).header("WWW-Authenticate", 'Bearer realm="twiggy", error="invalid_token"').send({ jsonrpc: "2.0", error: { code: -32001, message }, id: null });
 
-  app.post("/mcp", { config: { rateLimit: { max: 600, timeWindow: "1 minute" } } }, async (req, reply) => {
+  app.post("/mcp", { config: { rateLimit: { max: 600, timeWindow: "1 minute", keyGenerator: limitKey } } }, async (req, reply) => {
     let user: AuthedUser;
     try {
       user = await auth(req);
