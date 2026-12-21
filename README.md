@@ -178,7 +178,7 @@ Every item marked ✅ is covered by automated tests or by the browser walkthroug
 | Organisers' 40 intents, official dataset | **40/40** | 0 | 0 | $0 (no LLM) |
 | Our own 38 intents, synthetic dev dataset (`npm run eval -- --file evals/intents.json`) | **38/38** | 0 | 0 | $0 (no LLM) |
 
-Tool calls per task and latency are in the result files. "Under ₹N" in a request is read as the **whole delivered bill** (item + delivery + fees + GST), which is how the official intents grade it (`max_total`).
+The same 40 intents against the **live deployment** (`EVAL_BASE_URL=https://twiggy-genie.onrender.com npm run eval`) also passed **40/40 with 0 violations**, turn latency p50 / p95 119 / 996 ms ([evals/results/live-offline-official.md](evals/results/live-offline-official.md)). Tool calls per task and latency are in the result files. "Under ₹N" in a request is read as the **whole delivered bill** (item + delivery + fees + GST), which is how the official intents grade it (`max_total`).
 
 Earlier, our own 38 intents against the **live deployment** (`EVAL_BASE_URL=https://twiggy-genie.onrender.com npm run eval`, Render free instance in Singapore plus Neon Postgres) also passed **38/38 with 0 violations**, with turn latency p50 / p95 of 129 / 805 ms ([evals/results/live-offline.md](evals/results/live-offline.md)).
 
