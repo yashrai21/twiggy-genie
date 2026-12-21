@@ -39,12 +39,19 @@ You can also sign up with any email, or, quickest, use **Try as Asha / Mehul / F
 3. **Status** (`/status`, public): live checks of the API, database, MCP endpoint, Genie mode and weather, plus the last committed eval run.
 4. **Group order**: open a restaurant and choose *Start a group order*, then open the invite in a second browser as another persona.
 
-| | |
-|---|---|
-| ![Landing page](docs/screenshots/landing-full.png) | ![Genie chat with a combo order and a preview](docs/screenshots/chat.png) |
-| ![Explore](docs/screenshots/explore.png) | ![MCP playground refusing a forged confirmation id](docs/screenshots/playground.png) |
+The app has a **light and a dark theme** (plus "follow the system"), switchable from the sidebar, the top bar on mobile, the landing page and the login screens. The choice is saved in the browser and applied before first paint, so there is no flash of the wrong theme.
 
-Screenshots are produced by `npx tsx scripts/screenshots.ts` against the dev dataset.
+| Light | Dark |
+|---|---|
+| ![Genie chat with a combo order and a preview, light theme](docs/screenshots/chat.png) | ![Genie chat, dark theme](docs/screenshots/chat-dark.png) |
+| ![Explore, light theme](docs/screenshots/explore.png) | ![Explore, dark theme](docs/screenshots/explore-dark.png) |
+| ![Restaurant menu, light theme](docs/screenshots/restaurant.png) | ![Restaurant menu, dark theme](docs/screenshots/restaurant-dark.png) |
+
+| Landing page | MCP playground | Mobile (dark) |
+|---|---|---|
+| ![Landing page](docs/screenshots/landing-full.png) | ![MCP playground refusing a forged confirmation id](docs/screenshots/playground.png) | ![Mobile chat, dark theme](docs/screenshots/mobile-chat-dark.png) |
+
+Screenshots are produced by `npx tsx scripts/screenshots.ts` against the dev dataset (`SHOT_THEME=dark` for the dark set).
 
 ## Quick start
 
@@ -158,6 +165,7 @@ Every item marked ✅ is covered by automated tests or by the browser walkthroug
 | Bonus | Hinglish | ✅ partial | The LLM prompt replies in Hinglish; the offline planner understands common words and phrases (*chahiye, teekha, jaldi, sasta, kuch aur dikhao, 300 ke andar*, …) |
 | Bonus | Time-of-day and weather suggestions | ✅ | Meal period in IST, plus current weather from Open-Meteo (free, no key; rain → chai and pakora, heat → lassi and cold coffee). Weather goes into the prompt, the chat page's suggestion chips and "surprise me". If Open-Meteo is unreachable or `WEATHER=off`, it falls back to time of day and shows no weather. Unit-tested with recorded responses. **On the live free Render instance Open-Meteo currently answers HTTP 429** (free instances share outbound IPs, so its rate limit is already used up). The live app therefore shows the time-of-day fallback, and `/status` shows the reason. |
 | Bonus | Group orders | ✅ | Start one from any restaurant page and share the 8-letter code. Each friend picks with their own account, **checked against their own diet and allergens**, and sees their bill share. The host moves it to their cart and confirms through the normal preview → yes path, which re-checks every line against the right person's profile ([docs/API.md](docs/API.md#group-orders-bonus)). |
+| Extra | Light and dark themes | ✅ | CSS-variable design tokens (`apps/web/src/index.css`), so one set of components serves both themes; self-hosted fonts; theme switch browser-tested |
 | Extra | Judge demo | ✅ | One-click persona logins (fresh account each time), guided scenarios including the traps, MCP playground, public status page. Browser-tested in `tests/e2e/ui.test.ts`. |
 | Extra | Reorder and ratings | ✅ | "Order again" re-adds a past order (re-checked; unsafe dishes skipped with a reason). Delivered orders can be rated 1–5 stars. |
 

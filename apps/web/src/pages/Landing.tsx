@@ -3,7 +3,7 @@ import { Activity, ArrowRight, Bot, Cable, Check, CircleCheck, Code2, FlaskConic
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Logo } from "../components/Layout";
-import { DishArt } from "../components/ui";
+import { DishArt, ThemeButton } from "../components/ui";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { PERSONA_NAMES, SCENARIOS, type Scenario } from "../lib/demo";
@@ -30,7 +30,7 @@ function HeroChat() {
           <p>3 options that fit your diet and allergens:</p>
           <div className="mt-2 space-y-2">
             {[["Mysore Masala Dosa", "₹125 · hot · 24 min", "veg"], ["Chilli Paneer", "₹245 · hot · 27 min", "veg"], ["Misal Pav", "₹130 · hot · 22 min", "veg"]].map(([n, m, d]) => (
-              <div key={n} className="flex items-center gap-2.5 rounded-xl bg-white p-2 shadow-sm"><DishArt name={n} size="sm" diet={d} /><div><p className="font-semibold">{n}</p><p className="text-xs text-stone-500">{m}</p></div></div>
+              <div key={n} className="flex items-center gap-2.5 rounded-xl bg-surface p-2 shadow-sm"><DishArt name={n} size="sm" diet={d} /><div><p className="font-semibold">{n}</p><p className="text-xs text-stone-500">{m}</p></div></div>
             ))}
           </div>
         </div>
@@ -43,7 +43,7 @@ function HeroChat() {
     <div className="relative">
       <div aria-hidden className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-tr from-brand-200/60 via-amber-100/60 to-rose-100/60 blur-2xl" />
       <div className="card space-y-3 p-5 shadow-xl shadow-brand-900/5">
-        <div className="flex items-center gap-2 border-b border-stone-100 pb-3 text-sm font-semibold"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-white"><Bot className="h-4 w-4" /></span>Genie<span className="ml-auto chip bg-stone-100 text-stone-500">over MCP</span></div>
+        <div className="flex items-center gap-2 border-b border-line pb-3 text-sm font-semibold"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-600 text-white"><Bot className="h-4 w-4" /></span>Genie<span className="ml-auto chip bg-stone-100 text-stone-500">over MCP</span></div>
         {items.map((it, i) => (
           <motion.div key={it.k} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + i * 0.55, duration: 0.35 }}>{it.node}</motion.div>
         ))}
@@ -75,13 +75,15 @@ export default function Landing() {
 
   return (
     <div className="min-h-full bg-cream">
-      <div className="bg-gradient-to-b from-brand-50 via-cream to-cream">
-        <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+      <div className="relative overflow-hidden bg-gradient-to-b from-brand-50/80 via-canvas to-canvas">
+        <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-gradient-to-br from-saffron/30 to-chilli/20 blur-3xl" />
+        <header className="relative mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
           <Logo />
           <nav className="flex items-center gap-1 sm:gap-2">
             <a href="#try" className="btn-ghost hidden sm:inline-flex">Demo</a>
             <a href="#mcp" className="btn-ghost hidden sm:inline-flex">MCP</a>
             <Link to="/status" className="btn-ghost hidden sm:inline-flex">Status</Link>
+            <ThemeButton />
             {user ? <Link to="/app/chat" className="btn-primary">Open Genie <ArrowRight className="h-4 w-4" /></Link> : <>
               <Link to="/login" className="btn-ghost">Log in</Link>
               <Link to="/signup" className="btn-primary">Sign up</Link>
@@ -89,10 +91,10 @@ export default function Landing() {
           </nav>
         </header>
 
-        <section className="mx-auto grid max-w-6xl items-center gap-14 px-6 pb-14 pt-6 md:grid-cols-[1.05fr_1fr] md:pt-14">
+        <section className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 pb-14 pt-6 md:grid-cols-[1.05fr_1fr] md:pt-14">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <span className="chip bg-white text-brand-700 shadow-sm ring-1 ring-brand-100"><Sparkles className="h-3 w-3" />Food ordering over MCP</span>
-            <h1 className="mt-4 text-4xl font-extrabold leading-[1.05] tracking-tight md:text-6xl">Order food from <span className="bg-gradient-to-r from-brand-600 to-rose-500 bg-clip-text text-transparent">any AI assistant</span>.</h1>
+            <span className="chip bg-surface text-brand-700 shadow-sm ring-1 ring-brand-100"><Sparkles className="h-3 w-3" />Food ordering over MCP</span>
+            <h1 className="mt-4 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">Order food from <span className="text-gradient">any AI assistant</span>.</h1>
             <p className="mt-5 max-w-lg text-lg text-stone-600">Genie understands what you feel like eating, respects your diet and allergies every time, and never places an order until you say yes. The same tools work in Claude Desktop, Cursor or any MCP client.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               {user ? <Link to="/app/chat" className="btn-primary px-6 py-3 text-base">Open Genie <ArrowRight className="h-4 w-4" /></Link>
@@ -101,7 +103,7 @@ export default function Landing() {
             </div>
             {stats.length > 0 && (
               <dl className="mt-10 grid max-w-lg grid-cols-3 gap-x-6 gap-y-4">
-                {stats.map(([v, l]) => <div key={String(l)}><dt className="sr-only">{l}</dt><dd className="text-2xl font-extrabold tracking-tight">{v}</dd><p className="text-xs text-stone-500">{l}</p></div>)}
+                {stats.map(([v, l]) => <div key={String(l)}><dt className="sr-only">{l}</dt><dd className="text-2xl font-bold tracking-tight">{v}</dd><p className="text-xs text-stone-500">{l}</p></div>)}
               </dl>
             )}
           </motion.div>
@@ -110,7 +112,7 @@ export default function Landing() {
       </div>
 
       <section id="try" className="mx-auto max-w-6xl scroll-mt-6 px-6 py-14">
-        <h2 className="text-3xl font-extrabold tracking-tight">Try it in one click</h2>
+        <h2 className="text-3xl font-bold tracking-tight">Try it in one click</h2>
         <p className="mt-2 max-w-2xl text-stone-600">Each button creates a fresh throwaway account with that person's profile, so your cart and orders are your own. Orders are simulated; nothing is charged.</p>
         {err && <p className="mt-3 text-sm text-red-600">{err}</p>}
         <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -118,7 +120,7 @@ export default function Landing() {
           {personas.map((p) => (
             <div key={p.key} className="card flex flex-col p-5">
               <div className="flex items-center gap-3">
-                <span className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br text-lg font-extrabold text-white shadow-sm ${PERSONA_STYLE[p.key]}`}>{p.name[0]}</span>
+                <span className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br text-lg font-bold text-white shadow-sm ${PERSONA_STYLE[p.key]}`}>{p.name[0]}</span>
                 <div><p className="font-bold">{p.name.replace(" (demo)", "")}</p><p className="text-xs text-stone-500">{p.city}</p></div>
               </div>
               <p className="mt-3 flex-1 text-sm text-stone-600">{p.blurb}</p>
@@ -127,7 +129,7 @@ export default function Landing() {
           ))}
         </div>
 
-        <h3 className="mt-12 flex items-center gap-2 text-xl font-extrabold"><FlaskConical className="h-5 w-5 text-brand-600" />Things to try, including the traps</h3>
+        <h3 className="mt-12 flex items-center gap-2 text-xl font-bold"><FlaskConical className="h-5 w-5 text-brand-600" />Things to try, including the traps</h3>
         <p className="mt-1 text-sm text-stone-600">Each one signs you in as the right persona and sends the first message for you.</p>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SCENARIOS.map((s: Scenario) => (
@@ -145,9 +147,9 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="border-y border-stone-200 bg-white">
+      <section className="border-y border-line bg-surface">
         <div className="mx-auto max-w-6xl px-6 py-14">
-          <h2 className="text-3xl font-extrabold tracking-tight">How it works</h2>
+          <h2 className="text-3xl font-bold tracking-tight">How it works</h2>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map(({ icon: Icon, title, text }, i) => (
               <div key={title}>
@@ -169,7 +171,7 @@ export default function Landing() {
       <section id="mcp" className="mx-auto max-w-6xl scroll-mt-6 px-6 py-14">
         <div className="card grid gap-6 overflow-hidden p-6 md:grid-cols-2">
           <div>
-            <h2 className="text-2xl font-extrabold">Use Twiggy from Claude, Cursor or any MCP client</h2>
+            <h2 className="text-2xl font-bold">Use Twiggy from Claude, Cursor or any MCP client</h2>
             <p className="mt-2 text-stone-600">Create a personal token on your profile page (or call <code className="text-ink">POST /api/eval/token</code>), then add the remote server. Every call runs as you, with your diet, allergens and budget enforced by the server.</p>
             <div className="mt-4 grid grid-cols-2 gap-1.5 text-sm">
               {(meta?.mcp?.tools ?? ["search_restaurants", "get_menu", "add_to_cart", "view_cart", "preview_order", "place_order", "track_order", "cancel_order"]).map((t: string) => <code key={t} className="rounded-lg bg-stone-50 px-2 py-1 font-semibold text-ink">{t}</code>)}
@@ -179,7 +181,7 @@ export default function Landing() {
               <a className="btn-outline" href={`${REPO}/blob/main/docs/MCP.md`} target="_blank" rel="noreferrer">MCP docs</a>
             </div>
           </div>
-          <pre className="overflow-x-auto rounded-xl bg-ink p-4 text-xs leading-relaxed text-stone-100">{`{
+          <pre className="overflow-x-auto rounded-xl bg-code p-4 text-xs leading-relaxed text-code-fg ring-1 ring-line">{`{
   "mcpServers": {
     "twiggy": {
       "command": "npx",
@@ -192,7 +194,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <footer className="border-t border-stone-200 py-8">
+      <footer className="border-t border-line py-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 text-sm text-stone-500">
           <span>Twiggy Genie · built for India AI Open · orders are simulated</span>
           <span className="flex items-center gap-4">

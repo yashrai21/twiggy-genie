@@ -45,26 +45,26 @@ export default function Restaurant() {
         <div className="mx-auto max-w-3xl">
           <Link to="/app/explore" className="btn-ghost -ml-3 mb-2"><ArrowLeft className="h-4 w-4" />Explore</Link>
           <div className="card overflow-hidden">
-            <Cover cuisines={r.cuisines} dishes={data.dishes} height="h-40" />
+            <Cover cuisines={r.cuisines} dishes={data.dishes} height="h-48 sm:h-56"><div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 to-transparent" /></Cover>
             <div className="p-5">
             <div className="flex items-start justify-between gap-3">
-              <div><h1 className="text-2xl font-extrabold">{r.name}</h1><p className="text-sm text-stone-500">{r.cuisines.join(", ")} · {r.area}, {r.city}</p></div>
-              <span className="chip bg-green-50 text-green-700"><Star className="h-3 w-3 fill-current" />{r.rating}</span>
+              <div><h1 className="text-3xl font-bold">{r.name}</h1><p className="text-sm text-stone-500">{r.cuisines.join(", ")} · {r.area}, {r.city}</p></div>
+              <span className="chip bg-green-600 px-2.5 py-1 text-sm font-bold text-white shadow-sm dark:bg-green-500/20 dark:text-green-700"><Star className="h-3.5 w-3.5 fill-current" />{r.rating}</span>
             </div>
             {r.description && <p className="mt-3 text-sm text-stone-600">{r.description}</p>}
             {r.content_warning && <p className="mt-2 flex items-center gap-1.5 text-xs text-amber-700"><ShieldAlert className="h-3.5 w-3.5" />{r.content_warning}</p>}
             <div className="mt-3 flex flex-wrap gap-2 text-xs">
               <span className="chip bg-stone-100 text-stone-700"><Clock className="h-3 w-3" />{r.eta_minutes} min ({r.prep_minutes} prep + {r.travel_minutes} travel)</span>
               <span className="chip bg-stone-100 text-stone-700">{r.distance_km} km</span>
-              {!r.is_open && <span className="chip bg-ink text-white">Closed: not taking orders</span>}
+              {!r.is_open && <span className="chip bg-black/75 text-white backdrop-blur">Closed: not taking orders</span>}
             </div>
             {r.accepting_orders && (
               <button className="btn-outline mt-4" onClick={startGroup}><Users className="h-4 w-4" />Start a group order</button>
             )}
             </div>
           </div>
-          <nav aria-label="Menu sections" className="sticky top-0 z-10 -mx-1 mt-4 flex gap-2 overflow-x-auto bg-cream/90 px-1 py-2 backdrop-blur">
-            {Object.keys(groups).map((cat) => <a key={cat} href={`#cat-${cat.replace(/\W+/g, "-")}`} className="chip shrink-0 bg-white px-3 py-1.5 text-sm text-stone-700 ring-1 ring-stone-200 hover:ring-brand-300">{cat} · {groups[cat].length}</a>)}
+          <nav aria-label="Menu sections" className="sticky top-0 z-10 -mx-1 mt-4 flex gap-2 overflow-x-auto bg-canvas/80 px-1 py-2.5 backdrop-blur-xl">
+            {Object.keys(groups).map((cat) => <a key={cat} href={`#cat-${cat.replace(/\W+/g, "-")}`} className="chip shrink-0 border border-line bg-surface px-3.5 py-1.5 text-sm font-semibold text-stone-600 shadow-card transition hover:border-brand-300 hover:text-ink">{cat} · {groups[cat].length}</a>)}
           </nav>
 
           <div className="mt-4 flex items-center justify-between">
@@ -80,18 +80,18 @@ export default function Restaurant() {
 
           {Object.entries(groups).map(([cat, dishes]) => (
             <section key={cat} id={`cat-${cat.replace(/\W+/g, "-")}`} className="mt-6 scroll-mt-16">
-              <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-stone-500">{cat}</h2>
-              <div className="card divide-y divide-stone-100">
+              <h2 className="mb-3 flex items-center gap-2 text-xl font-bold">{cat}<span className="chip bg-stone-100 text-stone-500">{(dishes as any[]).length}</span></h2>
+              <div className="card divide-y divide-line overflow-hidden">
                 {(dishes as any[]).map((d) => (
-                  <div key={d.dish_id} className={`flex gap-4 p-4 ${d.safe_for_you ? "" : "bg-stone-50/60"}`}>
-                    <DishArt name={d.name} src={d.image_url} diet={d.diet_type} />
+                  <div key={d.dish_id} className={`group flex gap-4 p-4 transition ${d.safe_for_you ? "hover:bg-stone-50" : "bg-stone-50/60 opacity-75"}`}>
+                    <div className="transition duration-300 group-hover:scale-105"><DishArt name={d.name} src={d.image_url} diet={d.diet_type} size="md" /></div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5"><DietMark type={d.diet_type} /><h3 className="font-semibold">{d.name}</h3>{d.jain_friendly && <JainChip />}</div>
                       {d.description && <p className="mt-0.5 text-xs text-stone-500">{d.description}</p>}
-                      <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs"><span className="font-bold text-ink">{rupees(d.price)}</span><Spice level={d.spice_level} /><span className="text-stone-500">{d.prep_minutes} min prep</span>{d.allergens.length > 0 && <span className="text-stone-500">Contains: {d.allergens.join(", ").replace(/_/g, " ")}</span>}</div>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs"><span className="font-display text-sm font-bold text-ink">{rupees(d.price)}</span><Spice level={d.spice_level} /><span className="text-stone-500">{d.prep_minutes} min prep</span>{d.allergens.length > 0 && <span className="text-stone-500">Contains: {d.allergens.join(", ").replace(/_/g, " ")}</span>}</div>
                       {!d.safe_for_you && <p className="mt-1 text-xs font-medium text-red-600">{d.blocked_reasons.join(" · ")}</p>}
                     </div>
-                    <button className="btn-outline h-9 self-center px-3" disabled={!d.safe_for_you || !r.accepting_orders} onClick={() => add(d.dish_id)} aria-label={`Add ${d.name}`}><Plus className="h-4 w-4" />Add</button>
+                    <button className="btn h-9 self-center border border-brand-200 bg-brand-50 px-3.5 text-brand-700 hover:bg-brand-600 hover:text-white disabled:border-line disabled:bg-stone-100 disabled:text-stone-400" disabled={!d.safe_for_you || !r.accepting_orders} onClick={() => add(d.dish_id)} aria-label={`Add ${d.name}`}><Plus className="h-4 w-4" />Add</button>
                   </div>
                 ))}
               </div>
@@ -99,7 +99,7 @@ export default function Restaurant() {
           ))}
         </div>
       </div>
-      <aside className="hidden w-[360px] shrink-0 border-l border-stone-200 bg-white lg:block"><CartPanel /></aside>
+      <aside className="hidden w-[360px] shrink-0 border-l border-line bg-surface/70 backdrop-blur lg:block"><CartPanel /></aside>
     </div>
   );
 }

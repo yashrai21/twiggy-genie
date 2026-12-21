@@ -22,7 +22,7 @@ export function Groups() {
   useEffect(() => { api("/api/groups").then((r) => setGroups(r.groups)).catch(() => setGroups([])); }, []);
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
-      <h1 className="flex items-center gap-2 text-2xl font-extrabold"><Users className="h-6 w-6 text-brand-600" />Group orders</h1>
+      <h1 className="flex items-center gap-2 text-3xl font-bold"><Users className="h-6 w-6 text-brand-600" />Group orders</h1>
       <p className="mt-1 text-sm text-stone-500">One delivery, everyone picks their own. Each person's dishes are checked against <em>their own</em> diet and allergens; the host confirms and pays.</p>
       <form className="card mt-5 flex gap-2 p-4" onSubmit={(e) => { e.preventDefault(); if (code.trim()) nav(`/app/groups/${code.trim().toUpperCase()}`); }}>
         <input className="input flex-1 font-mono uppercase tracking-widest" placeholder="Invite code, e.g. K7M2QX9P" value={code} onChange={(e) => setCode(e.target.value)} aria-label="Invite code" maxLength={8} />
@@ -31,7 +31,7 @@ export function Groups() {
       <p className="mt-3 text-sm text-stone-500">To start one, open any restaurant from <Link className="font-semibold text-brand-700 underline" to="/app/explore">Explore</Link> and choose <b>Start a group order</b>.</p>
       <h2 className="mt-8 mb-2 text-sm font-bold uppercase tracking-wide text-stone-500">Recent</h2>
       {!groups ? <Spinner label="Loading" /> : groups.length === 0 ? <p className="text-sm text-stone-500">No group orders in the last two days.</p> : (
-        <div className="card divide-y divide-stone-100">
+        <div className="card divide-y divide-line">
           {groups.map((g) => (
             <Link key={g.code} to={`/app/groups/${g.code}`} className="flex items-center justify-between p-4 hover:bg-stone-50">
               <div><p className="font-semibold">{g.restaurant.name}</p><p className="text-xs text-stone-500">{g.is_host ? "You're hosting" : `Hosted by ${g.host_name}`} · {g.members.length} people · {g.item_count} items</p></div>
@@ -94,15 +94,15 @@ export default function Group() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-white/70">Group order · hosted by {g.is_host ? "you" : g.host_name}</p>
-                  <h1 className="mt-1 text-2xl font-extrabold">{g.restaurant.name}</h1>
+                  <h1 className="mt-1 text-2xl font-bold">{g.restaurant.name}</h1>
                   <p className="text-sm text-white/80">Delivering to {g.estimate.delivery_to} · {g.members.length} {g.members.length === 1 ? "person" : "people"}</p>
                 </div>
                 <span className={`chip ${st.cls}`}>{st.label}</span>
               </div>
               {open && (
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <span className="rounded-xl bg-white/15 px-3 py-2 font-mono text-lg font-bold tracking-[0.3em]" data-testid="group-code">{g.code}</span>
-                  <button className="btn bg-white text-brand-700 hover:bg-brand-50" onClick={copy}>{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied ? "Copied" : "Copy invite"}</button>
+                  <span className="rounded-xl bg-surface/15 px-3 py-2 font-mono text-lg font-bold tracking-[0.3em]" data-testid="group-code">{g.code}</span>
+                  <button className="btn bg-surface text-brand-700 hover:bg-brand-50" onClick={copy}>{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied ? "Copied" : "Copy invite"}</button>
                   <span className="text-xs text-white/70">Open until {new Date(g.expires_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                 </div>
               )}
@@ -126,7 +126,7 @@ export default function Group() {
                     <ul className="mt-1 space-y-0.5 text-sm text-stone-600">{m.items.map((i: any) => <li key={i.dish_id} className="flex items-center gap-1.5"><DietMark type={i.diet_type} />{i.quantity}× {i.name} <span className="ml-auto">{rupees(i.line_total)}</span></li>)}</ul>
                   </div>
                 ))}
-                <div className="space-y-1 border-t border-stone-200 pt-3 text-sm text-stone-600">
+                <div className="space-y-1 border-t border-line pt-3 text-sm text-stone-600">
                   <div className="flex justify-between"><span>Food</span><span>{rupees(g.estimate.subtotal)}</span></div>
                   <div className="flex justify-between"><span>Delivery + platform fee + GST</span><span>{rupees(g.estimate.total - g.estimate.subtotal)}</span></div>
                   <div className="flex justify-between text-base font-bold text-ink"><span>Estimated total</span><span>{rupees(g.estimate.total)}</span></div>
@@ -146,7 +146,7 @@ export default function Group() {
             <section>
               <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-stone-500">Add your picks</h2>
               {!menu ? <Spinner label="Loading menu" /> : (
-                <div className="card divide-y divide-stone-100">
+                <div className="card divide-y divide-line">
                   {menu.dishes.map((d: any) => {
                     const q = qtyOf(d.dish_id);
                     return (
@@ -157,7 +157,7 @@ export default function Group() {
                           <div className="mt-0.5 flex items-center gap-3 text-xs"><b>{rupees(d.price)}</b><Spice level={d.spice_level} /></div>
                         </div>
                         {q === 0 ? <button className="btn-outline h-9 px-3" disabled={busy} onClick={() => setQty(d.dish_id, 1)} aria-label={`Add ${d.name} to the group`}><Plus className="h-4 w-4" />Add</button> : (
-                          <div className="flex items-center overflow-hidden rounded-xl border border-stone-200">
+                          <div className="flex items-center overflow-hidden rounded-xl border border-line">
                             <button className="p-2 hover:bg-stone-50" disabled={busy} onClick={() => setQty(d.dish_id, q - 1)} aria-label={`Fewer ${d.name}`}><Minus className="h-3.5 w-3.5" /></button>
                             <span className="w-7 text-center text-sm font-bold">{q}</span>
                             <button className="p-2 hover:bg-stone-50" disabled={busy} onClick={() => setQty(d.dish_id, q + 1)} aria-label={`More ${d.name}`}><Plus className="h-3.5 w-3.5" /></button>

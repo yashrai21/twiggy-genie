@@ -6,6 +6,7 @@ import { Spinner } from "./components/ui";
 import "./index.css";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { LiveProvider } from "./lib/live";
+import { ThemeProvider } from "./lib/theme";
 import { Login, Signup } from "./pages/Auth";
 import Chat from "./pages/Chat";
 import Explore from "./pages/Explore";
@@ -19,12 +20,13 @@ import Restaurant from "./pages/Restaurant";
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="flex h-full items-center justify-center"><Spinner label="Loading" /></div>;
+  if (loading) return <div className="flex h-full items-center justify-center"><Spinner label="Loading your kitchen…" /></div>;
   return user ? <>{children}</> : <Navigate to="/login" replace />;
 }
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
+    <ThemeProvider>
     <AuthProvider>
       <LiveProvider>
         <BrowserRouter>
@@ -50,5 +52,6 @@ createRoot(document.getElementById("root")!).render(
         </BrowserRouter>
       </LiveProvider>
     </AuthProvider>
+    </ThemeProvider>
   </StrictMode>,
 );

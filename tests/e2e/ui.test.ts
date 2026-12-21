@@ -66,6 +66,30 @@ describe.skipIf(!ready)("Genie web app (browser)", () => {
     expect(errors).toEqual([]);
   }, 60_000);
 
+  it("switches between light and dark themes, keeps the choice across reloads, and loads no CSP-blocked script", async () => {
+    const ctx = await browser.newContext({ colorScheme: "light" });
+    const page = await ctx.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (e: Error) => errors.push(String(e)));
+    page.on("console", (m: any) => { if (m.type() === "error" && /Content Security Policy/i.test(m.text())) errors.push(m.text()); });
+    await page.goto(`${url}/login`);
+    const isDark = () => page.evaluate(() => document.documentElement.classList.contains("dark"));
+    expect(await isDark()).toBe(false);
+    await page.getByTestId("theme-dark").click();
+    expect(await isDark()).toBe(true);
+    // The switch cross-fades for a quarter second, then the dark canvas token applies.
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(15, 12, 11)");
+    await page.reload();
+    expect(await isDark()).toBe(true); // applied by theme-init.js before React mounts
+    await page.getByTestId("theme-light").click();
+    expect(await isDark()).toBe(false);
+    await page.getByTestId("theme-system").click();
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect.poll(isDark).toBe(true);
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
+
   it("landing 'Try it' signs in as a persona and sends the scenario to Genie", async () => {
     const page = await browser.newPage();
     const errors: string[] = [];

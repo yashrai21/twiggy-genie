@@ -13,6 +13,8 @@ import { buildApp } from "../apps/server/src/app.js";
 
 const out = process.argv[2] ?? join(import.meta.dirname, "..", "docs", "screenshots");
 const scale = Number(process.env.SHOT_SCALE ?? 2);
+const theme = process.env.SHOT_THEME === "dark" ? "dark" : "light"; // SHOT_THEME=dark captures the dark theme
+const suffix = theme === "dark" ? "-dark" : "";
 mkdirSync(out, { recursive: true });
 
 const db = await createDb("pglite://memory");
@@ -33,6 +35,7 @@ const browser = await chromium.launch();
 const errors: string[] = [];
 const shoot = async (name: string, path: string, opts: { token?: string; width?: number; height?: number; full?: boolean; before?: (p: any) => Promise<void> } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: opts.width ?? 1280, height: opts.height ?? 800 }, deviceScaleFactor: scale });
+  await ctx.addInitScript((t: string) => localStorage.setItem("genie_theme", t), theme);
   if (opts.token) await ctx.addInitScript((t: string) => localStorage.setItem("twiggy_token", t), opts.token);
   const page = await ctx.newPage();
   page.on("pageerror", (e: Error) => errors.push(`${name}: ${e}`));
@@ -41,9 +44,9 @@ const shoot = async (name: string, path: string, opts: { token?: string; width?:
   await page.waitForTimeout(1200); // the app holds an SSE stream open, so "networkidle" never fires
   if (opts.before) await opts.before(page);
   await page.waitForTimeout(400);
-  await page.screenshot({ path: join(out, `${name}.png`), fullPage: !!opts.full });
+  await page.screenshot({ path: join(out, `${name}${suffix}.png`), fullPage: !!opts.full });
   await ctx.close();
-  console.log(`  ${name}.png`);
+  console.log(`  ${name}${suffix}.png`);
 };
 
 const signup = await fetch(`${url}/api/auth/signup`, {

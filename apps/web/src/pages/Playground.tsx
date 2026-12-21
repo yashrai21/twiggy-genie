@@ -75,7 +75,7 @@ export default function Playground() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-      <h1 className="flex items-center gap-2 text-2xl font-extrabold"><FlaskConical className="h-6 w-6 text-brand-600" />MCP playground</h1>
+      <h1 className="flex items-center gap-2 text-3xl font-bold"><FlaskConical className="h-6 w-6 text-brand-600" />MCP playground</h1>
       <p className="mt-1 max-w-3xl text-sm text-stone-500">These calls go to <code className="text-ink">POST /mcp</code> with your own bearer token, exactly as Claude Desktop or Cursor would make them. Your diet, allergens and budget apply. Try the traps.</p>
 
       <div className="mt-4 flex flex-wrap gap-2">
@@ -110,7 +110,7 @@ export default function Playground() {
           {result && (
             <div className={`card p-4 ${result.isError ? "border-red-200" : "border-emerald-200"}`}>
               <p className={`text-sm font-semibold ${result.isError ? "text-red-700" : "text-emerald-700"}`}>{result.isError ? "Refused by the server" : "OK"}{ms != null && <span className="ml-2 font-normal text-stone-400">{ms} ms</span>}</p>
-              <pre className="mt-2 max-h-[28rem] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-ink p-3 text-xs leading-relaxed text-stone-100" data-testid="mcp-result">{typeof payload === "string" ? payload : JSON.stringify(payload, null, 2)}</pre>
+              <pre className="mt-2 max-h-[28rem] overflow-auto whitespace-pre-wrap break-words rounded-lg bg-code p-3 text-xs leading-relaxed text-code-fg ring-1 ring-line" data-testid="mcp-result">{typeof payload === "string" ? payload : JSON.stringify(payload, null, 2)}</pre>
             </div>
           )}
         </div>

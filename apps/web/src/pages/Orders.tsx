@@ -19,13 +19,13 @@ export function Orders() {
   useEffect(() => { api("/api/orders").then((r) => setOrders(r.orders)).catch((e) => setError(e.message)); }, [orderEvent]);
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
-      <h1 className="text-2xl font-extrabold">Your orders</h1>
+      <h1 className="text-3xl font-bold">Your orders</h1>
       {error && <ErrorNote>{error}</ErrorNote>}
       {!orders && !error && <div className="mt-6"><Spinner label="Loading orders" /></div>}
       {orders?.length === 0 && <Empty icon={<ClipboardList className="h-6 w-6" />} title="No orders yet">Ask Genie for something tasty.</Empty>}
       <div className="mt-5 space-y-3">
         {orders?.map((o) => (
-          <Link key={o.order_id} to={`/app/orders/${o.order_id}`} className="card flex items-center gap-4 p-4 transition hover:shadow-md">
+          <Link key={o.order_id} to={`/app/orders/${o.order_id}`} className="card card-hover flex items-center gap-4 p-4">
             <DishArt name={o.items[0]?.name ?? "food"} />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2"><p className="font-semibold">{o.restaurant.name}</p><StatusChip s={o.status} /></div>
@@ -83,13 +83,13 @@ export function OrderDetail() {
       <div className="grid gap-4 md:grid-cols-[1fr_280px]">
         <div className="card p-5">
           <div className="flex items-start justify-between">
-            <div><h1 className="text-xl font-extrabold">{order.restaurant.name}</h1><p className="text-xs text-stone-500">{order.order_id} · {new Date(order.placed_at).toLocaleString()}</p></div>
+            <div><h1 className="text-xl font-bold">{order.restaurant.name}</h1><p className="text-xs text-stone-500">{order.order_id} · {new Date(order.placed_at).toLocaleString()}</p></div>
             <StatusChip s={order.status} />
           </div>
-          {order.status !== "CANCELLED" && order.status !== "DELIVERED" && <p className="mt-3 text-3xl font-extrabold text-brand-600">{order.minutes_remaining} min <span className="text-base font-semibold text-stone-500">to go</span></p>}
+          {order.status !== "CANCELLED" && order.status !== "DELIVERED" && <p className="mt-3 text-3xl font-bold text-brand-600">{order.minutes_remaining} min <span className="text-base font-semibold text-stone-500">to go</span></p>}
           <p className="mt-1 text-xs text-stone-400">ETA {order.eta_minutes} min = {order.prep_minutes} min prep + {order.travel_minutes} min ride ({order.distance_km} km){order.simulator_time_scale !== 1 ? ` · demo clock runs ${Math.round(1 / order.simulator_time_scale)}× faster` : ""}</p>
           <ul className="mt-5 space-y-1.5 text-sm">{order.items.map((i: any) => <li key={i.dish_id} className="flex justify-between"><span>{i.quantity}× {i.name}{i.for_names ? <span className="text-stone-400"> · for {i.for_names.join(", ")}</span> : null}</span><span>{rupees(i.line_total)}</span></li>)}</ul>
-          <div className="mt-3 space-y-1 border-t border-stone-200 pt-3 text-sm text-stone-600">
+          <div className="mt-3 space-y-1 border-t border-line pt-3 text-sm text-stone-600">
             <div className="flex justify-between"><span>Delivery</span><span>{rupees(order.delivery_fee)}</span></div>
             <div className="flex justify-between"><span>Platform fee + GST</span><span>{rupees(order.platform_fee + order.taxes)}</span></div>
             <div className="flex justify-between text-base font-bold text-ink"><span>Total</span><span>{rupees(order.total)}</span></div>
@@ -114,7 +114,7 @@ export function OrderDetail() {
             </div>
           )}
         </div>
-        <div className="card p-5"><h2 className="mb-4 font-bold">Live status</h2><OrderTimeline order={order} /></div>
+        <div className="card p-5"><h2 className="mb-4 text-lg font-bold">Live status</h2><OrderTimeline order={order} /></div>
       </div>
       <Link to="/app/orders" className="btn-ghost mt-4">← All orders</Link>
     </div>

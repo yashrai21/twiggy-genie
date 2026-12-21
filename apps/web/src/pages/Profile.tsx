@@ -40,7 +40,7 @@ export default function Profile() {
   return (
     <div className="mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-2">
       <form onSubmit={save} className="card space-y-4 p-6">
-        <h1 className="text-xl font-extrabold">Profile</h1>
+        <h1 className="text-3xl font-bold">Profile</h1>
         <p className="text-sm text-stone-500">{v.email}</p>
         <ProfileFields v={v} set={set} />
         {msg && <p className="rounded-xl bg-green-50 px-3 py-2 text-sm text-green-700">{msg}</p>}
@@ -49,23 +49,23 @@ export default function Profile() {
       </form>
 
       <section className="card space-y-4 p-6">
-        <h2 className="flex items-center gap-2 text-xl font-extrabold"><KeyRound className="h-5 w-5 text-brand-600" />Connect an AI assistant</h2>
+        <h2 className="flex items-center gap-2 text-xl font-bold"><KeyRound className="h-5 w-5 text-brand-600" />Connect an AI assistant</h2>
         <p className="text-sm text-stone-600">Create a personal token, then add Twiggy as a remote MCP server in Claude Desktop, Cursor or MCP Inspector. Endpoint: <code className="font-semibold">{mcpUrl}</code></p>
         <button className="btn-outline" onClick={createToken}>Create MCP token</button>
         {fresh && (
           <div className="rounded-xl bg-amber-50 p-3 text-sm">
             <p className="font-semibold text-amber-800">Copy it now, it is shown only once:</p>
-            <div className="mt-2 flex items-center gap-2"><code className="min-w-0 flex-1 truncate rounded bg-white px-2 py-1">{fresh}</code><button className="btn-ghost p-2" aria-label="Copy token" onClick={() => navigator.clipboard.writeText(fresh)}><Copy className="h-4 w-4" /></button></div>
+            <div className="mt-2 flex items-center gap-2"><code className="min-w-0 flex-1 truncate rounded bg-surface px-2 py-1">{fresh}</code><button className="btn-ghost p-2" aria-label="Copy token" onClick={() => navigator.clipboard.writeText(fresh)}><Copy className="h-4 w-4" /></button></div>
           </div>
         )}
         <div>
           <p className="label">Claude Desktop config (claude_desktop_config.json)</p>
-          <pre className="max-h-64 overflow-auto rounded-xl bg-ink p-4 text-xs text-stone-100">{config}</pre>
+          <pre className="max-h-64 overflow-auto rounded-xl bg-code p-4 text-xs text-code-fg ring-1 ring-line">{config}</pre>
         </div>
         <div>
           <p className="label">Active tokens</p>
           {tokens.length === 0 ? <p className="text-sm text-stone-500">None yet.</p> : (
-            <ul className="divide-y divide-stone-100 text-sm">
+            <ul className="divide-y divide-line text-sm">
               {tokens.map((t) => (
                 <li key={t.id} className="flex items-center justify-between py-2">
                   <span>{t.label} · created {new Date(t.created_at).toLocaleDateString()}{t.last_used_at ? ` · used ${new Date(t.last_used_at).toLocaleString()}` : ""}</span>

@@ -1,27 +1,149 @@
 @import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/bricolage-grotesque";
 
+/* Dark mode is a class on <html>, set before first paint by the script in index.html. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens. Every colour the app uses is a CSS variable, so the dark theme
+ * below only has to redefine variables: no component needs a dark: twin for the
+ * basics. Neutrals are a warm "spice" grey; the brand runs saffron into chilli red.
+ */
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --color-brand-50: #fff7ed;
-  --color-brand-100: #ffedd5;
-  --color-brand-200: #fed7aa;
-  --color-brand-400: #fb923c;
-  --color-brand-500: #f97316;
-  --color-brand-600: #ea580c;
-  --color-brand-700: #c2410c;
-  --color-ink: #1c1917;
-  --color-cream: #fffbf5;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #fff5ed;
+  --color-brand-100: #ffe8d4;
+  --color-brand-200: #ffcca8;
+  --color-brand-300: #ffa771;
+  --color-brand-400: #ff7c3a;
+  --color-brand-500: #fb5d16;
+  --color-brand-600: #ec460c;
+  --color-brand-700: #c4330c;
+  --color-brand-800: #9c2b12;
+  --color-brand-900: #7e2612;
+  --color-chilli: #e11d48;
+  --color-saffron: #ff9f1c;
+
+  /* Neutrals (named stone so existing utilities pick them up). */
+  --color-stone-50: #faf8f6;
+  --color-stone-100: #f4f0ec;
+  --color-stone-200: #e9e3dd;
+  --color-stone-300: #d8d0c8;
+  --color-stone-400: #a8a097;
+  --color-stone-500: #78706a;
+  --color-stone-600: #5c554f;
+  --color-stone-700: #46403b;
+  --color-stone-800: #2e2925;
+  --color-stone-900: #1f1b18;
+
+  --color-ink: #1a1512;
+  --color-canvas: #fbf7f2;
+  --color-cream: #fbf7f2;
+  --color-surface: #ffffff;
+  --color-surface-2: #fdfbf9;
+  --color-line: rgb(60 40 25 / 0.09);
+  --color-code: #1b1613;
+  --color-code-fg: #f3ece5;
+
+  --shadow-card: 0 1px 2px rgb(60 30 10 / 0.04), 0 4px 16px -6px rgb(60 30 10 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(60 30 10 / 0.05), 0 18px 40px -16px rgb(60 30 10 / 0.22);
+  --shadow-glow: 0 8px 24px -8px rgb(236 70 12 / 0.55);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+}
+
+.dark {
+  color-scheme: dark;
+  --color-brand-50: #2a1609;
+  --color-brand-100: #3a1d0c;
+  --color-brand-200: #5a2c12;
+  --color-brand-300: #8a4019;
+  --color-brand-400: #ff8a4c;
+  --color-brand-500: #ff6a26;
+  --color-brand-600: #ff6f2c;
+  --color-brand-700: #ffa36c;
+  --color-brand-800: #ffc49b;
+  --color-brand-900: #ffe0c9;
+
+  --color-stone-50: #1c1816;
+  --color-stone-100: #25201d;
+  --color-stone-200: #2f2925;
+  --color-stone-300: #423a35;
+  --color-stone-400: #7d736b;
+  --color-stone-500: #a59b92;
+  --color-stone-600: #bfb6ad;
+  --color-stone-700: #d8d0c8;
+  --color-stone-800: #ebe5df;
+  --color-stone-900: #f6f2ee;
+
+  --color-ink: #f6f1ec;
+  --color-canvas: #0f0c0b;
+  --color-cream: #0f0c0b;
+  --color-surface: #171312;
+  --color-surface-2: #1d1816;
+  --color-line: rgb(255 240 225 / 0.08);
+  --color-code: #0a0807;
+  --color-code-fg: #efe6dd;
+
+  /* Status tints: deep washes with bright text instead of pastel boxes. */
+  --color-green-50: #0e2418; --color-green-100: #12301f; --color-green-200: #1b4a2f;
+  --color-green-500: #34d27b; --color-green-600: #4ade80; --color-green-700: #74e8a3; --color-green-800: #a3f0c1;
+  --color-emerald-50: #0c241e; --color-emerald-200: #17463a; --color-emerald-600: #34d3a0; --color-emerald-700: #6ee7c0;
+  --color-red-50: #2a1012; --color-red-100: #3a1418; --color-red-200: #5a1c22; --color-red-300: #7f2730;
+  --color-red-500: #f87171; --color-red-600: #fb7a7a; --color-red-700: #fca5a5;
+  --color-amber-50: #271c0b; --color-amber-100: #33240c; --color-amber-200: #533a12;
+  --color-amber-400: #fbbf24; --color-amber-500: #fbbf24; --color-amber-600: #fcc94a; --color-amber-700: #fcd34d; --color-amber-800: #fde68a;
+  --color-blue-50: #0e1a2e; --color-blue-700: #93c5fd;
+  --color-sky-50: #0b1e2a; --color-sky-700: #7dd3fc;
+  --color-violet-50: #1d1430; --color-violet-700: #c4b5fd;
+  --color-rose-100: #3a1420;
+
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 20px 48px -18px rgb(0 0 0 / 0.8);
+  --shadow-glow: 0 10px 30px -10px rgb(255 106 38 / 0.6);
 }
 
 html, body, #root { height: 100%; }
-body { @apply bg-cream text-ink antialiased; }
+body {
+  @apply bg-canvas font-sans text-ink antialiased;
+  font-feature-settings: "ss01", "cv11";
+}
+/* Soft saffron glow behind everything; stronger in the dark. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgb(255 140 60 / 0.10), transparent 60%),
+    radial-gradient(700px 400px at -10% 110%, rgb(225 29 72 / 0.06), transparent 60%);
+}
+.dark body::before {
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgb(255 110 40 / 0.14), transparent 60%),
+    radial-gradient(700px 420px at -10% 110%, rgb(225 29 72 / 0.10), transparent 60%);
+}
+h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+::selection { background: rgb(251 93 22 / 0.25); }
 :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+* { scrollbar-width: thin; scrollbar-color: var(--color-stone-300) transparent; }
+html.theme-switching * { transition: background-color .25s ease, border-color .25s ease, color .15s ease !important; }
 
-@utility card { @apply rounded-2xl border border-stone-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]; }
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
-@utility btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700 shadow-sm; }
-@utility btn-ghost { @apply btn text-stone-700 hover:bg-stone-100; }
-@utility btn-outline { @apply btn border border-stone-300 bg-white text-stone-800 hover:bg-stone-50; }
-@utility input { @apply w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100; }
+@utility card { @apply rounded-2xl border border-line bg-surface shadow-card; }
+@utility card-hover { @apply transition duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lift; }
+@utility glass { @apply border-line bg-surface/75 backdrop-blur-xl backdrop-saturate-150; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100; }
+@utility btn-primary { @apply btn bg-gradient-to-br from-brand-500 to-chilli text-white shadow-glow hover:brightness-110; }
+@utility btn-ghost { @apply btn text-stone-600 hover:bg-stone-100 hover:text-ink; }
+@utility btn-outline { @apply btn border border-line bg-surface text-stone-800 shadow-card hover:border-stone-300 hover:bg-stone-50; }
+@utility input { @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-stone-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-500/15; }
 @utility label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-stone-500; }
 @utility chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium; }
+@utility text-gradient { @apply bg-gradient-to-r from-brand-500 via-brand-600 to-chilli bg-clip-text text-transparent; }
+@utility skeleton { @apply rounded-xl bg-[linear-gradient(90deg,var(--color-stone-100)_0%,var(--color-stone-200)_50%,var(--color-stone-100)_100%)] bg-[length:200%_100%] animate-shimmer; }
+
+select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a59b92' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .75rem center; padding-right: 2.25rem; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--color-brand-600); }

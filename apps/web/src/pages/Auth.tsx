@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { Logo } from "../components/Layout";
-import { ErrorNote } from "../components/ui";
+import { ErrorNote, ThemeSwitch } from "../components/ui";
 import { useAuth } from "../lib/auth";
 
 const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
@@ -10,10 +10,12 @@ export const allergenLabel = (a: string) => a.replace("_", " ");
 
 function Shell({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-full items-center justify-center bg-gradient-to-b from-brand-50 to-cream px-4 py-10">
-      <div className="w-full max-w-md">
+    <div className="relative flex min-h-full items-center justify-center overflow-hidden px-4 py-10">
+      <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 h-[30rem] w-[40rem] -translate-x-1/2 rounded-full bg-gradient-to-br from-saffron/25 to-chilli/15 blur-3xl" />
+      <div className="absolute right-4 top-4"><ThemeSwitch /></div>
+      <div className="relative w-full max-w-md">
         <Link to="/" className="mb-6 inline-block"><Logo /></Link>
-        <div className="card p-6 sm:p-8"><h1 className="text-2xl font-extrabold">{title}</h1><p className="mb-6 mt-1 text-sm text-stone-500">{sub}</p>{children}</div>
+        <div className="card p-6 shadow-lift sm:p-8"><h1 className="text-3xl font-bold">{title}</h1><p className="mb-6 mt-1 text-sm text-stone-500">{sub}</p>{children}</div>
       </div>
     </div>
   );
@@ -61,7 +63,7 @@ export function ProfileFields({ v, set }: { v: any; set: (k: string, val: any) =
         <legend className="label">Diet</legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[["veg", "Veg"], ["jain", "Jain"], ["eggetarian", "Eggetarian"], ["nonveg", "Non-veg"]].map(([k, l]) => (
-            <label key={k} className={`cursor-pointer rounded-xl border px-3 py-2 text-center text-sm font-semibold transition ${v.diet === k ? "border-brand-500 bg-brand-50 text-brand-700" : "border-stone-200 hover:bg-stone-50"}`}>
+            <label key={k} className={`cursor-pointer rounded-xl border px-3 py-2 text-center text-sm font-semibold transition ${v.diet === k ? "border-brand-500 bg-brand-50 text-brand-700" : "border-line hover:bg-stone-50"}`}>
               <input type="radio" name="diet" className="sr-only" checked={v.diet === k} onChange={() => set("diet", k)} />{l}
             </label>
           ))}
@@ -71,7 +73,7 @@ export function ProfileFields({ v, set }: { v: any; set: (k: string, val: any) =
         <legend className="label">Allergens</legend>
         <div className="flex flex-wrap gap-2">
           {ALLERGENS.map((a) => (
-            <label key={a} className={`chip cursor-pointer border capitalize ${v.allergens.includes(a) ? "border-red-300 bg-red-50 text-red-700" : "border-stone-200 bg-white text-stone-600"}`}>
+            <label key={a} className={`chip cursor-pointer border capitalize ${v.allergens.includes(a) ? "border-red-300 bg-red-50 text-red-700" : "border-line bg-surface text-stone-600"}`}>
               <input type="checkbox" className="sr-only" checked={v.allergens.includes(a)} onChange={() => toggle(a)} />{allergenLabel(a)}
             </label>
           ))}

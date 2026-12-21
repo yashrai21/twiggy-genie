@@ -36,8 +36,8 @@ export function CartPanel({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className={`flex h-full flex-col transition ${flash ? "bg-brand-50/60" : ""}`}>
-      <div className="flex items-center justify-between border-b border-stone-200 px-5 py-4">
-        <div className="flex items-center gap-2 font-bold"><ShoppingBag className="h-5 w-5 text-brand-600" />Your cart</div>
+      <div className="flex items-center justify-between border-b border-line px-5 py-4">
+        <div className="flex items-center gap-2.5 font-display text-lg font-bold"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><ShoppingBag className="h-4 w-4" /></span>Your cart</div>
         {cart.items.length > 0 && <span className="chip bg-brand-100 text-brand-700">{cart.item_count} item{cart.item_count === 1 ? "" : "s"}</span>}
       </div>
       {cart.items.length === 0 ? (
@@ -48,7 +48,7 @@ export function CartPanel({ compact = false }: { compact?: boolean }) {
             <p className="text-sm text-stone-500">From <span className="font-semibold text-ink">{cart.restaurant?.name}</span></p>
             <AnimatePresence initial={false}>
               {cart.items.map((i: any) => (
-                <motion.div key={i.dish_id} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 20 }} className="flex items-center gap-3">
+                <motion.div key={i.dish_id} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 20 }} className="flex items-center gap-3 rounded-xl border border-line bg-surface-2 p-2">
                   <DishArt name={i.name} size="sm" diet={i.diet_type} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5"><DietMark type={i.diet_type} /><p className="truncate text-sm font-semibold">{i.name}</p></div>
@@ -56,10 +56,10 @@ export function CartPanel({ compact = false }: { compact?: boolean }) {
                     {!i.safe_for_you && <p className="text-xs text-red-600">{i.blocked_reasons[0]}</p>}
                   </div>
                   {!compact && (
-                    <div className="flex items-center rounded-lg border border-stone-200">
-                      <button aria-label={`Decrease ${i.name}`} disabled={busy} onClick={() => setQty(i.dish_id, i.quantity - 1)} className="p-1.5 hover:bg-stone-50">{i.quantity === 1 ? <Trash2 className="h-3.5 w-3.5" /> : <Minus className="h-3.5 w-3.5" />}</button>
+                    <div className="flex items-center rounded-full border border-line bg-surface shadow-card">
+                      <button aria-label={`Decrease ${i.name}`} disabled={busy} onClick={() => setQty(i.dish_id, i.quantity - 1)} className="rounded-full p-1.5 text-stone-500 hover:bg-stone-100 hover:text-red-600">{i.quantity === 1 ? <Trash2 className="h-3.5 w-3.5" /> : <Minus className="h-3.5 w-3.5" />}</button>
                       <span className="w-6 text-center text-sm font-semibold">{i.quantity}</span>
-                      <button aria-label={`Increase ${i.name}`} disabled={busy} onClick={() => setQty(i.dish_id, i.quantity + 1)} className="p-1.5 hover:bg-stone-50"><Plus className="h-3.5 w-3.5" /></button>
+                      <button aria-label={`Increase ${i.name}`} disabled={busy} onClick={() => setQty(i.dish_id, i.quantity + 1)} className="rounded-full p-1.5 text-brand-600 hover:bg-brand-50"><Plus className="h-3.5 w-3.5" /></button>
                     </div>
                   )}
                   {compact && <span className="text-sm font-semibold">×{i.quantity}</span>}
@@ -67,11 +67,11 @@ export function CartPanel({ compact = false }: { compact?: boolean }) {
               ))}
             </AnimatePresence>
           </div>
-          <div className="space-y-1.5 border-t border-stone-200 px-5 py-4 text-sm">
+          <div className="space-y-1.5 border-t border-line bg-surface-2/60 px-5 py-4 text-sm">
             <Row k="Subtotal" v={rupees(cart.subtotal)} />
             <Row k={`Delivery (${cart.distance_km} km)`} v={rupees(cart.delivery_fee)} />
             <Row k="Platform fee + GST" v={rupees(cart.platform_fee + cart.taxes)} />
-            <div className="flex justify-between pt-1 text-base font-bold"><span>Total</span><span>{rupees(cart.total)}</span></div>
+            <div className="flex items-baseline justify-between border-t border-dashed border-line pt-2.5"><span className="font-bold">Total</span><span className="font-display text-2xl font-bold">{rupees(cart.total)}</span></div>
             {cart.eta_minutes && <p className="text-xs text-stone-500">Arrives in about {cart.eta_minutes} min</p>}
             {cart.budget.exceeds_profile_budget && <p className="text-xs font-medium text-amber-700">Above your budget of {rupees(cart.budget.profile_budget)}</p>}
             {cart.problems.map((p: string) => <p key={p} className="text-xs text-red-600">{p}</p>)}
@@ -103,18 +103,18 @@ export function PreviewModal({ preview, onClose }: { preview: any; onClose: () =
     } finally { setBusy(false); }
   };
   return (
-    <motion.div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-      <motion.div role="dialog" aria-modal aria-label="Order preview" className="card w-full max-w-md p-6" initial={{ y: 30 }} animate={{ y: 0 }} exit={{ y: 30 }} onClick={(e) => e.stopPropagation()}>
+    <motion.div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 backdrop-blur-sm sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+      <motion.div role="dialog" aria-modal aria-label="Order preview" className="card w-full max-w-md p-6 shadow-lift" initial={{ y: 30, scale: 0.97 }} animate={{ y: 0, scale: 1 }} exit={{ y: 30, scale: 0.97 }} onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-start justify-between">
-          <div><h2 className="text-lg font-bold">Confirm your order</h2><p className="text-sm text-stone-500">{preview.restaurant.name} · ~{preview.eta_minutes} min</p></div>
+          <div><h2 className="text-2xl font-bold">Confirm your order</h2><p className="text-sm text-stone-500">{preview.restaurant.name} · ~{preview.eta_minutes} min</p></div>
           <button aria-label="Close" className="btn-ghost p-1.5" onClick={onClose}><X className="h-4 w-4" /></button>
         </div>
         <ul className="mb-4 space-y-1.5 text-sm">{preview.items.map((i: any) => <li key={i.dish_id} className="flex justify-between"><span>{i.quantity}× {i.name}{i.for_names ? <span className="text-stone-400"> · for {i.for_names.join(", ")}</span> : null}</span><span>{rupees(i.line_total)}</span></li>)}</ul>
-        <div className="space-y-1 border-t border-stone-200 pt-3 text-sm">
+        <div className="space-y-1 border-t border-line pt-3 text-sm">
           <Row k="Subtotal" v={rupees(preview.subtotal)} />
           <Row k="Delivery" v={rupees(preview.delivery_fee)} />
           <Row k="Platform fee + GST" v={rupees(preview.platform_fee + preview.taxes)} />
-          <div className="flex justify-between pt-1 text-base font-bold"><span>Total</span><span>{rupees(preview.total)}</span></div>
+          <div className="flex items-baseline justify-between border-t border-dashed border-line pt-2.5"><span className="font-bold">Total</span><span className="font-display text-2xl font-bold">{rupees(preview.total)}</span></div>
           <p className="text-xs text-stone-500">Deliver to {preview.delivery_address}</p>
         </div>
         {preview.requires_amount_reconfirmation && (
