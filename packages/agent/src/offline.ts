@@ -68,6 +68,16 @@ function fmtCart(c: any): string {
   return `🛒 **${c.restaurant?.name}**\n${lines}\nSubtotal ₹${c.subtotal} + delivery ₹${c.delivery_fee} + fees/taxes ₹${c.platform_fee + c.taxes} = **₹${c.total}**${c.eta_minutes ? ` · ETA ~${c.eta_minutes} min` : ""}`;
 }
 
+/** The cart's budget flags in words for the customer (the server's warnings are worded for an AI client). */
+function budgetNote(c: any): string | undefined {
+  const b = c?.budget;
+  if (!b) return undefined;
+  const notes = [];
+  if (b.exceeds_profile_budget) notes.push(`₹${c.total} is above your budget of ₹${b.profile_budget}`);
+  if (b.exceeds_high_value_threshold) notes.push("as it's over ₹2,000, I'll ask you to confirm the amount before ordering");
+  return notes.length ? `⚠️ Heads up: ${notes.join("; ")}.` : undefined;
+}
+
 function quantityIn(text: string): number | undefined {
   // "the first one" / "that one" name an option, not a quantity.
   const t = text.toLowerCase().replace(/\b(first|second|third|fourth|fifth|last|that|this|1st|2nd|3rd)\s+one\b/g, " ");
@@ -186,7 +196,8 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
       mem.last_restaurant_id = r.data.cart.restaurant?.restaurant_id;
       if (quiet) return r;
       say(`Done: ${r.data.change}.\n\n${fmtCart(r.data.cart)}`);
-      for (const w of r.data.warnings ?? []) say(`⚠️ ${w}`);
+      const note = budgetNote(r.data.cart);
+      if (note) say(note);
     } else if (r.data?.error?.code === "CART_RESTAURANT_MISMATCH") {
       if (!quiet) mem.pending = { dish_id: dishId, qty };
       if (!quiet) say("That dish is from a different restaurant than your cart. Say **\"start a new cart with it\"** and I'll replace the cart, or pick something from the same restaurant.");
@@ -319,7 +330,6 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
     }
     const missing = parts.filter((_, i) => !best!.found[i]).map((p) => p.query);
     let last: any;
-    const warnings = new Set<string>();
     if (cartRid && cartRid !== best.rid && !replaceCart) {
       mem.pending = { combo: parts };
       const where = (await call("get_menu", { restaurant_id: best.rid, query: parts[0].query })).data?.restaurant?.name ?? "another restaurant";
@@ -334,11 +344,11 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
       first = false;
       if (!res.ok) { say(`I couldn't add ${d.name}: ${res.data?.error?.message ?? "unknown error"}`); return; }
       last = res.data.cart;
-      for (const w of res.data.warnings ?? []) warnings.add(w);
     }
     const names = best.found.map((d, i) => (d ? `${parts[i].qty}× ${d.name}` : null)).filter(Boolean).join(", ");
     say(`${missing.length ? "Closest match:" : "Found one restaurant with everything:"} added ${names}.${missing.length ? ` They don't have ${missing.join(" or ")} that fits you; ask me to search for it on its own.` : ""}\n\n${fmtCart(last)}`);
-    for (const w of warnings) say(`⚠️ ${w}`);
+    const note = budgetNote(last);
+    if (note) say(note);
     say(`Say **checkout** when you're ready, or change anything ("remove the ${parts[0].query}", "make it two").`);
   };
 

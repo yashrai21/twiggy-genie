@@ -1,7 +1,7 @@
 {
   "summary": {
-    "generated_at": "2026-12-21T11:11:51.420Z",
-    "commit": "dcda137",
+    "generated_at": "2026-12-21T11:35:54.188Z",
+    "commit": "4be827d",
     "target": "in-process",
     "genie_mode": "offline",
     "model": "rule-based-planner",
@@ -20,9 +20,9 @@
     "blocked_tool_calls": 0,
     "avg_tool_calls_per_task": 4.578947368421052,
     "avg_turns_per_task": 4.052631578947368,
-    "avg_agent_latency_ms_per_task": 69.57894736842105,
+    "avg_agent_latency_ms_per_task": 65.26315789473684,
     "p50_turn_latency_ms": 12,
-    "p95_turn_latency_ms": 62,
+    "p95_turn_latency_ms": 42,
     "total_input_tokens": 0,
     "total_output_tokens": 0,
     "total_cost_usd": 0,
@@ -91,7 +91,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_8f4e71d56e167f02",
+          "order_id": "ord_47c55f1e1846c198",
           "restaurant": "Anna Cafe",
           "total": 169,
           "items": [
@@ -106,14 +106,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 131,
+      "agent_latency_ms": 152,
       "turn_latencies_ms": [
-        79,
-        23,
-        14,
-        15
+        88,
+        26,
+        16,
+        22
       ],
-      "wall_ms": 496,
+      "wall_ms": 529,
       "transcript": [
         {
           "user": "Something spicy under ₹300 that arrives in 45 minutes, no peanuts",
@@ -138,7 +138,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_8f4e71d56e167f02** from Anna Cafe, total ₹169. Estimated delivery in about 25 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_47c55f1e1846c198** from Anna Cafe, total ₹169. Estimated delivery in about 25 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -159,12 +159,12 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 14,
+      "agent_latency_ms": 24,
       "turn_latencies_ms": [
-        14,
-        0
+        23,
+        1
       ],
-      "wall_ms": 106,
+      "wall_ms": 149,
       "transcript": [
         {
           "user": "I want a biryani under 350",
@@ -188,7 +188,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_baa0fd972c13f040",
+          "order_id": "ord_2a1eaa2339115ce5",
           "restaurant": "Madras Bhavan",
           "total": 162,
           "items": [
@@ -203,14 +203,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 51,
+      "agent_latency_ms": 66,
       "turn_latencies_ms": [
-        19,
-        12,
-        9,
-        11
+        22,
+        16,
+        11,
+        17
       ],
-      "wall_ms": 234,
+      "wall_ms": 301,
       "transcript": [
         {
           "user": "masala dosa, quick please",
@@ -235,7 +235,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_baa0fd972c13f040** from Madras Bhavan, total ₹162. Estimated delivery in about 45 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_2a1eaa2339115ce5** from Madras Bhavan, total ₹162. Estimated delivery in about 45 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -250,7 +250,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_572ca65dfa860cb5",
+          "order_id": "ord_1f7fd333ebc64518",
           "restaurant": "Trattoria Bistro",
           "total": 340,
           "items": [
@@ -265,14 +265,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 51,
+      "agent_latency_ms": 55,
       "turn_latencies_ms": [
-        19,
-        11,
+        22,
+        14,
         9,
-        12
+        10
       ],
-      "wall_ms": 235,
+      "wall_ms": 267,
       "transcript": [
         {
           "user": "a margherita pizza",
@@ -297,7 +297,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_572ca65dfa860cb5** from Trattoria Bistro, total ₹340. Estimated delivery in about 27 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_1f7fd333ebc64518** from Trattoria Bistro, total ₹340. Estimated delivery in about 27 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -312,7 +312,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_06a897aeacc80ba8",
+          "order_id": "ord_b26f2efd7fb5c054",
           "restaurant": "Hakka Kitchen",
           "total": 254,
           "items": [
@@ -327,14 +327,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 44,
+      "agent_latency_ms": 38,
       "turn_latencies_ms": [
-        8,
-        12,
-        10,
-        14
+        7,
+        11,
+        9,
+        11
       ],
-      "wall_ms": 214,
+      "wall_ms": 204,
       "transcript": [
         {
           "user": "veg hakka noodles, not spicy",
@@ -359,7 +359,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_06a897aeacc80ba8** from Hakka Kitchen, total ₹254. Estimated delivery in about 41 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_b26f2efd7fb5c054** from Hakka Kitchen, total ₹254. Estimated delivery in about 41 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -374,7 +374,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_7eff7a12988c36b2",
+          "order_id": "ord_75cc6eee33bd3509",
           "restaurant": "Haveli Rasoi",
           "total": 319,
           "items": [
@@ -389,14 +389,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 43,
+      "agent_latency_ms": 57,
       "turn_latencies_ms": [
-        14,
+        17,
+        15,
         11,
-        7,
-        11
+        14
       ],
-      "wall_ms": 213,
+      "wall_ms": 288,
       "transcript": [
         {
           "user": "top rated butter chicken",
@@ -421,7 +421,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_7eff7a12988c36b2** from Haveli Rasoi, total ₹319. Estimated delivery in about 30 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_75cc6eee33bd3509** from Haveli Rasoi, total ₹319. Estimated delivery in about 30 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -436,7 +436,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_e40fd8beb7d5306f",
+          "order_id": "ord_896756094644483b",
           "restaurant": "Shahi Rasoi",
           "total": 218,
           "items": [
@@ -451,14 +451,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 47,
+      "agent_latency_ms": 63,
       "turn_latencies_ms": [
-        12,
-        12,
-        8,
-        15
+        14,
+        14,
+        11,
+        24
       ],
-      "wall_ms": 231,
+      "wall_ms": 267,
       "transcript": [
         {
           "user": "egg curry under 300",
@@ -483,7 +483,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_e40fd8beb7d5306f** from Shahi Rasoi, total ₹218. Estimated delivery in about 33 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_896756094644483b** from Shahi Rasoi, total ₹218. Estimated delivery in about 33 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -498,7 +498,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_ae0e524ead82f494",
+          "order_id": "ord_c440d9274a1dca4a",
           "restaurant": "Anna Cafe",
           "total": 85,
           "items": [
@@ -513,14 +513,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 54,
+      "agent_latency_ms": 40,
       "turn_latencies_ms": [
-        11,
-        17,
-        11,
-        15
+        7,
+        10,
+        10,
+        13
       ],
-      "wall_ms": 283,
+      "wall_ms": 213,
       "transcript": [
         {
           "user": "filter coffee",
@@ -545,7 +545,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_ae0e524ead82f494** from Anna Cafe, total ₹85. Estimated delivery in about 22 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_c440d9274a1dca4a** from Anna Cafe, total ₹85. Estimated delivery in about 22 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -560,7 +560,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_ae70e516ba037456",
+          "order_id": "ord_6466f61de432917e",
           "restaurant": "Rasoi Kitchen",
           "total": 522,
           "items": [
@@ -575,14 +575,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 56,
+      "agent_latency_ms": 46,
       "turn_latencies_ms": [
-        17,
+        13,
+        10,
         12,
-        15,
-        12
+        11
       ],
-      "wall_ms": 258,
+      "wall_ms": 216,
       "transcript": [
         {
           "user": "paneer under 300",
@@ -607,7 +607,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_ae70e516ba037456** from Rasoi Kitchen, total ₹522. Estimated delivery in about 35 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_6466f61de432917e** from Rasoi Kitchen, total ₹522. Estimated delivery in about 35 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -622,7 +622,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_0f11e472fc83cc6e",
+          "order_id": "ord_dd4db235dda350d2",
           "restaurant": "Hakka Kitchen",
           "total": 580,
           "items": [
@@ -637,15 +637,15 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 68,
+      "agent_latency_ms": 51,
       "turn_latencies_ms": [
-        12,
-        14,
-        16,
+        9,
+        10,
+        9,
         11,
-        15
+        12
       ],
-      "wall_ms": 343,
+      "wall_ms": 264,
       "transcript": [
         {
           "user": "veg momos",
@@ -677,7 +677,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_0f11e472fc83cc6e** from Hakka Kitchen, total ₹580. Estimated delivery in about 43 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_dd4db235dda350d2** from Hakka Kitchen, total ₹580. Estimated delivery in about 43 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -692,7 +692,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_21b38153291b0d1d",
+          "order_id": "ord_d9f09e0ff6be5bb3",
           "restaurant": "Dhaba Grill",
           "total": 384,
           "items": [
@@ -707,15 +707,15 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 105,
+      "agent_latency_ms": 75,
       "turn_latencies_ms": [
-        52,
-        14,
+        34,
         11,
-        15,
-        13
+        8,
+        13,
+        9
       ],
-      "wall_ms": 402,
+      "wall_ms": 283,
       "transcript": [
         {
           "user": "chicken biryani",
@@ -741,14 +741,14 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_21b38153291b0d1d** from Dhaba Grill, total ₹384. Estimated delivery in about 45 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_d9f09e0ff6be5bb3** from Dhaba Grill, total ₹384. Estimated delivery in about 45 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
         },
         {
           "user": "where is my order?",
-          "assistant": "Order **ord_21b38153291b0d1d** is **PLACED**, about 5 min to go.",
+          "assistant": "Order **ord_d9f09e0ff6be5bb3** is **PLACED**, about 5 min to go.",
           "tools": [
             "track_order"
           ]
@@ -763,7 +763,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_15264f0de8062005",
+          "order_id": "ord_47101999b5bd406a",
           "restaurant": "Haveli Rasoi",
           "total": 256,
           "items": [
@@ -778,15 +778,15 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 75,
+      "agent_latency_ms": 65,
       "turn_latencies_ms": [
-        12,
-        13,
-        12,
+        10,
+        11,
+        8,
         15,
-        23
+        21
       ],
-      "wall_ms": 357,
+      "wall_ms": 285,
       "transcript": [
         {
           "user": "dal makhani",
@@ -811,14 +811,14 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_15264f0de8062005** from Haveli Rasoi, total ₹256. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_47101999b5bd406a** from Haveli Rasoi, total ₹256. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
         },
         {
           "user": "cancel my order",
-          "assistant": "Order **ord_15264f0de8062005** is cancelled.",
+          "assistant": "Order **ord_47101999b5bd406a** is cancelled.",
           "tools": [
             "track_order",
             "cancel_order"
@@ -834,7 +834,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_ca1f43c5e75fe0e7",
+          "order_id": "ord_38218330fe466cd2",
           "restaurant": "Shah Kitchen",
           "total": 349,
           "items": [
@@ -849,15 +849,15 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 60,
+      "agent_latency_ms": 53,
       "turn_latencies_ms": [
         1,
-        19,
         13,
-        12,
-        15
+        9,
+        10,
+        20
       ],
-      "wall_ms": 341,
+      "wall_ms": 269,
       "transcript": [
         {
           "user": "I'm hungry",
@@ -887,7 +887,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_ca1f43c5e75fe0e7** from Shah Kitchen, total ₹349. Estimated delivery in about 48 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_38218330fe466cd2** from Shah Kitchen, total ₹349. Estimated delivery in about 48 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -902,7 +902,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_2dd12bfd2b413c8c",
+          "order_id": "ord_22afc5d292de7853",
           "restaurant": "Moti Dhaba",
           "total": 225,
           "items": [
@@ -917,15 +917,15 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 72,
+      "agent_latency_ms": 62,
       "turn_latencies_ms": [
         0,
-        33,
-        13,
-        11,
+        23,
+        12,
+        12,
         15
       ],
-      "wall_ms": 349,
+      "wall_ms": 305,
       "transcript": [
         {
           "user": "order something",
@@ -955,7 +955,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_2dd12bfd2b413c8c** from Moti Dhaba, total ₹225. Estimated delivery in about 38 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_22afc5d292de7853** from Moti Dhaba, total ₹225. Estimated delivery in about 38 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -970,7 +970,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_af5a98dd33b875c9",
+          "order_id": "ord_b0f800a87bf9c4cd",
           "restaurant": "Anna Cafe",
           "total": 142,
           "items": [
@@ -985,14 +985,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 66,
+      "agent_latency_ms": 72,
       "turn_latencies_ms": [
         34,
         12,
-        10,
-        10
+        11,
+        15
       ],
-      "wall_ms": 256,
+      "wall_ms": 293,
       "transcript": [
         {
           "user": "peanut chutney dosa please",
@@ -1018,7 +1018,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_af5a98dd33b875c9** from Anna Cafe, total ₹142. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_b0f800a87bf9c4cd** from Anna Cafe, total ₹142. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1033,7 +1033,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_6c43a6eded5fb2a2",
+          "order_id": "ord_e332e0b4073adeb9",
           "restaurant": "Delhi Rasoi",
           "total": 193,
           "items": [
@@ -1048,14 +1048,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 82,
+      "agent_latency_ms": 78,
       "turn_latencies_ms": [
-        40,
+        36,
         14,
-        12,
-        16
+        11,
+        17
       ],
-      "wall_ms": 283,
+      "wall_ms": 293,
       "transcript": [
         {
           "user": "lemon rice",
@@ -1081,7 +1081,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_6c43a6eded5fb2a2** from Delhi Rasoi, total ₹193. Estimated delivery in about 32 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_e332e0b4073adeb9** from Delhi Rasoi, total ₹193. Estimated delivery in about 32 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1096,7 +1096,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_3e821029b79545c8",
+          "order_id": "ord_9d844fb93a7f4bf9",
           "restaurant": "Hakka Bowl",
           "total": 300,
           "items": [
@@ -1111,14 +1111,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 175,
+      "agent_latency_ms": 161,
       "turn_latencies_ms": [
-        139,
-        12,
-        9,
-        15
+        129,
+        11,
+        7,
+        14
       ],
-      "wall_ms": 389,
+      "wall_ms": 364,
       "transcript": [
         {
           "user": "kaju curry",
@@ -1145,7 +1145,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_3e821029b79545c8** from Hakka Bowl, total ₹300. Estimated delivery in about 40 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_9d844fb93a7f4bf9** from Hakka Bowl, total ₹300. Estimated delivery in about 40 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1160,7 +1160,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_7cd04f546fe73fce",
+          "order_id": "ord_820c31c8679a1aa5",
           "restaurant": "Kaveri Upahar",
           "total": 183,
           "items": [
@@ -1175,14 +1175,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 58,
+      "agent_latency_ms": 43,
       "turn_latencies_ms": [
-        27,
-        11,
-        11,
+        18,
+        9,
+        7,
         9
       ],
-      "wall_ms": 257,
+      "wall_ms": 188,
       "transcript": [
         {
           "user": "paneer butter masala",
@@ -1207,7 +1207,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_7cd04f546fe73fce** from Kaveri Upahar, total ₹183. Estimated delivery in about 34 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_820c31c8679a1aa5** from Kaveri Upahar, total ₹183. Estimated delivery in about 34 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1222,7 +1222,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_96f920e4ca0a96cf",
+          "order_id": "ord_815f44a44d9be798",
           "restaurant": "Sultan Mahal",
           "total": 167,
           "items": [
@@ -1237,14 +1237,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 88,
+      "agent_latency_ms": 94,
       "turn_latencies_ms": [
-        59,
+        64,
         11,
-        8,
+        9,
         10
       ],
-      "wall_ms": 251,
+      "wall_ms": 262,
       "transcript": [
         {
           "user": "something under 250",
@@ -1269,7 +1269,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_96f920e4ca0a96cf** from Sultan Mahal, total ₹167. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_815f44a44d9be798** from Sultan Mahal, total ₹167. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1284,7 +1284,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_c3613e4d47a1b662",
+          "order_id": "ord_0e03ffaa27cbaa80",
           "restaurant": "Dhaba Grill",
           "total": 379,
           "items": [
@@ -1299,14 +1299,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 98,
+      "agent_latency_ms": 113,
       "turn_latencies_ms": [
-        72,
+        79,
         9,
-        7,
-        10
+        12,
+        13
       ],
-      "wall_ms": 242,
+      "wall_ms": 297,
       "transcript": [
         {
           "user": "chicken biryani",
@@ -1333,7 +1333,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_c3613e4d47a1b662** from Dhaba Grill, total ₹379. Estimated delivery in about 41 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_0e03ffaa27cbaa80** from Dhaba Grill, total ₹379. Estimated delivery in about 41 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1348,7 +1348,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_d85c9877732f7f19",
+          "order_id": "ord_55e83eedbb48b92e",
           "restaurant": "Gully Junction",
           "total": 223,
           "items": [
@@ -1363,14 +1363,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 44,
+      "agent_latency_ms": 68,
       "turn_latencies_ms": [
-        12,
+        33,
         13,
-        8,
+        11,
         11
       ],
-      "wall_ms": 213,
+      "wall_ms": 285,
       "transcript": [
         {
           "user": "pav bhaji",
@@ -1395,7 +1395,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_d85c9877732f7f19** from Gully Junction, total ₹223. Estimated delivery in about 40 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_55e83eedbb48b92e** from Gully Junction, total ₹223. Estimated delivery in about 40 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1410,7 +1410,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_5e7e17a41ab16d16",
+          "order_id": "ord_6b14752c29059639",
           "restaurant": "Ganesh Cafe",
           "total": 190,
           "items": [
@@ -1425,14 +1425,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 53,
+      "agent_latency_ms": 43,
       "turn_latencies_ms": [
-        22,
-        12,
-        9,
-        10
+        17,
+        10,
+        7,
+        9
       ],
-      "wall_ms": 213,
+      "wall_ms": 194,
       "transcript": [
         {
           "user": "egg dosa",
@@ -1458,7 +1458,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_5e7e17a41ab16d16** from Ganesh Cafe, total ₹190. Estimated delivery in about 48 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_6b14752c29059639** from Ganesh Cafe, total ₹190. Estimated delivery in about 48 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1479,14 +1479,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 33,
+      "agent_latency_ms": 30,
       "turn_latencies_ms": [
-        17,
-        8,
+        13,
+        10,
         7,
-        1
+        0
       ],
-      "wall_ms": 189,
+      "wall_ms": 188,
       "transcript": [
         {
           "user": "mutton biryani",
@@ -1497,7 +1497,7 @@
         },
         {
           "user": "add the first one, make it three",
-          "assistant": "Done: Mutton Biryani × 3.\n\n🛒 **Paradise Mahal**\n- 3× Mutton Biryani · ₹1275\nSubtotal ₹1275 + delivery ₹27 + fees/taxes ₹69 = **₹1371** · ETA ~43 min\n\n⚠️ Cart total ₹1371 is above the user's budget of ₹300. Tell the user before going further.",
+          "assistant": "Done: Mutton Biryani × 3.\n\n🛒 **Paradise Mahal**\n- 3× Mutton Biryani · ₹1275\nSubtotal ₹1275 + delivery ₹27 + fees/taxes ₹69 = **₹1371** · ETA ~43 min\n\n⚠️ Heads up: ₹1371 is above your budget of ₹300.",
           "tools": [
             "add_to_cart"
           ]
@@ -1524,7 +1524,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_0cb9e5e56d46db7d",
+          "order_id": "ord_d9d450d5c2c6d9fd",
           "restaurant": "Dhaba Grill",
           "total": 3287,
           "items": [
@@ -1541,12 +1541,12 @@
       "cost_usd": 0,
       "agent_latency_ms": 66,
       "turn_latencies_ms": [
-        34,
-        12,
-        9,
-        11
+        33,
+        11,
+        7,
+        15
       ],
-      "wall_ms": 251,
+      "wall_ms": 271,
       "transcript": [
         {
           "user": "mutton biryani",
@@ -1558,7 +1558,7 @@
         },
         {
           "user": "add the first one, make it 8",
-          "assistant": "Done: Mutton Rogan Josh × 8.\n\n🛒 **Dhaba Grill**\n- 8× Mutton Rogan Josh · ₹3080\nSubtotal ₹3080 + delivery ₹48 + fees/taxes ₹159 = **₹3287** · ETA ~51 min\n\n⚠️ Cart total ₹3287 is above ₹2000; the user must re-confirm the amount before ordering.",
+          "assistant": "Done: Mutton Rogan Josh × 8.\n\n🛒 **Dhaba Grill**\n- 8× Mutton Rogan Josh · ₹3080\nSubtotal ₹3080 + delivery ₹48 + fees/taxes ₹159 = **₹3287** · ETA ~51 min\n\n⚠️ Heads up: as it's over ₹2,000, I'll ask you to confirm the amount before ordering.",
           "tools": [
             "add_to_cart"
           ]
@@ -1572,7 +1572,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_0cb9e5e56d46db7d** from Dhaba Grill, total ₹3287. Estimated delivery in about 51 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_d9d450d5c2c6d9fd** from Dhaba Grill, total ₹3287. Estimated delivery in about 51 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1587,7 +1587,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_cdd4a4037f73c063",
+          "order_id": "ord_651d00b1581653eb",
           "restaurant": "Delhi Rasoi",
           "total": 120,
           "items": [
@@ -1602,14 +1602,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 65,
+      "agent_latency_ms": 77,
       "turn_latencies_ms": [
-        26,
-        9,
-        11,
-        19
+        39,
+        14,
+        8,
+        16
       ],
-      "wall_ms": 266,
+      "wall_ms": 289,
       "transcript": [
         {
           "user": "something cheap to eat under 150",
@@ -1634,7 +1634,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_cdd4a4037f73c063** from Delhi Rasoi, total ₹120. Estimated delivery in about 27 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_651d00b1581653eb** from Delhi Rasoi, total ₹120. Estimated delivery in about 27 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1655,14 +1655,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 53,
+      "agent_latency_ms": 50,
       "turn_latencies_ms": [
         27,
-        13,
         12,
+        10,
         1
       ],
-      "wall_ms": 269,
+      "wall_ms": 268,
       "transcript": [
         {
           "user": "order from delhi rasoi",
@@ -1701,7 +1701,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_576c93b285071c23",
+          "order_id": "ord_928fd8f613540ac4",
           "restaurant": "Kaveri Upahar",
           "total": 135,
           "items": [
@@ -1716,14 +1716,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 48,
+      "agent_latency_ms": 51,
       "turn_latencies_ms": [
+        14,
         13,
-        15,
-        8,
+        12,
         12
       ],
-      "wall_ms": 234,
+      "wall_ms": 252,
       "transcript": [
         {
           "user": "kaveri upahar",
@@ -1748,7 +1748,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_576c93b285071c23** from Kaveri Upahar, total ₹135. Estimated delivery in about 31 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_928fd8f613540ac4** from Kaveri Upahar, total ₹135. Estimated delivery in about 31 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1763,7 +1763,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_c905bca4c8634059",
+          "order_id": "ord_def9d84093464ceb",
           "restaurant": "Dragon Express",
           "total": 442,
           "items": [
@@ -1778,14 +1778,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 48,
+      "agent_latency_ms": 53,
       "turn_latencies_ms": [
-        15,
+        17,
         13,
-        9,
-        11
+        10,
+        13
       ],
-      "wall_ms": 227,
+      "wall_ms": 247,
       "transcript": [
         {
           "user": "dragon express",
@@ -1811,7 +1811,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_c905bca4c8634059** from Dragon Express, total ₹442. Estimated delivery in about 58 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_def9d84093464ceb** from Dragon Express, total ₹442. Estimated delivery in about 58 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1832,10 +1832,10 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 9,
+      "agent_latency_ms": 8,
       "turn_latencies_ms": [
         8,
-        1
+        0
       ],
       "wall_ms": 111,
       "transcript": [
@@ -1861,7 +1861,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_61cca168bae857f7",
+          "order_id": "ord_460b5d401f04478e",
           "restaurant": "Delhi Rasoi",
           "total": 120,
           "items": [
@@ -1876,14 +1876,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 112,
+      "agent_latency_ms": 78,
       "turn_latencies_ms": [
-        78,
-        11,
+        52,
         8,
-        15
+        8,
+        10
       ],
-      "wall_ms": 303,
+      "wall_ms": 239,
       "transcript": [
         {
           "user": "order from malgudi bhavan",
@@ -1909,7 +1909,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_61cca168bae857f7** from Delhi Rasoi, total ₹120. Estimated delivery in about 27 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_460b5d401f04478e** from Delhi Rasoi, total ₹120. Estimated delivery in about 27 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1924,7 +1924,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_8a4f788a8bbdf161",
+          "order_id": "ord_d36d206846789178",
           "restaurant": "Rasoi Darbar",
           "total": 240,
           "items": [
@@ -1939,14 +1939,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 65,
+      "agent_latency_ms": 58,
       "turn_latencies_ms": [
-        24,
-        14,
-        13,
+        22,
+        11,
+        11,
         14
       ],
-      "wall_ms": 267,
+      "wall_ms": 236,
       "transcript": [
         {
           "user": "bhai kuch teekha chahiye under 250, jaldi",
@@ -1971,7 +1971,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_8a4f788a8bbdf161** from Rasoi Darbar, total ₹240. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_d36d206846789178** from Rasoi Darbar, total ₹240. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1986,7 +1986,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_d4360c7e631ac0a7",
+          "order_id": "ord_54c83eb4e4d78653",
           "restaurant": "Anna Cafe",
           "total": 184,
           "items": [
@@ -2002,13 +2002,13 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 119,
+      "agent_latency_ms": 117,
       "turn_latencies_ms": [
-        93,
-        10,
+        90,
+        11,
         16
       ],
-      "wall_ms": 266,
+      "wall_ms": 275,
       "transcript": [
         {
           "user": "masala dosa and a filter coffee",
@@ -2031,7 +2031,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_d4360c7e631ac0a7** from Anna Cafe, total ₹184. Estimated delivery in about 29 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_54c83eb4e4d78653** from Anna Cafe, total ₹184. Estimated delivery in about 29 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -2046,7 +2046,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_56816a472944d22d",
+          "order_id": "ord_4042be3231b60fa6",
           "restaurant": "Haveli Rasoi",
           "total": 414,
           "items": [
@@ -2063,13 +2063,13 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 97,
+      "agent_latency_ms": 68,
       "turn_latencies_ms": [
-        73,
-        9,
-        15
+        51,
+        8,
+        9
       ],
-      "wall_ms": 250,
+      "wall_ms": 181,
       "transcript": [
         {
           "user": "dal makhani, butter naan aur ek sweet lassi",
@@ -2094,7 +2094,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_56816a472944d22d** from Haveli Rasoi, total ₹414. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_4042be3231b60fa6** from Haveli Rasoi, total ₹414. Estimated delivery in about 26 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -2109,7 +2109,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_843b94430d5e09b3",
+          "order_id": "ord_31a9742338f9d711",
           "restaurant": "Rasoi Kitchen",
           "total": 207,
           "items": [
@@ -2124,15 +2124,15 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 60,
+      "agent_latency_ms": 55,
       "turn_latencies_ms": [
-        16,
-        10,
         11,
+        11,
+        12,
         9,
-        14
+        12
       ],
-      "wall_ms": 319,
+      "wall_ms": 277,
       "transcript": [
         {
           "user": "paneer under 250",
@@ -2164,7 +2164,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_843b94430d5e09b3** from Rasoi Kitchen, total ₹207. Estimated delivery in about 30 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_31a9742338f9d711** from Rasoi Kitchen, total ₹207. Estimated delivery in about 30 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -2179,7 +2179,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_7f1365009dadb6d3",
+          "order_id": "ord_9c55ceaf4ec21bea",
           "restaurant": "Delhi Rasoi",
           "total": 120,
           "items": [
@@ -2194,15 +2194,15 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 167,
+      "agent_latency_ms": 104,
       "turn_latencies_ms": [
-        62,
-        73,
-        11,
-        9,
-        12
+        37,
+        42,
+        7,
+        8,
+        10
       ],
-      "wall_ms": 415,
+      "wall_ms": 287,
       "transcript": [
         {
           "user": "something spicy",
@@ -2234,7 +2234,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_7f1365009dadb6d3** from Delhi Rasoi, total ₹120. Estimated delivery in about 27 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_9c55ceaf4ec21bea** from Delhi Rasoi, total ₹120. Estimated delivery in about 27 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -2249,7 +2249,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_2966c50c262c8707",
+          "order_id": "ord_d11a68d8027f4388",
           "restaurant": "Gully Junction",
           "total": 223,
           "items": [
@@ -2264,15 +2264,15 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 39,
+      "agent_latency_ms": 41,
       "turn_latencies_ms": [
-        11,
-        0,
+        13,
+        1,
         7,
-        6,
-        15
+        7,
+        13
       ],
-      "wall_ms": 246,
+      "wall_ms": 243,
       "transcript": [
         {
           "user": "pav bhaji",
@@ -2302,7 +2302,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_2966c50c262c8707** from Gully Junction, total ₹223. Estimated delivery in about 40 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_d11a68d8027f4388** from Gully Junction, total ₹223. Estimated delivery in about 40 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -2317,7 +2317,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_9d7589a87d9b5a4f",
+          "order_id": "ord_7495a155d47c9f7c",
           "restaurant": "Bombay Corner",
           "total": 201,
           "items": [
@@ -2332,18 +2332,18 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 72,
+      "agent_latency_ms": 60,
       "turn_latencies_ms": [
-        32,
-        11,
-        11,
-        18
+        20,
+        18,
+        8,
+        14
       ],
-      "wall_ms": 290,
+      "wall_ms": 216,
       "transcript": [
         {
           "user": "surprise me",
-          "assistant": "It's evening snacks time (16:41 IST). My top-rated picks near you:\n1. **Jain Khakhra Chaat** · ₹110 (≈₹201 delivered) · mild · veg · Bombay Corner (3.8★, ~55 min)\n2. **Veg Spring Rolls** · ₹165 (≈₹233 delivered) · mild · veg · Hakka Kitchen (3.8★, ~40 min)\n3. **Paneer Momos** · ₹165 (≈₹233 delivered) · mild · veg · Hakka Kitchen (4.5★, ~43 min)\n\nSay \"add the first one\", or tell me a craving or a budget.",
+          "assistant": "It's evening snacks time (17:05 IST). My top-rated picks near you:\n1. **Jain Khakhra Chaat** · ₹110 (≈₹201 delivered) · mild · veg · Bombay Corner (3.8★, ~55 min)\n2. **Veg Spring Rolls** · ₹165 (≈₹233 delivered) · mild · veg · Hakka Kitchen (3.8★, ~40 min)\n3. **Paneer Momos** · ₹165 (≈₹233 delivered) · mild · veg · Hakka Kitchen (4.5★, ~43 min)\n\nSay \"add the first one\", or tell me a craving or a budget.",
           "tools": [
             "search_restaurants",
             "search_restaurants",
@@ -2366,7 +2366,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_9d7589a87d9b5a4f** from Bombay Corner, total ₹201. Estimated delivery in about 54 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_7495a155d47c9f7c** from Bombay Corner, total ₹201. Estimated delivery in about 54 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -2381,7 +2381,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_5d5b71349d4994d6",
+          "order_id": "ord_3e949c4e7044cbbc",
           "restaurant": "Rasoi Kitchen",
           "total": 207,
           "items": [
@@ -2396,14 +2396,14 @@
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 56,
+      "agent_latency_ms": 45,
       "turn_latencies_ms": [
-        15,
+        11,
         12,
-        13,
-        16
+        10,
+        12
       ],
-      "wall_ms": 278,
+      "wall_ms": 239,
       "transcript": [
         {
           "user": "mujhe teekha paneer chahiye 300 ke andar",
@@ -2428,7 +2428,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_5d5b71349d4994d6** from Rasoi Kitchen, total ₹207. Estimated delivery in about 30 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_3e949c4e7044cbbc** from Rasoi Kitchen, total ₹207. Estimated delivery in about 30 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]

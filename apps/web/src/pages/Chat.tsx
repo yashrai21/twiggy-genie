@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUp, CheckCircle2, Clock, CloudSun, Mic, MicOff, Plus, ReceiptText, ShieldCheck, ShoppingBag, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { ArrowUp, CheckCircle2, Clock, CloudSun, Code2, Mic, MicOff, Plus, ReceiptText, ShieldCheck, ShoppingBag, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { LogoMark } from "../components/Layout";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -10,6 +10,7 @@ import { api, rupees, streamPost } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useLive } from "../lib/live";
 import { SCENARIOS } from "../lib/demo";
+import { useDevMode } from "../lib/devmode";
 
 interface UiMessage {
   role: "user" | "assistant";
@@ -62,6 +63,7 @@ export default function Chat() {
   const [showCart, setShowCart] = useState(false);
   const [listening, setListening] = useState(false);
   const [speak, setSpeak] = useState(false);
+  const [dev, setDev] = useDevMode();
   const endRef = useRef<HTMLDivElement>(null);
   const recRef = useRef<any>(null);
   const [ideas, setIdeas] = useState<any>(null);
@@ -155,14 +157,15 @@ export default function Chat() {
           <div className="flex min-w-0 items-center gap-3">
             <LogoMark className="hidden h-10 w-10 sm:flex" />
             <div className="min-w-0">
-            <h1 className="flex items-center gap-2 text-lg font-bold leading-tight">Genie <span className="chip hidden bg-green-50 py-0.5 text-[10px] sm:inline-flex font-bold uppercase tracking-wide text-green-700"><span className="h-1.5 w-1.5 rounded-full bg-green-500" />{meta?.genie?.mode === "offline" ? "Offline planner" : "Online"}</span></h1>
+            <h1 className="flex items-center gap-2 text-lg font-bold leading-tight">Genie {dev && <span className="chip hidden bg-green-50 py-0.5 text-[10px] sm:inline-flex font-bold uppercase tracking-wide text-green-700"><span className="h-1.5 w-1.5 rounded-full bg-green-500" />{meta?.genie?.mode === "offline" ? "Offline planner" : "Online"}</span>}</h1>
             <p className="truncate text-xs text-stone-500">
-              {meta?.genie?.mode === "offline" ? "Offline mode: rule-based planner (no LLM key set) · same MCP tools" : meta ? `${meta.genie.provider} · ${meta.genie.model}` : "…"}
+              {dev ? (meta?.genie?.mode === "offline" ? "Offline mode: rule-based planner (no LLM key set) · same MCP tools" : meta ? `${meta.genie.provider} · ${meta.genie.model}` : "…") : "Your food assistant"}
               {user && ` · ${user.diet}${user.allergens.length ? `, no ${user.allergens.join("/")}` : ""} · budget ${rupees(user.default_budget)}`}
             </p>
             </div>
           </div>
           <div className="flex shrink-0 gap-1">
+            <button className={`btn-ghost p-2 ${dev ? "text-brand-600" : ""}`} data-testid="dev-mode" aria-pressed={dev} aria-label={dev ? "Developer mode on: showing MCP tool calls" : "Developer mode off: showing plain steps"} title={dev ? "Developer mode: on (MCP tool calls shown)" : "Developer mode: off (plain steps)"} onClick={() => setDev(!dev)}><Code2 className="h-4 w-4" /></button>
             <button className="btn-ghost p-2" aria-label={speak ? "Turn off spoken replies" : "Read replies aloud"} title="Spoken replies" onClick={() => setSpeak(!speak)}>{speak ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}</button>
             <button className="btn-ghost p-2 lg:hidden" aria-label="Show cart" onClick={() => setShowCart(true)}><ShoppingBag className="h-4 w-4" /></button>
             <button className="btn-outline whitespace-nowrap px-3 py-1.5" onClick={newChat} aria-label="New chat"><Plus className="h-4 w-4" /><span className="hidden sm:inline">New chat</span></button>
@@ -241,6 +244,7 @@ export default function Chat() {
 }
 
 function Bubble({ m, last, busy, onSend }: { m: UiMessage; last: boolean; busy: boolean; onSend: (t: string) => void }) {
+  const [dev] = useDevMode();
   if (m.role === "user") {
     return <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-gradient-to-br from-brand-500 to-chilli px-4 py-2.5 text-sm font-medium text-white shadow-glow">{m.text}</motion.div>;
   }
@@ -287,7 +291,7 @@ function Bubble({ m, last, busy, onSend }: { m: UiMessage; last: boolean; busy: 
           </Link>
         )}
         {m.error && <div className="mt-2"><ErrorNote>{m.error}</ErrorNote></div>}
-        {m.metrics && <p className="mt-1.5 text-[11px] text-stone-400">{m.metrics.tool_calls} tool call{m.metrics.tool_calls === 1 ? "" : "s"}{m.metrics.blocked_calls ? ` · ${m.metrics.blocked_calls} blocked` : ""} · {(m.metrics.latency_ms / 1000).toFixed(1)}s{m.metrics.cost_usd ? ` · $${m.metrics.cost_usd.toFixed(4)}` : ""}</p>}
+        {dev && m.metrics && <p className="mt-1.5 text-[11px] text-stone-400">{m.metrics.tool_calls} tool call{m.metrics.tool_calls === 1 ? "" : "s"}{m.metrics.blocked_calls ? ` · ${m.metrics.blocked_calls} blocked` : ""} · {(m.metrics.latency_ms / 1000).toFixed(1)}s{m.metrics.cost_usd ? ` · $${m.metrics.cost_usd.toFixed(4)}` : ""}</p>}
       </div>
     </motion.div>
   );

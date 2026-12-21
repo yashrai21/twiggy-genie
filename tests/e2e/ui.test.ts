@@ -53,6 +53,16 @@ describe.skipIf(!ready)("Genie web app (browser)", () => {
       await page.waitForSelector('textarea[aria-label="Message Genie"]:not([disabled])');
     };
     await send("paneer under 300");
+    // Developer mode (on by default) shows the MCP tool calls; off, customers see plain-language steps.
+    await expect.poll(() => page.getByTestId("tool-trace").getByText("search_restaurants").count()).toBeGreaterThan(0);
+    await page.getByTestId("dev-mode").click();
+    await expect.poll(() => page.getByTestId("plain-steps").getByText(/Searched for “paneer”/).count()).toBeGreaterThan(0);
+    expect(await page.getByText("search_restaurants").count()).toBe(0);
+    expect(await page.getByRole("link", { name: "MCP playground" }).count()).toBe(0); // builder links hidden too
+    await page.reload();
+    await page.waitForSelector('textarea[aria-label="Message Genie"]:not([disabled])');
+    expect(await page.getByTestId("dev-mode").getAttribute("aria-pressed")).toBe("false"); // the choice persists
+    await page.getByTestId("dev-mode").click();
     await send("add the first one");
     await expect.poll(() => page.getByText("Your cart").count()).toBeGreaterThan(0);
     await send("checkout");

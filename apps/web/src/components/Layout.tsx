@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useAuth } from "../lib/auth";
 import { useLive } from "../lib/live";
+import { useDevMode } from "../lib/devmode";
 import { Avatar, ThemeButton, ThemeSwitch } from "./ui";
 
 const NAV = [
@@ -51,15 +52,18 @@ function SideLink({ to, label, icon: Icon, external }: { to: string; label: stri
 export function AppLayout() {
   const { user, logout } = useAuth();
   const { connected } = useLive();
+  const [dev] = useDevMode();
   return (
     <div className="flex h-full flex-col md:flex-row">
       <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-stone-50/60 px-4 py-5 backdrop-blur md:flex">
         <Link to="/" className="px-1"><Logo /></Link>
         <nav className="mt-8 space-y-1" aria-label="Main">
           {NAV.map((n) => <SideLink key={n.to} {...n} />)}
-          <p className="px-3 pb-1 pt-6 text-[10px] font-bold uppercase tracking-[0.16em] text-stone-400">For builders</p>
-          <SideLink to="/app/playground" label="MCP playground" icon={FlaskConical} />
-          <SideLink to="/status" label="Status" icon={Activity} external />
+          {dev && <>
+            <p className="px-3 pb-1 pt-6 text-[10px] font-bold uppercase tracking-[0.16em] text-stone-400">For builders</p>
+            <SideLink to="/app/playground" label="MCP playground" icon={FlaskConical} />
+            <SideLink to="/status" label="Status" icon={Activity} external />
+          </>}
         </nav>
         <div className="mt-auto space-y-3">
           <ThemeSwitch full />

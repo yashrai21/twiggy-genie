@@ -158,7 +158,7 @@ Every item marked ✅ is covered by automated tests or by the browser walkthroug
 | **M4** | Agent: multi-turn edits, one clarifying question when ambiguous, cart preview and wait for "yes" | ✅ | `packages/agent`, integration tests, browser smoke test |
 | **M5** | Guardrails in code: allergens, diet, re-ask above ₹2,000 or budget, ignore injected restaurant text | ✅ | Server policy and confirmation rules plus the Genie gate ([docs/SECURITY.md](docs/SECURITY.md)) |
 | **M6** | Evals: 25+ intents with task success, violations, tool calls, latency, cost | ✅ (offline run); ⚠️ LLM run not yet done | `npm run eval`, [docs/EVALUATION.md](docs/EVALUATION.md) |
-| **G1** | Streaming with a visible tool trace | ✅ | SSE chat; each tool call shows its arguments, result summary and timing |
+| **G1** | Streaming with a visible tool trace | ✅ | SSE chat; each tool call shows its arguments, result summary and timing. **Developer mode** (the `</>` button in the chat header, or Profile) is on by default; switched off, customers see the same steps in plain words ("Checked the menu at Chaat Hub 1", "Updated your cart (total ₹427)") and the builder links are hidden. Browser-tested. |
 | **G2** | Preference memory ("your usual") | ✅ | Built from order history; offered as a chip, and in the prompt |
 | **G3** | Live tracking over SSE | ✅ | `/api/events`; order page timeline; cart panel also updates when you order from Claude Desktop |
 | Bonus | Voice in and out | ✅ | Web Speech API mic and spoken replies (browser support varies) |
