@@ -31,10 +31,10 @@ async function freshDb(): Promise<{ db: Db; drop: () => Promise<void> }> {
   };
 }
 
-export async function startTestApp(opts: { llm?: any; weather?: any } = {}) {
+export async function startTestApp(opts: { llm?: any; weather?: any; dataset?: "dev" | "official" } = {}) {
   const { db, drop } = await freshDb();
   await migrate(db);
-  const { restaurants, dishes } = readDatasetDir(join(import.meta.dirname, "..", "data", "dev"));
+  const { restaurants, dishes } = readDatasetDir(join(import.meta.dirname, "..", "data", opts.dataset ?? "dev"));
   await importDataset(db, restaurants, dishes);
   const services = createServices(db, { weather: opts.weather });
   const app = await buildApp({ services, llm: opts.llm ?? null, webDist: null });

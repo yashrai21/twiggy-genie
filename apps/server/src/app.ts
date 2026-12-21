@@ -76,9 +76,12 @@ export async function buildApp(opts: AppOptions) {
     return { ok: true, db: services.db.kind };
   });
   // The last committed offline eval run, shown on the status page (read once; absent in some builds).
-  const evalFile = join(dirname(fileURLToPath(import.meta.url)), "../../../evals/results/offline.json");
+  // The organisers' intents on their dataset come first; our own suite on the dev dataset is the fallback.
+  const resultsDir = join(dirname(fileURLToPath(import.meta.url)), "../../../evals/results");
   let evalSummary: unknown = null;
-  try { const e = JSON.parse(readFileSync(evalFile, "utf8")); evalSummary = { ...e.summary, by_category: e.by_category }; } catch { /* not shipped */ }
+  for (const [file, suite] of [["offline-official.json", "official intents"], ["offline.json", "own intents (dev dataset)"]] as const) {
+    try { const e = JSON.parse(readFileSync(join(resultsDir, file), "utf8")); evalSummary = { ...e.summary, by_category: e.by_category, suite }; break; } catch { /* not shipped */ }
+  }
 
   app.get("/api/meta", async () => ({
     started_at: startedAt,
@@ -125,17 +128,19 @@ export async function buildApp(opts: AppOptions) {
     const meal = mealPeriod();
     const weather = await services.weather.forCity(u.city);
     const byWeather: Record<string, string[]> = {
-      rain: ["Chai and pakora for the rain", "Hot soup under ₹200"],
-      hot: ["Something cold: lassi or cold coffee", "A light salad under ₹250"],
-      cold: ["Hot soup under ₹200", "Paratha and chai"],
+      rain: ["Rainy day? Something hot and spicy under ₹400", "Something that arrives in 45 minutes"],
+      hot: ["Something mild under ₹350", "Something that arrives in 45 minutes"],
+      cold: ["Something hot and spicy under ₹400", "Dinner for two under ₹900"],
       pleasant: [],
     };
+    // Generic on purpose: the dishes on offer differ from city to city in the organisers' dataset,
+    // and each of these returns options for every demo persona (checked against the official data).
     const byMeal: Record<string, string[]> = {
-      breakfast: ["Something light for breakfast under ₹150", "Filter coffee and a masala dosa"],
-      lunch: ["Veg thali-style lunch under ₹300", "Biryani that arrives in 35 minutes"],
-      "evening snacks": ["Spicy chaat under ₹150", "Momos and a cold coffee"],
-      dinner: ["Something spicy under ₹300 in 30 minutes", "Paneer dinner for two under ₹700"],
-      "late night": ["Rolls that arrive in 30 minutes", "Something sweet under ₹200"],
+      breakfast: ["South Indian breakfast under ₹350", "Something mild under ₹350"],
+      lunch: ["Something hot and spicy under ₹400", "Something that arrives in 45 minutes"],
+      "evening snacks": ["Something mild under ₹350", "Something hot and spicy under ₹400"],
+      dinner: ["Dinner for two under ₹900", "Something hot and spicy under ₹400"],
+      "late night": ["Something that arrives in 45 minutes", "Something mild under ₹350"],
     };
     return {
       meal: { label: meal.label, ist: meal.ist },

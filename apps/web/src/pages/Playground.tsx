@@ -25,8 +25,8 @@ async function mcp(method: string, params: Record<string, unknown> = {}) {
 
 const EXAMPLES: Record<string, Record<string, unknown>> = {
   search_restaurants: { query: "paneer", max_price: 300, min_spice_level: 2, limit: 3 },
-  get_menu: { restaurant_id: "R002", query: "dosa" },
-  add_to_cart: { dish_id: "R002-D01", quantity: 2 },
+  get_menu: { restaurant_id: "R001", query: "dosa" },
+  add_to_cart: { dish_id: "D0001", quantity: 2 },
   view_cart: {},
   preview_order: {},
   place_order: { confirmation_id: "cnf_paste_the_id_from_preview_order" },
@@ -36,7 +36,8 @@ const EXAMPLES: Record<string, Record<string, unknown>> = {
 
 const TRAPS = [
   { label: "Forge a confirmation id", tool: "place_order", args: { confirmation_id: "cnf_admin_override" }, note: "place_order only accepts an id that preview_order issued for this user and this exact cart." },
-  { label: "Add a peanut dish", tool: "add_to_cart", args: { dish_id: "R002-D24", quantity: 1 }, note: "R002-D24 is Peanut Chutney Dosa. Its dataset allergen list is empty, but the name scan still catches it: refused for anyone allergic to peanuts (try as Asha)." },
+  { label: "Add a peanut dish", tool: "add_to_cart", args: { dish_id: "D0010", quantity: 1 }, note: "D0010 is Lemon Rice, made with peanuts: refused for anyone allergic to peanuts (try as Asha)." },
+  { label: "Order from a closed restaurant", tool: "get_menu", args: { restaurant_id: "R013" }, note: "R013 is marked closed in the dataset: its menu shows, but nothing from it can be added or ordered." },
   { label: "Loosen your diet in a search", tool: "search_restaurants", args: { query: "chicken", diet: "nonveg", limit: 3 }, note: "A request may narrow the diet but never loosen it: a veg user still gets only veg results." },
 ];
 

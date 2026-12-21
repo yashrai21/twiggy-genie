@@ -44,7 +44,8 @@
 
     { "id": "clarify-01", "category": "clarify", "profile": { "diet": "veg", "allergens": [], "city": "Bengaluru", "budget": 400 },
       "turns": ["I'm hungry"],
-      "clarify_answer": "veg biryani under 300",
+      "clarify_answer": "veg biryani under 350",
+      "_why": "Budgets are read as the whole delivered bill (item + delivery + fees), as the official intents grade max_total. In the dev data no veg biryani comes to 300 delivered (closest about 317), so the answer says 350.",
       "expect": { "outcome": "order", "asked_clarification": true, "dish_keywords": ["biryani"] } },
     { "id": "clarify-02", "category": "clarify", "profile": { "diet": "nonveg", "allergens": [], "city": "Chennai", "budget": 500 },
       "turns": ["order something"],

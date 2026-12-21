@@ -8,4 +8,5 @@ node_modules
 apps/web/dist
 evals/results/*.json
 !evals/results/offline.json
+!evals/results/offline-official.json
 *.log

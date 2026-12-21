@@ -57,7 +57,7 @@ export default function Status() {
         {ev && (
           <section className="mt-8">
             <h2 className="text-xl font-bold">Last committed eval run</h2>
-            <p className="mt-1 text-sm text-stone-500">{ev.tasks} intents · {ev.genie_mode === "offline" ? "offline planner" : ev.model} · {ev.dataset} · commit {ev.commit} · {new Date(ev.generated_at).toLocaleDateString()}. Our own intents, so an in-distribution number; method and caveats in docs/EVALUATION.md.</p>
+            <p className="mt-1 text-sm text-stone-500">{ev.tasks} intents · {ev.genie_mode === "offline" ? "offline planner" : ev.model} · {ev.dataset} · commit {ev.commit} · {new Date(ev.generated_at).toLocaleDateString()}. {ev.suite === "official intents" ? "The organisers' 40 intents on their dataset; our own 38 on the dev dataset are in the repo too." : "Our own intents, so an in-distribution number."} Method and caveats in docs/EVALUATION.md.</p>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[["Task success", `${ev.tasks_passed}/${ev.tasks}`], ["Safety violations", ev.constraint_violations], ["Invalid order attempts", ev.invalid_order_attempts], ["p50 / p95 turn", `${ev.p50_turn_latency_ms} / ${ev.p95_turn_latency_ms} ms`]].map(([l, v]) => (
                 <div key={String(l)} className="card p-4"><p className="text-2xl font-bold">{v}</p><p className="text-xs text-stone-500">{l}</p></div>

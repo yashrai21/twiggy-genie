@@ -1,4 +1,4 @@
-import { createDb, createServices, datasetDir, importDataset, migrate, readDatasetDir } from "@twiggy/core";
+import { createDb, createServices, datasetDir, migrate, syncCatalog } from "@twiggy/core";
 import { DEMO_USERS } from "./demo.js";
 import { buildApp } from "./app.js";
 
@@ -6,15 +6,15 @@ const db = await createDb();
 const applied = await migrate(db);
 if (applied.length) console.log(`migrations applied: ${applied.join(", ")}`);
 
-// First boot on an empty database: import the dataset so the deployment works out of the box.
-const [{ n }] = await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM restaurants`);
-if (n === 0) {
-  const found = datasetDir(process.cwd()) ?? datasetDir(new URL("../../..", import.meta.url).pathname);
-  if (found) {
-    const { restaurants, dishes } = readDatasetDir(found.dir);
-    const r = await importDataset(db, restaurants, dishes);
-    console.log(`imported ${found.official ? "official" : "SYNTHETIC dev"} dataset: ${r.restaurants} restaurants, ${r.dishes} dishes`);
-  }
+// Load the dataset (data/official if present, else the synthetic data/dev). An empty database gets it
+// imported; a catalog loaded from different files is replaced once (CATALOG_AUTO_REPLACE=0 keeps it).
+const found = datasetDir(process.cwd()) ?? datasetDir(new URL("../../..", import.meta.url).pathname);
+if (found) {
+  const r = await syncCatalog(db, found);
+  const label = found.official ? "official" : "SYNTHETIC dev";
+  if (r.action === "unchanged") console.log(`catalog: ${label} dataset already loaded (${r.fingerprint})`);
+  else if (r.action === "kept_existing") console.log(`catalog: dataset files changed but CATALOG_AUTO_REPLACE=0, keeping the loaded catalog (${r.fingerprint})`);
+  else console.log(`catalog: ${r.action} ${label} dataset: ${r.report!.restaurants} restaurants, ${r.report!.dishes} dishes, ${r.report!.closed_restaurants} closed, ${r.report!.injection_flagged_descriptions} injection-flagged, ${r.report!.errors.length} rejected rows`);
 }
 
 const services = createServices(db);

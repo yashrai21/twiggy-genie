@@ -1,9 +1,10 @@
 /** Generated food art: an emoji on a warm gradient chosen from the dish name, so every card has a picture. */
 const EMOJI: [RegExp, string][] = [
+  [/thali/i, "🍱"], [/custard/i, "🍮"], [/chikki/i, "🍬"], [/khichdi|upma/i, "🥣"], [/crab/i, "🦀"],
   [/biryani|pulao|rice|bath|pongal/i, "🍛"], [/dosa|uttapam|idli|vada|paniyaram/i, "🥞"], [/pizza/i, "🍕"], [/pasta|spaghetti|alfredo|arrabbiata|carbonara|risotto/i, "🍝"],
   [/noodle|hakka|chow/i, "🍜"], [/momo/i, "🥟"], [/burger/i, "🍔"], [/roll|frankie|wrap|shawarma/i, "🌯"], [/coffee|kaapi/i, "☕"], [/chai|tea/i, "🍵"],
   [/lassi|chaas|shake|mojito|sherbet|water|americano/i, "🥤"], [/salad/i, "🥗"], [/soup|rasam/i, "🍲"], [/paneer|soya|mushroom|aloo|veg\b|gobi|tofu/i, "🍲"], [/chicken|tangdi|tikka|kebab|65/i, "🍗"], [/fish/i, "🐟"],
-  [/prawn|shrimp/i, "🍤"], [/egg|anda|omelette/i, "🍳"], [/naan|roti|bread|kulcha|pav|toast|sandwich|bun/i, "🥖"], [/jamun|kulfi|falooda|payasam|kheer|phirni|meetha|tiramisu|brownie|panna|dessert|ice cream|kesari|darsaan/i, "🍨"],
+  [/prawn|shrimp/i, "🍤"], [/egg|anda|omelette/i, "🍳"], [/naan|roti|bread|kulcha|pav|toast|sandwich|bun/i, "🥖"], [/jamun|kulfi|falooda|payasam|kheer|phirni|meetha|tiramisu|brownie|panna|dessert|ice cream|kesari|darsaan|rasmalai/i, "🍨"],
   [/puri|chaat|bhel|samosa|corn|bhaji|dabeli/i, "🥙"], [/paneer|dal|chole|curry|masala|makhani|kadai|gobi|korma|kofta|veg|mutton|keema|haleem|rogan/i, "🍲"],
 ];
 const GRADIENTS = [

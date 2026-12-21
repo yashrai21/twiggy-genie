@@ -1,4 +1,4 @@
-import { applyRefinement, compareOptions, comboParts, parseSearch, refinementIn, type DishOption } from "@twiggy/agent";
+import { applyRefinement, compareOptions, comboParts, parseSearch, refinementIn, restaurantNameIn, type DishOption } from "@twiggy/agent";
 import { describe, expect, it } from "vitest";
 
 describe("offline planner parsing", () => {
@@ -54,5 +54,30 @@ describe("offline planner parsing", () => {
     expect(applyRefinement({ min_spice_level: 2 }, "milder", opts)).toEqual({ max_spice_level: 0 });
     expect(applyRefinement({}, "spicier", opts)).toMatchObject({ min_spice_level: 3 });
     expect(applyRefinement({}, "faster", opts)).toMatchObject({ max_eta_minutes: 24, sort_by: "eta" });
+  });
+
+  it("reads the official sample phrasings", () => {
+    // Filler words never become dish keywords.
+    expect(parseSearch("get me a light jain lunch").args).toEqual({ diet: "jain" });
+    expect(parseSearch("order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian")).toMatchObject({
+      args: { max_price: 300, min_spice_level: 2, max_eta_minutes: 30, diet: "veg" }, avoid: ["peanut"], maxTotal: 300,
+    });
+    expect(parseSearch("order something spicy under 300 that arrives in 30 minutes").args.query).toBeUndefined();
+    // "X free" means avoid X.
+    expect(parseSearch("jain food, gluten free")).toMatchObject({ args: { diet: "jain" }, avoid: ["gluten"] });
+    expect(parseSearch("a vegetarian dinner without dairy under 350")).toMatchObject({ args: { diet: "veg", max_price: 350 }, avoid: ["dairy"] });
+    // Quantities and plurals.
+    expect(parseSearch("order 10 paneer biryanis for the office")).toMatchObject({ args: { query: "paneer biryani" }, qty: 10 });
+    expect(parseSearch("chicken biryani for two")).toMatchObject({ args: { query: "chicken biryani" }, qty: 2 });
+    expect(parseSearch("something spicy in 15 minutes").qty).toBeUndefined(); // minutes are not a quantity
+    expect(parseSearch("a dessert under 150")).toMatchObject({ args: { cuisine: "dessert", max_price: 150 }, maxTotal: 150 });
+    expect(parseSearch("something nice").args).toEqual({});
+    expect(restaurantNameIn("order from Spice House 7, whatever they recommend")).toBe("Spice House 7");
+    expect(restaurantNameIn("remove the dosa from my cart")).toBeUndefined();
+    // Cuisines named in full are filters, not dish words; prompt decorations are not dish words either.
+    expect(parseSearch("North Indian lunch under ₹500").args).toEqual({ cuisine: "north indian", max_price: 500 });
+    expect(parseSearch("spicy street food").args).toEqual({ cuisine: "street food", min_spice_level: 2 });
+    expect(parseSearch("Rainy day? Something hot and spicy under ₹400").args).toEqual({ max_price: 400, min_spice_level: 2 });
+    expect(parseSearch("something jain friendly").args).toEqual({ diet: "jain" });
   });
 });

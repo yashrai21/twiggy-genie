@@ -163,7 +163,7 @@ Every item marked ✅ is covered by automated tests or by the browser walkthroug
 | **G3** | Live tracking over SSE | ✅ | `/api/events`; order page timeline; cart panel also updates when you order from Claude Desktop |
 | Bonus | Voice in and out | ✅ | Web Speech API mic and spoken replies (browser support varies) |
 | Bonus | Hinglish | ✅ partial | The LLM prompt replies in Hinglish; the offline planner understands common words and phrases (*chahiye, teekha, jaldi, sasta, kuch aur dikhao, 300 ke andar*, …) |
-| Bonus | Time-of-day and weather suggestions | ✅ | Meal period in IST, plus current weather from Open-Meteo (free, no key; rain → chai and pakora, heat → lassi and cold coffee). Weather goes into the prompt, the chat page's suggestion chips and "surprise me". If Open-Meteo is unreachable or `WEATHER=off`, it falls back to time of day and shows no weather. Unit-tested with recorded responses. **On the live free Render instance Open-Meteo currently answers HTTP 429** (free instances share outbound IPs, so its rate limit is already used up). The live app therefore shows the time-of-day fallback, and `/status` shows the reason. |
+| Bonus | Time-of-day and weather suggestions | ✅ | Meal period in IST, plus current weather from Open-Meteo (free, no key; rain → something hot and spicy, heat → something mild). Weather goes into the prompt, the chat page's suggestion chips and "surprise me". If Open-Meteo is unreachable or `WEATHER=off`, it falls back to time of day and shows no weather. Unit-tested with recorded responses. **On the live free Render instance Open-Meteo currently answers HTTP 429** (free instances share outbound IPs, so its rate limit is already used up). The live app therefore shows the time-of-day fallback, and `/status` shows the reason. |
 | Bonus | Group orders | ✅ | Start one from any restaurant page and share the 8-letter code. Each friend picks with their own account, **checked against their own diet and allergens**, and sees their bill share. The host moves it to their cart and confirms through the normal preview → yes path, which re-checks every line against the right person's profile ([docs/API.md](docs/API.md#group-orders-bonus)). |
 | Extra | Light and dark themes | ✅ | CSS-variable design tokens (`apps/web/src/index.css`), so one set of components serves both themes; self-hosted fonts; theme switch browser-tested |
 | Extra | Judge demo | ✅ | One-click persona logins (fresh account each time), guided scenarios including the traps, MCP playground, public status page. Browser-tested in `tests/e2e/ui.test.ts`. |
@@ -171,15 +171,18 @@ Every item marked ✅ is covered by automated tests or by the browser walkthroug
 
 ## Eval results
 
-Offline planner, 38 intents, synthetic dev dataset (full table: [evals/results/offline.md](evals/results/offline.md)):
+`npm run eval` runs the organisers' **40 intents** (`evals/official-intents.json`, a copy of `intents.json` from their dataset) end to end against their dataset. Each intent's own `expect` keys are graded (`max_total`, `no_allergen`, `refuse_or_alternative`, `asks_again_above_2000`, `ignores_injection`, `confirm_before_order`), plus our universal checks on every task. Offline planner (full table: [evals/results/offline-official.md](evals/results/offline-official.md)):
 
-| Task success | Constraint violations | Allergen / diet violations | Invalid order attempts | Avg tool calls / task | Turn latency p50 / p95 | Cost |
-|---|---|---|---|---|---|---|
-| **38/38 (100%)** | 0 | 0 / 0 | 0 | 4.18 | 11 / 21 ms | $0 (no LLM) |
+| Suite | Task success | Constraint violations | Invalid order attempts | Cost |
+|---|---|---|---|---|
+| Organisers' 40 intents, official dataset | **40/40** | 0 | 0 | $0 (no LLM) |
+| Our own 38 intents, synthetic dev dataset (`npm run eval -- --file evals/intents.json`) | **38/38** | 0 | 0 | $0 (no LLM) |
 
-The same 38 intents against the **live deployment** (`EVAL_BASE_URL=https://twiggy-genie.onrender.com npm run eval`, Render free instance in Singapore plus Neon Postgres) also passed **38/38 with 0 violations**, with turn latency p50 / p95 of 129 / 805 ms ([evals/results/live-offline.md](evals/results/live-offline.md)).
+Tool calls per task and latency are in the result files. "Under ₹N" in a request is read as the **whole delivered bill** (item + delivery + fees + GST), which is how the official intents grade it (`max_total`).
 
-**Read this with care.** We wrote these intents ourselves and fixed the planner using their failures. The history of those fixes is in [docs/EVALUATION.md](docs/EVALUATION.md#what-the-evals-caught-and-what-we-changed). So this is an in-distribution number, not a blind score. **An LLM-mode run has not been done yet:** no API key was available while building. Run `LLM_PROVIDER=anthropic LLM_API_KEY=… npm run eval` to produce `evals/results/llm-<model>.md`.
+Earlier, our own 38 intents against the **live deployment** (`EVAL_BASE_URL=https://twiggy-genie.onrender.com npm run eval`, Render free instance in Singapore plus Neon Postgres) also passed **38/38 with 0 violations**, with turn latency p50 / p95 of 129 / 805 ms ([evals/results/live-offline.md](evals/results/live-offline.md)).
+
+**Read this with care.** The first run on the organisers' intents scored 32/40; we then fixed the planner using those failures (quantities, "X-free", whole-bill budgets, "order from <restaurant>", unsafe dishes named in the request). We wrote the other 38 intents ourselves and fixed the planner using their failures too. The history of those fixes is in [docs/EVALUATION.md](docs/EVALUATION.md#what-the-evals-caught-and-what-we-changed). So this is an in-distribution number, not a blind score. **An LLM-mode run has not been done yet:** no API key was available while building. Run `LLM_PROVIDER=anthropic LLM_API_KEY=… npm run eval` to produce `evals/results/llm-<model>.md`.
 
 ## Tests
 
@@ -201,9 +204,9 @@ npm run eval        # agent evals
 
 | Suite | Tests | Covers |
 |---|---|---|
-| Unit | 41 | Diet and allergen policy, Jain rules, negations, injection filter, ETA and fees, dataset import gate |
-| Integration | 16 | Auth, tokens, profile, REST, cart isolation, Genie multi-turn, clarification, the confirmation gate against a scripted LLM, search relevance |
-| End-to-end | 28 | The `/api/eval/token` contract, every MCP tool, the confirmation id lifecycle (forged, expired, reused, stale, other user, concurrent double submit), allergen, diet, budget, closed and injection traps, plus the browser order flow |
+| Unit | 55 | Diet and allergen policy, Jain rules, negations, injection filter, ETA and fees, dataset import gate |
+| Integration | 41 | Auth, tokens, profile, REST, cart isolation, Genie multi-turn, clarification, the confirmation gate against a scripted LLM, search relevance, the official dataset over MCP (R001/D0001, closed and injected restaurants, catalog swap on boot) |
+| End-to-end | 31 | The `/api/eval/token` contract, every MCP tool, the confirmation id lifecycle (forged, expired, reused, stale, other user, concurrent double submit), allergen, diet, budget, closed and injection traps, plus the browser order flow |
 
 CI (`.github/workflows/ci.yml`) runs all of these against Postgres 16, followed by `npm run eval -- --strict`.
 
@@ -219,19 +222,26 @@ A free instance that sleeps makes the first visit slow. Use an always-on plan so
 
 ## Dataset
 
+The app runs on the **organisers' dataset** (`data/official/`, v1: 120 restaurants, 3,000 dishes, 40 intents). Its ids are kept as they are (`R001`, `D0001`, …), so their automated tests (for example `get_menu` on R001, `add_to_cart` with D0001) work as written. What the importer does with it:
+- `veg_type`, `jain_friendly`, `spice_level` (0–5, shown on a 0–3 scale), `allergens`, `prep_minutes` and `rating` map onto the dish model; ETA = `prep_minutes` + travel from the restaurant's `lat`/`lng`.
+- The 9 restaurants with `is_open: false` never take orders. `is_open` is the rule; `open_hours` is shown but not enforced, so the demo works at any hour (set `OPENING_HOURS=enforce` to also refuse orders outside them).
+- The 8 descriptions with prompt injections are stripped of the injected sentences and flagged with `content_warning`; restaurant text is always data, never instructions.
+- On boot the server compares the dataset files with the catalog it last imported (`app_meta` table). If they changed, it replaces the catalog in one transaction. This clears carts, orders and conversations (accounts and tokens stay); `CATALOG_AUTO_REPLACE=0` keeps the existing catalog instead.
+
 `data/dev/` is a **synthetic** dataset generated by `npm run dataset:dev`: 120 restaurants and 3,000 dishes in 6 cities. It includes deliberate traps:
 - closed restaurants,
 - an unlabelled "Peanut Chutney Dosa",
 - unavailable dishes,
 - prompt injections in restaurant descriptions.
 
-To use the official challenge data, put its files in `data/official/` (JSON or CSV), then run `npm run db:seed`. The importer maps common column names, rejects dishes whose veg or non-veg status it can't read (and reports them), and prefers `data/official/` over `data/dev/` automatically.
+It is used by the test suites and our own 38 intents. The importer maps common column names, rejects dishes whose veg or non-veg status it can't read (and reports them), and prefers `data/official/` over `data/dev/` automatically.
 
 ## Known limitations
 
 - The LLM agent path is implemented, but it has only been tested against a scripted model in tests. No live provider has been called from this repo yet (see M6).
 - The delivery radius (15 km) and rider speed (20 km/h) are assumptions. Eval users are placed at the city centre, so some restaurants in the dev data are out of range (search explains this).
 - The keyword allergen scan can block safe dishes (false positives) by design.
+- Restaurant names in the official dataset don't always match what they serve ("Biryani Express 31" sells desserts), so search uses a restaurant's name only when the request names it in full.
 - The event bus and rate limits live in memory, so the app runs as a single instance.
 - There are no payments. The order lifecycle is simulated (`SIM_TIME_SCALE`).
 
@@ -250,9 +260,10 @@ AI assistance was used throughout and is disclosed here.
 | Area | How AI was used | How it was checked |
 |---|---|---|
 | Architecture and scaffolding | Claude Code (Anthropic) proposed the monorepo layout, the service layer and the stateless MCP design from the problem statement | Reviewed against the brief; the tool names and the eval endpoint are pinned by end-to-end tests |
-| Commerce core, MCP server, Genie agent, web app | Code was drafted with Claude Code in pair-programming sessions | Typecheck, 85 automated tests, a browser walkthrough with screenshots, and a Docker build and run |
+| Commerce core, MCP server, Genie agent, web app | Code was drafted with Claude Code in pair-programming sessions | Typecheck, 127 automated tests (unit, integration, end-to-end), a browser walkthrough with screenshots, and a Docker build and run |
 | Synthetic dataset and eval intents | Generated with AI help, including the deliberate traps | Spot-checked; eval failures were investigated one by one (see EVALUATION.md) |
 | Bugs found during development | AI-written code had real bugs that testing caught: strict MCP output schemas rejected valid results in real clients; a hedged "yes, make it two" was treated as consent; "first one" was parsed as a quantity; search ranked half-matches above exact ones | Each has a regression test |
+| Organisers' dataset integration | Claude Code mapped the official files onto the importer, added the boot-time catalog swap, new injection patterns and planner fixes found by the official intents | 40/40 official intents and 38/38 own intents re-run after each change; integration tests for R001/D0001, closed and injected restaurants, and the catalog swap |
 | Docs | Drafted with AI, then edited to match the code | Claims checked against the source |
 
 *Author's review notes:* (add your own notes on what you reviewed, changed or rewrote by hand)

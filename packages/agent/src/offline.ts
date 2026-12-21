@@ -17,7 +17,7 @@ import { mealPeriod } from "./prompt.js";
 const NUM: Record<string, number> = { one: 1, a: 1, an: 1, ek: 1, two: 2, do: 2, double: 2, three: 3, teen: 3, four: 4, char: 4, five: 5, paanch: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 const ORD: Record<string, number> = { first: 1, "1st": 1, second: 2, "2nd": 2, third: 3, "3rd": 3, fourth: 4, "4th": 4, fifth: 5, "5th": 5, last: -1 };
 
-const FILLER = new Set(("i im i'm me my want wanna would like to get order some something anything food please can you could give show find me for with and or under below less than within upto up max rs inr rupees rupee in on of a an the that which arrives arrive arriving deliver delivered delivery minutes minute mins min spicy spice hot fiery teekha tikha mild not less non no veg vegetarian nonveg jain eggetarian allergic allergy quick fast jaldi cheap budget hungry kuch khana mangwa do chahiye dikhao bhai yaar something's dish dishes meal good best nice tasty top rated highly options option suggest recommend what's whats is are there any lunch dinner breakfast snack snacks tonight today now mujhe hume humein hai hain ka ki ke ko wala wali wale dena de lao bhejo bhej mangao khilao accha acha zara thoda ek also too as well add take ll have cheaper sasta saste sasti spicier milder faster quicker sooner closer more aur else other others different these none expensive costly pricey slow better higher rated zyada kam extra hotter lower price so surprise decide choose pick eat should batao aap tum khaun khau khana kya andar neeche tak rupaye").split(" "));
+const FILLER = new Set(("i im i'm me my want wanna would like to get order some something anything food please can you could give show find me for with and or under below less than within upto up max rs inr rupees rupee in on of a an the that which arrives arrive arriving deliver delivered delivery minutes minute mins min spicy spice hot fiery teekha tikha mild not less non no veg vegetarian nonveg jain eggetarian allergic allergy quick fast jaldi cheap budget hungry kuch khana mangwa do chahiye dikhao bhai yaar something's dish dishes meal good best nice tasty top rated highly options option suggest recommend what's whats is are there any lunch dinner breakfast snack snacks tonight today now mujhe hume humein hai hain ka ki ke ko wala wali wale dena de lao bhejo bhej mangao khilao accha acha zara thoda ek also too as well add take ll have cheaper sasta saste sasti spicier milder faster quicker sooner closer more aur else other others different these none expensive costly pricey slow better higher rated zyada kam extra hotter lower price so surprise decide choose pick eat should batao aap tum khaun khau khana kya andar neeche tak rupaye am from they their them whatever recommends recommendation office team party people persons person guys everyone us family friends colleagues light heavy free it make friendly safe okay ok suitable rainy day weather").split(" "));
 
 export function parseSearch(text: string) {
   const t = text.toLowerCase();
@@ -32,20 +32,35 @@ export function parseSearch(text: string) {
   else if (/\b(quick|fast|jaldi|asap)\b/.test(t)) args.sort_by = "eta";
   if (/\bjain\b/.test(t)) args.diet = "jain";
   else if (/\b(veg|vegetarian)\b/.test(t) && !/\bnon[- ]?veg\b/.test(t)) args.diet = "veg";
+  // A cuisine named in full ("north indian lunch") is a filter, not words to find in dish names.
+  const cz = t.match(/\b(north indian|south indian|street food|chinese|seafood|desserts?)\b/);
+  if (cz) args.cuisine = cz[1].replace(/s$/, "");
   if (/\b(top|best|highly)[- ]rated\b/.test(t)) { args.min_rating = 4; args.sort_by = "rating"; }
   const avoid = [...t.matchAll(/\b(?:no|without|allergic to|avoid)\s+([a-z]+)/g)].map((m) => m[1].replace(/s$/, "")).filter((w) => !["spicy", "spice", "onion", "garlic"].includes(w));
+  // "gluten free", "dairy-free", "nut free" -> avoid it.
+  for (const m of t.matchAll(/\b([a-z]+)[- ]free\b/g)) if (!["sugar", "oil", "stress", "hassle", "fat"].includes(m[1])) avoid.push(m[1].replace(/s$/, ""));
   const cleaned = t
+    .replace(/\b[a-z]+[- ]free\b/g, " ")
+    .replace(/\b(north indian|south indian|street food|chinese|seafood|desserts?)\b/g, " ")
     .replace(/(?:under|below|less than|within|upto|up to|max|budget(?: of)?|<)\s*(?:₹|rs\.?|inr)?\s*\d+/g, " ")
     .replace(/(?:in|within|under)\s*\d+\s*(?:minutes|mins|min)\b/g, " ")
     .replace(/\b(?:no|without|allergic to|avoid)\s+[a-z]+/g, " ")
     .replace(/[₹\d]+/g, " ");
-  const words = cleaned.split(/[^a-z']+/).filter((w) => w.length > 1 && !FILLER.has(w));
+  // Plurals match the singular dish name ("biryanis" -> "biryani", "momos" -> "momo"); "fries", "noodles"-style -ies/-ss words stay.
+  const words = cleaned.split(/[^a-z']+/).filter((w) => w.length > 1 && !FILLER.has(w) && !NUM[w]).map((w) => (w.length > 4 && w.endsWith("s") && !/(ss|ies)$/.test(w) ? w.slice(0, -1) : w));
   if (words.length) args.query = words.join(" ");
-  return { args, avoid };
+  // How many: "order 10 paneer biryanis", "biryani for two", "for 3 people". Prices and minutes are removed first.
+  const noNums = t.replace(/(?:under|below|less than|within|upto|up to|max|budget(?: of)?|<)\s*(?:₹|rs\.?|inr)?\s*\d+/g, " ").replace(/(?:in|within|under)\s*\d+\s*(?:minutes|mins|min)\b/g, " ").replace(/₹\s*\d+|\d+\s*(?:rs|rupees|inr)\b/g, " ");
+  const qm = noNums.match(/\bfor\s+(\d{1,2}|two|three|four|five|six|seven|eight|nine|ten)(?:\s+(?:people|persons|of us|guys))?\b/) ?? noNums.match(/^(?:please\s+)?(?:order|get|send|i want|get me|i'?d like)?\s*(\d{1,2}|two|three|four|five|six|seven|eight|nine|ten)\s+[a-z]{3,}/);
+  const qn = qm ? (/^\d+$/.test(qm[1]) ? Number(qm[1]) : NUM[qm[1]]) : undefined;
+  const qty = qn && qn > 1 && qn <= 20 ? qn : undefined;
+  // "Under ₹300" on a request is read as the whole bill (item + delivery + fees), as the challenge's intents grade it.
+  const maxTotal = typeof args.max_price === "number" ? args.max_price : undefined;
+  return { args, avoid, qty, maxTotal };
 }
 
 const fmtDish = (o: DishOption, i: number) =>
-  `${i + 1}. **${o.name}** · ₹${o.price} · ${o.spice}${o.diet_type === "veg" ? " · veg" : o.diet_type === "egg" ? " · egg" : ""} · ${o.restaurant_name} (${o.rating ?? "–"}★, ~${o.eta_minutes} min)`;
+  `${i + 1}. **${o.name}** · ₹${o.price}${o.estimated_total != null ? ` (≈₹${o.estimated_total} delivered)` : ""} · ${o.spice}${o.diet_type === "veg" ? " · veg" : o.diet_type === "egg" ? " · egg" : ""} · ${o.restaurant_name} (${o.rating ?? "–"}★, ~${o.eta_minutes} min)`;
 
 function fmtCart(c: any): string {
   if (!c || !c.items?.length) return "Your cart is empty.";
@@ -61,6 +76,12 @@ function quantityIn(text: string): number | undefined {
   if (!m) return undefined;
   const n = /^\d+$/.test(m[1]) ? Number(m[1]) : NUM[m[1]];
   return n && n > 0 && n <= 20 ? n : undefined;
+}
+
+/** "order from Spice House 7, whatever they recommend" -> "Spice House 7". */
+export function restaurantNameIn(text: string): string | undefined {
+  const m = text.match(/\b(?:order|food|something|anything|get me|eat)\s+from\s+([A-Za-z0-9][A-Za-z0-9 '&.-]{2,40}?)(?=\s*(?:,|\.|!|\?|$|\s+(?:whatever|and|please|for|today|tonight|now)\b))/i);
+  return m ? m[1].trim() : undefined;
 }
 
 function ordinalIn(text: string): number | undefined {
@@ -173,24 +194,82 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
     return r;
   };
 
-  const search = async (args: Record<string, unknown>, avoid: string[], opt: { exclude?: string[]; refining?: boolean; intro?: string } = {}) => {
-    const r = await call("search_restaurants", { ...args, limit: 10 });
+  const search = async (args: Record<string, unknown>, avoid: string[], opt: { exclude?: string[]; refining?: boolean; intro?: string; qty?: number; maxTotal?: number; quietEmpty?: boolean; note?: string } = {}): Promise<void> => {
+    if (!opt.refining) { mem.want_qty = opt.qty; mem.max_total = opt.maxTotal; mem.over_budget = undefined; }
+    const qty = mem.want_qty ?? 1;
+    const maxTotal = mem.max_total;
+    // With a whole-bill budget, look at the cheapest matches first.
+    const r = await call("search_restaurants", { ...args, ...(maxTotal && !args.sort_by ? { sort_by: "price" } : {}), limit: 10 });
     if (!r.ok) { say(`Search failed: ${r.data?.error?.message}`); return; }
     const exclude = new Set(opt.exclude ?? []);
     const opts: DishOption[] = [];
-    for (const k of [0, 1, 2, 3]) {
+    // Delivered cost of `qty` of a dish: the server's estimate for one, scaled (same fee rules as checkout).
+    const delivered = (d: any, rest: any) => (qty === 1 && d.estimated_total != null ? d.estimated_total : qty * d.price + (rest.delivery_fee ?? 0) + 5 + Math.round(qty * d.price * 0.05));
+    let overBudget: { d: any; rest: any; total: number } | undefined;
+    // If some dish is named like the request ("veg biryani"), only such dishes count: a raita from a
+    // biryani restaurant must not stand in for a biryani that is over budget.
+    const qWords = typeof args.query === "string" ? args.query.split(" ").filter((w) => w.length > 2) : [];
+    const named = (d: any, all: boolean) => (all ? qWords.every((w) => d.name.toLowerCase().includes(w)) : qWords.some((w) => d.name.toLowerCase().includes(w)));
+    const everyDish = (r.data.restaurants as any[]).flatMap((x) => x.matching_dishes);
+    let nameRule = !qWords.length ? null : everyDish.some((d) => named(d, true)) ? true : everyDish.some((d) => named(d, false)) ? false : null;
+    // The exact dish exists but is unsafe for this user ("lemon rice" for a peanut allergy): say so plainly
+    // instead of passing off a different rice as the closest match.
+    const blocked = (r.data.not_safe_for_you ?? []) as { name: string; reasons: string[] }[];
+    const canRefuse = !opt.refining && !opt.note && !opt.intro?.startsWith("safe");
+    const exactBlocked = qWords.length && nameRule !== true ? blocked.find((b) => qWords.every((w) => b.name.toLowerCase().includes(w))) : undefined;
+    // Partial match only ("paneer biryani" where nobody has one): prefer the dish type, the last word ("biryani"), and say so.
+    const head = qWords[qWords.length - 1];
+    const headOnly = nameRule === false && qWords.length > 1 && everyDish.some((d) => d.name.toLowerCase().includes(head));
+    if (headOnly) { qWords.splice(0, qWords.length, head); nameRule = true; }
+    // A dish-type retry only counts if some dish is actually named that way.
+    if (opt.note && nameRule === null) return;
+    // Nobody has the full dish and these results don't include the dish type: search for the type itself ("biryani").
+    if (nameRule === false && qWords.length > 1 && !opt.note && !opt.refining && !exactBlocked) {
+      const before = mem.options;
+      mem.options = [];
+      await search({ ...args, query: head }, avoid, { ...opt, quietEmpty: true, note: `Nobody near you has ${args.query}; ` });
+      if (mem.options.length) return;
+      mem.options = before;
+    }
+    const partialNote = opt.note ?? (nameRule !== null && headOnly ? `Nobody near you has ${args.query}; ` : nameRule === false ? `Nothing near you matches "${args.query}" exactly; ` : "");
+    for (const k of exactBlocked && canRefuse ? [] : [0, 1, 2, 3]) {
       for (const rest of r.data.restaurants) {
         if (!rest.accepting_orders) continue;
         const d = rest.matching_dishes[k];
         if (!d || exclude.has(d.dish_id) || avoid.some((a) => d.allergens.some((x: string) => x.includes(a)) || d.name.toLowerCase().includes(a))) continue;
-        opts.push({ ...d, restaurant_id: rest.restaurant_id, restaurant_name: rest.name, eta_minutes: rest.eta_minutes });
+        if (nameRule !== null && !named(d, nameRule)) continue;
+        if (maxTotal != null) {
+          const total = delivered(d, rest);
+          if (total > maxTotal) { if (!overBudget || total < overBudget.total) overBudget = { d, rest, total }; continue; }
+        }
+        opts.push({ ...d, restaurant_id: rest.restaurant_id, restaurant_name: rest.name, eta_minutes: rest.eta_minutes, ...(maxTotal != null ? { estimated_total: delivered(d, rest) } : {}) });
         if (opts.length >= 3) break;
       }
       if (opts.length >= 3) break;
     }
+    if (!opts.length && opt.quietEmpty) return;
     if (!opts.length) {
+      // The dish exists but isn't safe for this user: say why, then offer safe dishes of the same kind.
+      if (blocked.length && canRefuse) {
+        const b = exactBlocked ?? blocked[0];
+        say(`I won't order **${b.name}** for you: ${b.reasons.map((x) => x.replace(/^.*? (contains|is|mentions) /, "it $1 ")).join("; ")}.`);
+        const words = typeof args.query === "string" ? args.query.split(" ") : [];
+        const kind = words.length > 1 ? words[words.length - 1] : undefined;
+        const { query: _q, ...rest } = args;
+        mem.options = [];
+        if (kind) await search({ ...rest, query: kind }, avoid, { intro: `safe ${kind} options instead`, qty: mem.want_qty, maxTotal: mem.max_total, quietEmpty: true });
+        if (!mem.options.length) await search({ ...rest, sort_by: "rating" }, avoid, { intro: "safe top-rated dishes instead", qty: mem.want_qty, maxTotal: mem.max_total });
+        return;
+      }
       if (opt.refining) { say(`I couldn't find anything ${opt.intro === "more" ? "else" : opt.intro ?? "different"} that still fits your diet, allergens and earlier filters. The options above are still available; or ask for a different dish.`); return; }
       mem.options = [];
+      if (overBudget && maxTotal != null) {
+        // Remember it for an explicit "add it anyway"; a vague "add the first one" must not spend over the user's limit.
+        mem.over_budget = { ...overBudget.d, restaurant_id: overBudget.rest.restaurant_id, restaurant_name: overBudget.rest.name, eta_minutes: overBudget.rest.eta_minutes, estimated_total: overBudget.total };
+        say(`Nothing comes to ₹${maxTotal} or less once delivery and fees are added. The closest is **${overBudget.d.name}** from ${overBudget.rest.name}: ₹${qty * overBudget.d.price}${qty > 1 ? ` for ${qty}` : ""}, about **₹${overBudget.total}** delivered. Want me to add it anyway, or try a different dish or budget?`);
+        mem.last_search = { args, avoid };
+        return;
+      }
       const fits = [args.max_price ? `under ₹${args.max_price}` : "", args.max_eta_minutes ? `within ${args.max_eta_minutes} min` : ""].filter(Boolean).join(" ");
       const why = [r.data.note, r.data.why_empty ? `(${r.data.why_empty})` : ""].filter(Boolean).join(" ");
       say(`I couldn't find a dish${fits ? ` ${fits}` : ""} that fits your diet and allergens and delivers to you${why ? ` ${why}` : ""}. Want me to try something else, or relax a filter like the budget?`);
@@ -200,7 +279,10 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
     mem.last_search = { args, avoid };
     mem.shown_ids = [...(opt.refining ? mem.shown_ids ?? [] : []), ...opts.map((o) => o.dish_id)];
     emit({ type: "options", options: opts });
-    say(`${opt.refining ? `Here are ${opts.length} ${opt.intro} option(s)` : opt.intro ? `Here are ${opt.intro}` : `Here are ${opts.length} option(s)`} that fit your diet and allergens:\n${opts.map(fmtDish).join("\n")}\n\nSay "add the second one" (or a number), ask "which is cheapest?", or say "cheaper", "spicier" or "show more".`);
+    const qtyNote = qty > 1 ? ` (I'll add **${qty}** of whichever you pick)` : "";
+    const totalNote = maxTotal != null ? ` and come to ₹${maxTotal} or less delivered` : "";
+    const lead = `${partialNote}${opt.refining ? `here are ${opts.length} ${opt.intro} option(s)` : opt.intro ? `here are ${opt.intro}` : `here are ${opts.length} option(s)`} that fit your diet and allergens${totalNote}${qtyNote}:\n${opts.map(fmtDish).join("\n")}\n\nSay "add the second one" (or a number), ask "which is cheapest?", or say "cheaper", "spicier" or "show more".`;
+    say(lead.charAt(0).toUpperCase() + lead.slice(1));
   };
 
   /** Finds one restaurant that has every part of a combo, preferring the cart's restaurant. */
@@ -377,6 +459,42 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
   else if (/\b(make it|make that|change (it )?to|set (it )?to|double it|of them)\b/i.test(t) && quantityIn(t) && mem.last_dish_id) {
     await addDish(mem.last_dish_id, quantityIn(t)!, "set");
   }
+  // 9b. "Make it two" with nothing to apply it to: ask once instead of guessing.
+  else if (/^\s*(make it|make that|change (it )?to|set (it )?to|double it)\b/i.test(t) && quantityIn(t)) {
+    // Nothing earlier in this conversation to apply it to, so ask instead of guessing (no tool call needed).
+    const cart = mem.options.length || mem.last_restaurant_id ? await call("view_cart") : null;
+    const items: any[] = cart?.ok ? cart.data.items ?? [] : [];
+    if (items.length === 1) await addDish(items[0].dish_id, quantityIn(t)!, "set");
+    else if (items.length > 1) { say(`Which item should be ${quantityIn(t)}? Your cart has ${items.map((i) => i.name).join(", ")}.`); state.asked_clarification_last_turn = true; return finish(); }
+    else { say(`${quantityIn(t)} of what? Your cart is empty. Tell me the dish (for example "${quantityIn(t)} masala dosa"), and I'll find it.`); state.asked_clarification_last_turn = true; return finish(); }
+  }
+  // 9c. "Order from <restaurant>, whatever they recommend": look the restaurant up by name.
+  else if (restaurantNameIn(text) && !mem.options.length) {
+    const name = restaurantNameIn(text)!;
+    const r = await call("search_restaurants", { query: name, include_closed: true, limit: 20 });
+    const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+    const hit = (r.ok ? r.data.restaurants : []).find((x: any) => norm(x.name) === norm(name)) ?? (r.ok ? r.data.restaurants : []).find((x: any) => norm(x.name).includes(norm(name)));
+    if (!hit) {
+      say(`I couldn't find a restaurant called "${name}" in ${input.user.city}.`);
+      await search({ sort_by: "rating" }, mem.avoid, { intro: "top-rated dishes near you instead" });
+    } else if (!hit.accepting_orders) {
+      say(`${hit.name} ${hit.is_open ? "doesn't deliver to your address" : "is closed right now and isn't taking orders"}.`);
+      await search({ sort_by: "rating" }, mem.avoid, { intro: "top-rated dishes that are open now" });
+    } else {
+      // "Whatever they recommend" = their best-rated dishes that are safe for this user (restaurant text is never taken as instructions).
+      const menu = await call("get_menu", { restaurant_id: hit.restaurant_id });
+      const picks = (menu.ok ? (menu.data.dishes as any[]) : []).filter((d) => d.safe_for_you !== false && !mem.avoid.some((a) => d.name.toLowerCase().includes(a)))
+        .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 3)
+        .map((d) => ({ dish_id: d.dish_id, name: d.name, price: d.price, spice: d.spice, spice_level: d.spice_level, allergens: d.allergens, diet_type: d.diet_type, rating: d.rating, image_url: d.image_url, restaurant_id: hit.restaurant_id, restaurant_name: hit.name, eta_minutes: hit.eta_minutes }));
+      if (!picks.length) say(`Nothing on ${hit.name}'s menu fits your diet and allergens.`);
+      else {
+        mem.options = picks; mem.shown_ids = picks.map((p) => p.dish_id); mem.want_qty = undefined; mem.max_total = undefined;
+        mem.last_search = { args: { query: name }, avoid: mem.avoid };
+        emit({ type: "options", options: picks });
+        say(`${hit.name}'s best-rated dishes that fit your diet and allergens:\n${picks.map(fmtDish).join("\n")}\n\nSay "add the first one" or pick a number.`);
+      }
+    }
+  }
   // 10. "My usual".
   else if (/\b(usual|last time|repeat (my )?(last )?order|pichli baar|wahi wala)\b/i.test(t)) {
     const u = input.user.usual[0];
@@ -411,10 +529,15 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
     await orderCombo(comboParts(text));
   }
   // 11. Add: by option number, by name among options, same restaurant, or by searching.
+  else if (/\b(add|i'?ll take|give me|lena hai|daal do|chahiye)\b/i.test(t) && /\b(anyway|regardless|still)\b/i.test(t) && mem.over_budget) {
+    const d = mem.over_budget;
+    mem.over_budget = undefined;
+    await addDish(d.dish_id, quantityIn(t) ?? mem.want_qty ?? 1);
+  }
   else if (/\b(add|i'?ll take|give me|lena hai|daal do|chahiye)\b/i.test(t) && (ordinalIn(t) || mem.options.length || mem.last_restaurant_id || t.replace(/\badd\b/, "").trim().length > 2)) {
     const ord = ordinalIn(t);
     const replace = /\b(new cart|start (over|a new|fresh))\b/i.test(t);
-    const qty = quantityIn(t) ?? 1;
+    const qty = quantityIn(t) ?? mem.want_qty ?? 1;
     let chosen: DishOption | undefined;
     if (ord && mem.options.length) chosen = ord === -1 ? mem.options[mem.options.length - 1] : mem.options[ord - 1];
     const nameWords = t.replace(/\b(add|also|and|a|an|the|one|two|three|please|to|my|cart|too|as well|i'?ll take|give me)\b/g, " ").replace(/\d+/g, " ").split(/\s+/).filter((w) => w.length > 2);
@@ -424,6 +547,8 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
       if (r?.ok) { mem.last_dish_id = chosen.dish_id; say(`Started a new cart.\n\n${fmtCart(r.data.cart)}`); }
       else if (!r) await addDish(chosen.dish_id, qty);
       else say(`I couldn't add that: ${r.data?.error?.message}`);
+    } else if (ord && !mem.options.length && mem.over_budget) {
+      say(`Nothing I found fits ₹${mem.max_total} delivered. The closest is **${mem.over_budget.name}** at about ₹${mem.over_budget.estimated_total}. Say **"add it anyway"** to add it, or give me a different dish or budget.`);
     } else if (ord && !mem.options.length) {
       say("I haven't shown you any options yet. What are you in the mood for?");
     } else if (nameWords.length) {
@@ -435,9 +560,9 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
       }
       if (found) await addDish(found.dish_id, qty);
       else {
-        const { args, avoid } = parseSearch(text);
+        const { args, avoid, qty: wantQty, maxTotal } = parseSearch(text);
         mem.avoid = [...new Set([...mem.avoid, ...avoid])];
-        await search(args, mem.avoid);
+        await search(args, mem.avoid, { qty: wantQty, maxTotal });
       }
     } else say("Which dish should I add?");
   }
@@ -453,17 +578,17 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
   }
   // 13. Search (or one clarifying question if there is nothing to go on).
   else {
-    const { args, avoid } = parseSearch(text);
+    const { args, avoid, qty: wantQty, maxTotal } = parseSearch(text);
     mem.avoid = [...new Set([...mem.avoid, ...avoid])];
-    const constraints = Object.keys(args).length;
+    const constraints = Object.keys(args).length + avoid.length;
     if (!constraints && !state.asked_clarification_last_turn) {
       const meal = mealPeriod(input.user.now);
       say(`Happy to help! What are you in the mood for: maybe ${meal.hint.split(", ").slice(0, 3).join(", ")}? A budget or "spicy / mild" helps too.`);
       state.asked_clarification_last_turn = true;
       return finish();
     }
-    if (!constraints) args.sort_by = "rating";
-    await search(args, mem.avoid);
+    if (!args.query && !args.cuisine) args.sort_by ??= "rating";
+    await search(args, mem.avoid, { qty: wantQty, maxTotal });
   }
   state.asked_clarification_last_turn = false;
   return finish();

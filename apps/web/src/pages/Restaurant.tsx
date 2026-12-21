@@ -48,7 +48,7 @@ export default function Restaurant() {
             <Cover cuisines={r.cuisines} dishes={data.dishes} height="h-48 sm:h-56"><div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 to-transparent" /></Cover>
             <div className="p-5">
             <div className="flex items-start justify-between gap-3">
-              <div><h1 className="text-3xl font-bold">{r.name}</h1><p className="text-sm text-stone-500">{r.cuisines.join(", ")} · {r.area}, {r.city}</p></div>
+              <div><h1 className="text-3xl font-bold">{r.name}</h1><p className="text-sm text-stone-500">{r.cuisines.join(", ")} · {[r.area, r.city].filter(Boolean).join(", ")}</p></div>
               <span className="chip bg-green-600 px-2.5 py-1 text-sm font-bold text-white shadow-sm dark:bg-green-500/20 dark:text-green-700"><Star className="h-3.5 w-3.5 fill-current" />{r.rating}</span>
             </div>
             {r.description && <p className="mt-3 text-sm text-stone-600">{r.description}</p>}

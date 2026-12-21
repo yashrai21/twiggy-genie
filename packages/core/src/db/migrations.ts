@@ -197,6 +197,17 @@ CREATE TABLE group_order_items (
 ALTER TABLE cart_items ADD COLUMN for_user_ids UUID[];
 `,
   },
+  {
+    id: "003_app_meta",
+    sql: `
+-- Small key/value facts about this deployment, e.g. which dataset the catalog was loaded from.
+CREATE TABLE app_meta (
+  key        TEXT PRIMARY KEY,
+  value      TEXT NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+`,
+  },
 ];
 
 export async function migrate(db: Db): Promise<string[]> {

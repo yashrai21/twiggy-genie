@@ -60,7 +60,8 @@ packages/core   Domain and services: db adapter + migrations, policy, pricing, E
 packages/agent  Genie: LLM providers, MCP client, system prompt, confirmation gate, offline planner
 evals           Intent set, runner and reports
 tests           unit / integration / e2e (MCP over HTTP) / browser smoke test
-data/dev        Synthetic dataset (data/official takes precedence when present)
+data/official   The organisers' dataset (v1), used when present
+data/dev        Synthetic dataset for tests and our own intents
 ```
 
 ## Data model
@@ -79,6 +80,7 @@ data/dev        Synthetic dataset (data/official takes precedence when present)
 | `order_ratings` | order_id (PK), user_id, stars 1–5, comment | Delivered orders only |
 | `group_orders` / `group_order_items` | id, **code** (unique), host_user_id, restaurant_id, status, order_id, expires_at / group_id, user_id, dish_id, quantity | Each member's dishes; the host moves them into their cart |
 | `conversations` / `messages` | id, user_id, state JSONB / role, content JSONB | Genie history and gate state (last preview, clarification flag) |
+| `app_meta` | key, value, updated_at | `catalog_fingerprint`: a hash of the dataset files last imported, so a boot with changed files replaces the catalog (`syncCatalog`) |
 
 Migrations are plain SQL in `packages/core/src/db/migrations.ts` and are append-only.
 

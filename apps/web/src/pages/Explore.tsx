@@ -6,7 +6,7 @@ import { Cover, Empty, ErrorNote, Skeleton } from "../components/ui";
 import { api, rupees } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
-const CUISINES = ["", "North Indian", "South Indian", "Biryani", "Chinese", "Street Food", "Pizza"];
+const CUISINES = ["", "South Indian", "North Indian", "Biryani", "Chinese", "Street Food", "Healthy", "Seafood", "Desserts"];
 
 const greeting = () => { const h = new Date().getHours(); return h < 5 ? "Late-night cravings" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
 
@@ -63,7 +63,7 @@ export default function Explore() {
             </Cover></div></div>
             <div className="p-4">
               <div className="flex items-start justify-between gap-2"><h2 className="text-lg font-bold leading-tight">{r.name}</h2><span className="chip shrink-0 bg-green-50 text-green-700"><Star className="h-3 w-3 fill-current" />{r.rating ?? "–"}</span></div>
-              <p className="mt-0.5 text-xs text-stone-500">{r.cuisines.join(", ")} · {r.area}</p>
+              <p className="mt-0.5 text-xs text-stone-500">{[r.cuisines.join(", "), r.area].filter(Boolean).join(" · ")}</p>
               <p className="mt-2 flex items-center gap-3 text-xs text-stone-600"><span>{r.distance_km} km</span><span>·</span><span>dishes from <b className="text-ink">{rupees(r.cheapest_match)}</b></span></p>
               <p className="mt-2 truncate text-xs text-stone-500">{r.matching_dishes.map((d: any) => d.name).join(" · ")}</p>
             </div>

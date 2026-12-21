@@ -51,7 +51,7 @@ export function toList(v: any): string[] {
 
 export function toDishDiet(o: Raw): DishDiet | undefined {
   const egg = toBool(pick(o, "contains_egg", "is_egg", "egg"));
-  const label = pick(o, "diet", "diet_type", "veg_nonveg", "veg_or_nonveg", "food_type", "type", "category_type", "classification");
+  const label = pick(o, "diet", "diet_type", "veg_type", "veg_nonveg", "veg_or_nonveg", "food_type", "type", "category_type", "classification");
   if (typeof label === "string") {
     const s = label.toLowerCase().replace(/[^a-z]/g, "");
     if (["veg", "vegetarian", "pureveg", "v", "vegan"].includes(s)) return egg ? "egg" : "veg";
@@ -81,6 +81,20 @@ export function toSpice(v: any, scaleMax = 3): number {
   const n = Number(v);
   if (scaleMax <= 3) return Math.max(0, Math.min(3, Math.round(n)));
   return Math.max(0, Math.min(3, Math.round((n / scaleMax) * 3)));
+}
+
+/**
+ * Menu section for display only, when the dataset has none (the official one does not).
+ * Never used for diet or allergen decisions.
+ */
+export function menuSection(name: string): string {
+  const n = name.toLowerCase();
+  if (/jamun|rasmalai|brownie|custard|chikki|kheer|halwa|ice cream|kulfi|dessert|cake/.test(n)) return "Desserts";
+  if (/biryani|pulao|fried rice|jeera rice|lemon rice|khichdi|noodles|thali/.test(n)) return "Rice & noodles";
+  if (/dosa|idli|vada|upma|paratha|poha/.test(n) && !/vada pav/.test(n)) return "Breakfast & tiffin";
+  if (/puri|chaat|bhel|dabeli|pav|roll|manchurian/.test(n)) return "Street food & snacks";
+  if (/salad|bowl|quinoa|sprouts/.test(n)) return "Salads & bowls";
+  return "Mains";
 }
 
 export interface NormalizedDataset {
@@ -160,7 +174,7 @@ export function normalizeDataset(rawRestaurants: Raw[], rawDishes: Raw[]): Norma
       name: String(name),
       description: String(pick(d, "description", "desc", "about") ?? ""),
       cuisine: pick(d, "cuisine") ?? rest.cuisines[0] ?? null,
-      category: pick(d, "category", "course", "section", "menu_category") ?? null,
+      category: pick(d, "category", "course", "section", "menu_category") ?? menuSection(String(name)),
       diet_type: diet,
       jain_friendly: jain === true && diet === "veg",
       spice_level: toSpice(pick(d, "spice_level", "spice", "spiciness", "spicy_level"), spiceMax),

@@ -14,6 +14,8 @@ export type GenieEvent =
 export interface DishOption {
   dish_id: string; name: string; price: number; spice: string; spice_level: number; allergens: string[]; diet_type: string;
   restaurant_id: string; restaurant_name: string; rating: number | null; eta_minutes: number; image_url?: string | null;
+  /** Item + delivery + fees, shown when the user gave a whole-bill budget. */
+  estimated_total?: number;
 }
 
 export interface TurnMetrics {
@@ -39,6 +41,12 @@ export interface OfflineMemory {
   shown_ids?: string[];
   /** What the user tried to add when the cart held another restaurant, for "start a new cart". */
   pending?: { dish_id?: string; qty?: number; combo?: { query: string; qty: number; args: Record<string, unknown> }[] };
+  /** How many the user asked for in the search ("10 paneer biryanis", "biryani for two"), used when they pick an option. */
+  want_qty?: number;
+  /** "Under ₹150" read as the whole bill: options are kept only if item + delivery + fees fit. */
+  max_total?: number;
+  /** Closest dish that was over the whole-bill budget; added only on an explicit "add it anyway". */
+  over_budget?: DishOption;
 }
 
 export interface GenieState {

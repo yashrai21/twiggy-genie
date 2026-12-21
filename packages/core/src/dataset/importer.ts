@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Db } from "../db/db.js";
@@ -35,9 +36,17 @@ export function datasetDir(root: string): { dir: string; official: boolean } | n
   return null;
 }
 
-export async function importDataset(db: Db, rawRestaurants: any[], rawDishes: any[]) {
+export async function importDataset(db: Db, rawRestaurants: any[], rawDishes: any[], opts: { replace?: boolean } = {}) {
   const ds = normalizeDataset(rawRestaurants, rawDishes);
   await db.tx(async (q) => {
+    if (opts.replace) {
+      // Swap the whole catalog. Everything that points at old dishes or restaurants goes with it:
+      // carts, group orders, confirmations, orders (and their events and ratings) and chats that
+      // mention old options. Users and their tokens stay.
+      for (const t of ["group_order_items", "group_orders", "cart_items", "carts", "order_ratings", "order_events", "orders", "confirmations", "conversations", "dishes", "restaurants"]) {
+        await q.query(`DELETE FROM ${t}`);
+      }
+    }
     for (const r of ds.restaurants) {
       await q.query(
         `INSERT INTO restaurants (id,name,description,cuisines,city,area,lat,lng,rating,is_open,opening_hours,avg_prep_minutes,image_url,raw)
@@ -68,4 +77,26 @@ export async function importDataset(db: Db, rawRestaurants: any[], rawDishes: an
     errors: ds.errors,
     warnings: ds.warnings,
   };
+}
+
+/** Stable id of a dataset's content, so a deployment can tell when its files changed. */
+export function datasetFingerprint(rawRestaurants: any[], rawDishes: any[]): string {
+  return createHash("sha256").update(JSON.stringify([rawRestaurants, rawDishes])).digest("hex").slice(0, 16);
+}
+
+/**
+ * Loads the dataset on boot. Empty database: import it. Catalog from different files (for
+ * example the synthetic dev set, then the official one): replace it, unless
+ * CATALOG_AUTO_REPLACE=0. Same files: nothing to do.
+ */
+export async function syncCatalog(db: Db, found: { dir: string; official: boolean }, env: Record<string, string | undefined> = process.env) {
+  const { restaurants, dishes } = readDatasetDir(found.dir);
+  const fp = `${found.official ? "official" : "dev"}:${datasetFingerprint(restaurants, dishes)}`;
+  const [{ n }] = await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM restaurants`);
+  const [row] = await db.query<{ value: string }>(`SELECT value FROM app_meta WHERE key='catalog_fingerprint'`);
+  if (n > 0 && row?.value === fp) return { action: "unchanged" as const, fingerprint: fp };
+  if (n > 0 && env.CATALOG_AUTO_REPLACE === "0") return { action: "kept_existing" as const, fingerprint: row?.value ?? "unknown" };
+  const report = await importDataset(db, restaurants, dishes, { replace: n > 0 });
+  await db.query(`INSERT INTO app_meta (key, value) VALUES ('catalog_fingerprint', $1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [fp]);
+  return { action: n > 0 ? ("replaced" as const) : ("imported" as const), fingerprint: fp, report };
 }

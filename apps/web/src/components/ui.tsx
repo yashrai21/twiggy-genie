@@ -18,6 +18,7 @@ export function DishArt({ name, size = "md", src, diet }: { name: string; size?:
 const CUISINE_THEME: Record<string, [string, string]> = {
   "north indian": ["#f97316", "#b91c1c"], "south indian": ["#16a34a", "#a3e635"], biryani: ["#d97706", "#7c2d12"],
   chinese: ["#dc2626", "#f59e0b"], "street food": ["#facc15", "#ea580c"], pizza: ["#ef4444", "#fb923c"], italian: ["#ef4444", "#fb923c"],
+  healthy: ["#22c55e", "#0d9488"], seafood: ["#0ea5e9", "#1d4ed8"], desserts: ["#ec4899", "#a855f7"],
 };
 
 /** Restaurant cover art: a cuisine-coloured backdrop with its top dishes, no external images. */
