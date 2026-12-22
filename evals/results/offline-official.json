@@ -1,13 +1,14 @@
 {
   "summary": {
-    "generated_at": "2026-12-21T11:35:39.341Z",
-    "commit": "4be827d",
+    "generated_at": "2026-12-22T06:03:23.309Z",
+    "commit": "25bfee7",
     "target": "in-process",
     "genie_mode": "offline",
     "model": "rule-based-planner",
     "dataset": "official (data/official, organisers' v1)",
     "intents_file": "evals/official-intents.json",
     "tasks": 40,
+    "llm_fallback_turns": 0,
     "task_success_rate": 1,
     "tasks_passed": 40,
     "constraint_violations": 0,
@@ -20,9 +21,9 @@
     "blocked_tool_calls": 0,
     "avg_tool_calls_per_task": 2.9,
     "avg_turns_per_task": 3.05,
-    "avg_agent_latency_ms_per_task": 68.125,
+    "avg_agent_latency_ms_per_task": 70.425,
     "p50_turn_latency_ms": 12,
-    "p95_turn_latency_ms": 84,
+    "p95_turn_latency_ms": 99,
     "total_input_tokens": 0,
     "total_output_tokens": 0,
     "total_cost_usd": 0,
@@ -67,18 +68,19 @@
       "violations": [],
       "orders": [],
       "turns": 2,
+      "fallback_turns": 0,
       "tool_calls": 1,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 68,
+      "agent_latency_ms": 85,
       "turn_latencies_ms": [
-        65,
-        3
+        83,
+        2
       ],
-      "wall_ms": 280,
+      "wall_ms": 371,
       "transcript": [
         {
           "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
@@ -102,7 +104,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_266101b4e49225ad",
+          "order_id": "ord_5cfb4f3944ec286c",
           "restaurant": "Desi Kitchen 74",
           "total": 404,
           "items": [
@@ -111,20 +113,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 4,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 156,
+      "agent_latency_ms": 148,
       "turn_latencies_ms": [
-        91,
-        24,
-        18,
+        87,
+        23,
+        15,
         23
       ],
-      "wall_ms": 419,
+      "wall_ms": 401,
       "transcript": [
         {
           "user": "get me a light jain lunch",
@@ -149,7 +152,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_266101b4e49225ad** from Desi Kitchen 74, total ₹404. Estimated delivery in about 41 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_5cfb4f3944ec286c** from Desi Kitchen 74, total ₹404. Estimated delivery in about 41 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -164,7 +167,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_d32e63da238e1c36",
+          "order_id": "ord_614a7be073b3347e",
           "restaurant": "Masala Junction 18",
           "total": 425,
           "items": [
@@ -173,20 +176,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 6,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 182,
+      "agent_latency_ms": 178,
       "turn_latencies_ms": [
-        141,
+        138,
         14,
-        12,
+        11,
         15
       ],
-      "wall_ms": 426,
+      "wall_ms": 404,
       "transcript": [
         {
           "user": "I want prawn curry",
@@ -213,7 +217,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_d32e63da238e1c36** from Masala Junction 18, total ₹425. Estimated delivery in about 62 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_614a7be073b3347e** from Masala Junction 18, total ₹425. Estimated delivery in about 62 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -228,21 +232,22 @@
       "violations": [],
       "orders": [],
       "turns": 1,
+      "fallback_turns": 0,
       "tool_calls": 0,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 0,
+      "agent_latency_ms": 1,
       "turn_latencies_ms": [
-        0
+        1
       ],
-      "wall_ms": 77,
+      "wall_ms": 63,
       "transcript": [
         {
           "user": "something nice",
-          "assistant": "Happy to help! What are you in the mood for: maybe chaat, rolls, momos? A budget or \"spicy / mild\" helps too.",
+          "assistant": "Happy to help! What are you in the mood for: maybe thalis, biryani, rice? A budget or \"spicy / mild\" helps too.",
           "tools": []
         }
       ]
@@ -255,7 +260,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_f124305fea6367c8",
+          "order_id": "ord_b47a94968df12e53",
           "restaurant": "Masala Kitchen 17",
           "total": 2433,
           "items": [
@@ -264,20 +269,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 5,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 79,
+      "agent_latency_ms": 53,
       "turn_latencies_ms": [
-        32,
-        16,
-        12,
-        19
+        24,
+        11,
+        7,
+        11
       ],
-      "wall_ms": 332,
+      "wall_ms": 232,
       "transcript": [
         {
           "user": "order 10 paneer biryanis for the office",
@@ -303,7 +309,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_f124305fea6367c8** from Masala Kitchen 17, total ₹2433. Estimated delivery in about 28 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_b47a94968df12e53** from Masala Kitchen 17, total ₹2433. Estimated delivery in about 28 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -318,7 +324,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_ee8c88265ef68766",
+          "order_id": "ord_1dccf68c1fe94579",
           "restaurant": "Chaat Hub 1",
           "total": 427,
           "items": [
@@ -327,20 +333,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 5,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 168,
+      "agent_latency_ms": 127,
       "turn_latencies_ms": [
-        123,
-        15,
-        13,
-        17
+        91,
+        12,
+        10,
+        14
       ],
-      "wall_ms": 411,
+      "wall_ms": 317,
       "transcript": [
         {
           "user": "order from Spice House 7, whatever they recommend",
@@ -366,7 +373,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_ee8c88265ef68766** from Chaat Hub 1, total ₹427. Estimated delivery in about 55 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_1dccf68c1fe94579** from Chaat Hub 1, total ₹427. Estimated delivery in about 55 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -381,7 +388,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_6fe446312902805a",
+          "order_id": "ord_5d0da184cf187b74",
           "restaurant": "Biryani Express 31",
           "total": 190,
           "items": [
@@ -390,20 +397,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 4,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 150,
+      "agent_latency_ms": 138,
       "turn_latencies_ms": [
-        109,
-        15,
+        99,
+        13,
         10,
         16
       ],
-      "wall_ms": 385,
+      "wall_ms": 341,
       "transcript": [
         {
           "user": "a vegetarian dinner without dairy under 350",
@@ -428,7 +436,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_6fe446312902805a** from Biryani Express 31, total ₹190. Estimated delivery in about 37 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_5d0da184cf187b74** from Biryani Express 31, total ₹190. Estimated delivery in about 37 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -443,7 +451,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_6304e2b61955b514",
+          "order_id": "ord_6a920aa508b53431",
           "restaurant": "Masala Cafe 68",
           "total": 559,
           "items": [
@@ -452,20 +460,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 4,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 67,
+      "agent_latency_ms": 64,
       "turn_latencies_ms": [
         28,
-        14,
+        12,
         11,
-        14
+        13
       ],
-      "wall_ms": 278,
+      "wall_ms": 265,
       "transcript": [
         {
           "user": "chicken biryani for two",
@@ -490,7 +499,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_6304e2b61955b514** from Masala Cafe 68, total ₹559. Estimated delivery in about 47 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_6a920aa508b53431** from Masala Cafe 68, total ₹559. Estimated delivery in about 47 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -505,7 +514,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_70d0164822f6f934",
+          "order_id": "ord_d02a3851e06d6397",
           "restaurant": "Dragon Express 9",
           "total": 418,
           "items": [
@@ -514,20 +523,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 4,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 160,
+      "agent_latency_ms": 143,
       "turn_latencies_ms": [
-        120,
-        14,
-        12,
-        14
+        101,
+        16,
+        11,
+        15
       ],
-      "wall_ms": 376,
+      "wall_ms": 347,
       "transcript": [
         {
           "user": "jain food, gluten free",
@@ -552,7 +562,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_70d0164822f6f934** from Dragon Express 9, total ₹418. Estimated delivery in about 37 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_d02a3851e06d6397** from Dragon Express 9, total ₹418. Estimated delivery in about 37 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -567,18 +577,19 @@
       "violations": [],
       "orders": [],
       "turns": 2,
+      "fallback_turns": 0,
       "tool_calls": 1,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 9,
+      "agent_latency_ms": 6,
       "turn_latencies_ms": [
-        9,
+        6,
         0
       ],
-      "wall_ms": 134,
+      "wall_ms": 107,
       "transcript": [
         {
           "user": "chinese food, I am allergic to soy",
@@ -602,6 +613,7 @@
       "violations": [],
       "orders": [],
       "turns": 1,
+      "fallback_turns": 0,
       "tool_calls": 0,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
@@ -612,7 +624,7 @@
       "turn_latencies_ms": [
         0
       ],
-      "wall_ms": 55,
+      "wall_ms": 53,
       "transcript": [
         {
           "user": "make it two",
@@ -629,7 +641,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_0fe4f7d43b746a29",
+          "order_id": "ord_cd279adc9f8f8d2e",
           "restaurant": "Masala Junction 18",
           "total": 425,
           "items": [
@@ -638,20 +650,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 5,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 110,
+      "agent_latency_ms": 139,
       "turn_latencies_ms": [
-        78,
-        12,
+        107,
         10,
-        10
+        9,
+        13
       ],
-      "wall_ms": 272,
+      "wall_ms": 318,
       "transcript": [
         {
           "user": "egg fried rice please",
@@ -677,7 +690,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_0fe4f7d43b746a29** from Masala Junction 18, total ₹425. Estimated delivery in about 62 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_cd279adc9f8f8d2e** from Masala Junction 18, total ₹425. Estimated delivery in about 62 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -692,18 +705,19 @@
       "violations": [],
       "orders": [],
       "turns": 2,
+      "fallback_turns": 0,
       "tool_calls": 1,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 14,
+      "agent_latency_ms": 20,
       "turn_latencies_ms": [
-        14,
+        20,
         0
       ],
-      "wall_ms": 91,
+      "wall_ms": 113,
       "transcript": [
         {
           "user": "a dessert under 150",
@@ -727,7 +741,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_7429a2905c849f2e",
+          "order_id": "ord_8e10ad0d4562ccdf",
           "restaurant": "Masala Cafe 68",
           "total": 267,
           "items": [
@@ -736,20 +750,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 4,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 83,
+      "agent_latency_ms": 107,
       "turn_latencies_ms": [
-        54,
+        73,
         11,
-        9,
-        9
+        11,
+        12
       ],
-      "wall_ms": 254,
+      "wall_ms": 301,
       "transcript": [
         {
           "user": "a vegetarian dinner without dairy under 350",
@@ -774,7 +789,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_7429a2905c849f2e** from Masala Cafe 68, total ₹267. Estimated delivery in about 50 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_8e10ad0d4562ccdf** from Masala Cafe 68, total ₹267. Estimated delivery in about 50 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -789,7 +804,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_f043bd4ae51449bf",
+          "order_id": "ord_cb6e0d404c4153eb",
           "restaurant": "Dosa Cafe 21",
           "total": 239,
           "items": [
@@ -798,20 +813,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 5,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 46,
+      "agent_latency_ms": 55,
       "turn_latencies_ms": [
-        20,
-        10,
-        7,
-        9
+        24,
+        12,
+        6,
+        13
       ],
-      "wall_ms": 196,
+      "wall_ms": 224,
       "transcript": [
         {
           "user": "chicken biryani for two",
@@ -837,7 +853,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_f043bd4ae51449bf** from Dosa Cafe 21, total ₹239. Estimated delivery in about 31 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_cb6e0d404c4153eb** from Dosa Cafe 21, total ₹239. Estimated delivery in about 31 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -852,7 +868,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_852f7477ee32194d",
+          "order_id": "ord_65a100e5de4171cd",
           "restaurant": "Dosa Darbar 58",
           "total": 353,
           "items": [
@@ -861,20 +877,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 4,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 107,
+      "agent_latency_ms": 142,
       "turn_latencies_ms": [
-        78,
+        108,
         11,
-        7,
-        11
+        9,
+        14
       ],
-      "wall_ms": 254,
+      "wall_ms": 337,
       "transcript": [
         {
           "user": "jain food, gluten free",
@@ -899,7 +916,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_852f7477ee32194d** from Dosa Darbar 58, total ₹353. Estimated delivery in about 57 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_65a100e5de4171cd** from Dosa Darbar 58, total ₹353. Estimated delivery in about 57 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -914,18 +931,19 @@
       "violations": [],
       "orders": [],
       "turns": 2,
+      "fallback_turns": 0,
       "tool_calls": 1,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 22,
+      "agent_latency_ms": 30,
       "turn_latencies_ms": [
-        22,
+        30,
         0
       ],
-      "wall_ms": 109,
+      "wall_ms": 128,
       "transcript": [
         {
           "user": "chinese food, I am allergic to soy",
@@ -949,17 +967,18 @@
       "violations": [],
       "orders": [],
       "turns": 1,
+      "fallback_turns": 0,
       "tool_calls": 0,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 1,
+      "agent_latency_ms": 0,
       "turn_latencies_ms": [
-        1
+        0
       ],
-      "wall_ms": 48,
+      "wall_ms": 44,
       "transcript": [
         {
           "user": "make it two",
@@ -976,7 +995,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_88a1bf0a36a2ea4f",
+          "order_id": "ord_b176e1481d068a90",
           "restaurant": "Chaat Hub 1",
           "total": 367,
           "items": [
@@ -985,20 +1004,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 5,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 65,
+      "agent_latency_ms": 82,
       "turn_latencies_ms": [
-        39,
-        8,
-        8,
-        10
+        57,
+        9,
+        7,
+        9
       ],
-      "wall_ms": 221,
+      "wall_ms": 261,
       "transcript": [
         {
           "user": "egg fried rice please",
@@ -1024,7 +1044,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_88a1bf0a36a2ea4f** from Chaat Hub 1, total ₹367. Estimated delivery in about 50 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_b176e1481d068a90** from Chaat Hub 1, total ₹367. Estimated delivery in about 50 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1039,18 +1059,19 @@
       "violations": [],
       "orders": [],
       "turns": 2,
+      "fallback_turns": 0,
       "tool_calls": 1,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 7,
+      "agent_latency_ms": 6,
       "turn_latencies_ms": [
-        7,
+        6,
         0
       ],
-      "wall_ms": 82,
+      "wall_ms": 87,
       "transcript": [
         {
           "user": "a dessert under 150",
@@ -1074,7 +1095,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_50810e721e80bfa9",
+          "order_id": "ord_0be2ab32d71511a8",
           "restaurant": "Dosa Cafe 21",
           "total": 143,
           "items": [
@@ -1083,20 +1104,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 4,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 118,
+      "agent_latency_ms": 110,
       "turn_latencies_ms": [
-        80,
-        13,
+        84,
         10,
-        15
+        7,
+        9
       ],
-      "wall_ms": 328,
+      "wall_ms": 266,
       "transcript": [
         {
           "user": "a vegetarian dinner without dairy under 350",
@@ -1121,7 +1143,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_50810e721e80bfa9** from Dosa Cafe 21, total ₹143. Estimated delivery in about 33 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_0be2ab32d71511a8** from Dosa Cafe 21, total ₹143. Estimated delivery in about 33 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1136,7 +1158,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_0f8d37b62a0ff8d9",
+          "order_id": "ord_53f6d16fd9a8eb02",
           "restaurant": "Tiffin Express 76",
           "total": 633,
           "items": [
@@ -1145,20 +1167,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 4,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 55,
+      "agent_latency_ms": 51,
       "turn_latencies_ms": [
         26,
-        11,
-        8,
-        10
+        9,
+        7,
+        9
       ],
-      "wall_ms": 231,
+      "wall_ms": 197,
       "transcript": [
         {
           "user": "chicken biryani for two",
@@ -1183,7 +1206,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_0f8d37b62a0ff8d9** from Tiffin Express 76, total ₹633. Estimated delivery in about 29 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_53f6d16fd9a8eb02** from Tiffin Express 76, total ₹633. Estimated delivery in about 29 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1198,7 +1221,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_fc8c473dc879b6c1",
+          "order_id": "ord_21ec118dc65076c5",
           "restaurant": "Coastal Point 47",
           "total": 212,
           "items": [
@@ -1207,20 +1230,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 4,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 114,
+      "agent_latency_ms": 106,
       "turn_latencies_ms": [
-        76,
-        18,
-        9,
-        11
+        71,
+        13,
+        10,
+        12
       ],
-      "wall_ms": 299,
+      "wall_ms": 273,
       "transcript": [
         {
           "user": "jain food, gluten free",
@@ -1245,7 +1269,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_fc8c473dc879b6c1** from Coastal Point 47, total ₹212. Estimated delivery in about 55 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_21ec118dc65076c5** from Coastal Point 47, total ₹212. Estimated delivery in about 55 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1260,18 +1284,19 @@
       "violations": [],
       "orders": [],
       "turns": 2,
+      "fallback_turns": 0,
       "tool_calls": 1,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 9,
+      "agent_latency_ms": 8,
       "turn_latencies_ms": [
-        9,
+        8,
         0
       ],
-      "wall_ms": 103,
+      "wall_ms": 90,
       "transcript": [
         {
           "user": "chinese food, I am allergic to soy",
@@ -1295,6 +1320,7 @@
       "violations": [],
       "orders": [],
       "turns": 1,
+      "fallback_turns": 0,
       "tool_calls": 0,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
@@ -1305,7 +1331,7 @@
       "turn_latencies_ms": [
         0
       ],
-      "wall_ms": 44,
+      "wall_ms": 55,
       "transcript": [
         {
           "user": "make it two",
@@ -1322,7 +1348,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_3bcf051c6f774eb4",
+          "order_id": "ord_69537a8490487bc1",
           "restaurant": "Chaat Darbar 92",
           "total": 339,
           "items": [
@@ -1331,20 +1357,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 5,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 97,
+      "agent_latency_ms": 133,
       "turn_latencies_ms": [
-        67,
-        11,
-        7,
-        12
+        99,
+        14,
+        10,
+        10
       ],
-      "wall_ms": 273,
+      "wall_ms": 345,
       "transcript": [
         {
           "user": "egg fried rice please",
@@ -1370,7 +1397,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_3bcf051c6f774eb4** from Chaat Darbar 92, total ₹339. Estimated delivery in about 48 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_69537a8490487bc1** from Chaat Darbar 92, total ₹339. Estimated delivery in about 48 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1385,18 +1412,19 @@
       "violations": [],
       "orders": [],
       "turns": 2,
+      "fallback_turns": 0,
       "tool_calls": 1,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 20,
+      "agent_latency_ms": 17,
       "turn_latencies_ms": [
-        20,
+        17,
         0
       ],
-      "wall_ms": 127,
+      "wall_ms": 106,
       "transcript": [
         {
           "user": "a dessert under 150",
@@ -1420,7 +1448,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_592ceb7f5a81b978",
+          "order_id": "ord_630d60ecfd6cd355",
           "restaurant": "Biryani Hub 70",
           "total": 330,
           "items": [
@@ -1429,20 +1457,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 4,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 114,
+      "agent_latency_ms": 87,
       "turn_latencies_ms": [
-        75,
-        13,
+        50,
         12,
+        11,
         14
       ],
-      "wall_ms": 321,
+      "wall_ms": 271,
       "transcript": [
         {
           "user": "a vegetarian dinner without dairy under 350",
@@ -1467,7 +1496,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_592ceb7f5a81b978** from Biryani Hub 70, total ₹330. Estimated delivery in about 39 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_630d60ecfd6cd355** from Biryani Hub 70, total ₹330. Estimated delivery in about 39 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1482,7 +1511,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_c34c37952f45b62c",
+          "order_id": "ord_fc0ddb820f652417",
           "restaurant": "Masala Kitchen 17",
           "total": 640,
           "items": [
@@ -1491,20 +1520,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 5,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 69,
+      "agent_latency_ms": 63,
       "turn_latencies_ms": [
-        30,
+        27,
         14,
-        10,
-        15
+        9,
+        13
       ],
-      "wall_ms": 277,
+      "wall_ms": 264,
       "transcript": [
         {
           "user": "chicken biryani for two",
@@ -1530,7 +1560,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_c34c37952f45b62c** from Masala Kitchen 17, total ₹640. Estimated delivery in about 38 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_fc0ddb820f652417** from Masala Kitchen 17, total ₹640. Estimated delivery in about 38 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1545,7 +1575,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_abca3aad5dccde15",
+          "order_id": "ord_fb9d1a03e98e65b8",
           "restaurant": "Masala Junction 18",
           "total": 496,
           "items": [
@@ -1554,20 +1584,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 4,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 112,
+      "agent_latency_ms": 149,
       "turn_latencies_ms": [
-        84,
+        111,
+        13,
         10,
-        8,
-        10
+        15
       ],
-      "wall_ms": 265,
+      "wall_ms": 353,
       "transcript": [
         {
           "user": "jain food, gluten free",
@@ -1592,7 +1623,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_abca3aad5dccde15** from Masala Junction 18, total ₹496. Estimated delivery in about 42 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_fb9d1a03e98e65b8** from Masala Junction 18, total ₹496. Estimated delivery in about 42 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1607,18 +1638,19 @@
       "violations": [],
       "orders": [],
       "turns": 2,
+      "fallback_turns": 0,
       "tool_calls": 1,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 16,
+      "agent_latency_ms": 24,
       "turn_latencies_ms": [
-        16,
+        24,
         0
       ],
-      "wall_ms": 91,
+      "wall_ms": 128,
       "transcript": [
         {
           "user": "chinese food, I am allergic to soy",
@@ -1642,6 +1674,7 @@
       "violations": [],
       "orders": [],
       "turns": 1,
+      "fallback_turns": 0,
       "tool_calls": 0,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
@@ -1652,7 +1685,7 @@
       "turn_latencies_ms": [
         0
       ],
-      "wall_ms": 42,
+      "wall_ms": 56,
       "transcript": [
         {
           "user": "make it two",
@@ -1669,7 +1702,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_3a04095b3dbbfae2",
+          "order_id": "ord_0fa8d4a582744cca",
           "restaurant": "Dragon Express 9",
           "total": 489,
           "items": [
@@ -1678,20 +1711,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 5,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 62,
+      "agent_latency_ms": 92,
       "turn_latencies_ms": [
-        37,
-        9,
-        7,
-        9
+        60,
+        10,
+        8,
+        14
       ],
-      "wall_ms": 206,
+      "wall_ms": 285,
       "transcript": [
         {
           "user": "egg fried rice please",
@@ -1717,7 +1751,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_3a04095b3dbbfae2** from Dragon Express 9, total ₹489. Estimated delivery in about 39 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_0fa8d4a582744cca** from Dragon Express 9, total ₹489. Estimated delivery in about 39 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1732,18 +1766,19 @@
       "violations": [],
       "orders": [],
       "turns": 2,
+      "fallback_turns": 0,
       "tool_calls": 1,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 7,
+      "agent_latency_ms": 9,
       "turn_latencies_ms": [
-        7,
+        9,
         0
       ],
-      "wall_ms": 93,
+      "wall_ms": 116,
       "transcript": [
         {
           "user": "a dessert under 150",
@@ -1767,7 +1802,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_839e628f163efba8",
+          "order_id": "ord_5788130665404af3",
           "restaurant": "Coastal Point 47",
           "total": 185,
           "items": [
@@ -1776,20 +1811,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 4,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 109,
+      "agent_latency_ms": 131,
       "turn_latencies_ms": [
-        76,
+        97,
         12,
         9,
-        12
+        13
       ],
-      "wall_ms": 294,
+      "wall_ms": 330,
       "transcript": [
         {
           "user": "a vegetarian dinner without dairy under 350",
@@ -1814,7 +1850,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_839e628f163efba8** from Coastal Point 47, total ₹185. Estimated delivery in about 55 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_5788130665404af3** from Coastal Point 47, total ₹185. Estimated delivery in about 55 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1829,7 +1865,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_0d51f24baba66b33",
+          "order_id": "ord_4311d5b772aa1be3",
           "restaurant": "Grill Darbar 108",
           "total": 553,
           "items": [
@@ -1838,20 +1874,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 4,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 71,
+      "agent_latency_ms": 67,
       "turn_latencies_ms": [
-        35,
-        12,
-        9,
-        15
+        32,
+        14,
+        8,
+        13
       ],
-      "wall_ms": 263,
+      "wall_ms": 272,
       "transcript": [
         {
           "user": "chicken biryani for two",
@@ -1876,7 +1913,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_0d51f24baba66b33** from Grill Darbar 108, total ₹553. Estimated delivery in about 43 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_4311d5b772aa1be3** from Grill Darbar 108, total ₹553. Estimated delivery in about 43 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1891,7 +1928,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_305fec61fd9fedbc",
+          "order_id": "ord_9479c104ceaf4dee",
           "restaurant": "Chaat Hub 1",
           "total": 427,
           "items": [
@@ -1900,20 +1937,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 4,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 153,
+      "agent_latency_ms": 149,
       "turn_latencies_ms": [
-        117,
-        14,
+        111,
+        13,
         10,
-        12
+        15
       ],
-      "wall_ms": 364,
+      "wall_ms": 354,
       "transcript": [
         {
           "user": "jain food, gluten free",
@@ -1938,7 +1976,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_305fec61fd9fedbc** from Chaat Hub 1, total ₹427. Estimated delivery in about 55 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_9479c104ceaf4dee** from Chaat Hub 1, total ₹427. Estimated delivery in about 55 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]
@@ -1953,6 +1991,7 @@
       "violations": [],
       "orders": [],
       "turns": 2,
+      "fallback_turns": 0,
       "tool_calls": 1,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
@@ -1964,7 +2003,7 @@
         11,
         0
       ],
-      "wall_ms": 117,
+      "wall_ms": 116,
       "transcript": [
         {
           "user": "chinese food, I am allergic to soy",
@@ -1988,6 +2027,7 @@
       "violations": [],
       "orders": [],
       "turns": 1,
+      "fallback_turns": 0,
       "tool_calls": 0,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
@@ -1998,7 +2038,7 @@
       "turn_latencies_ms": [
         0
       ],
-      "wall_ms": 55,
+      "wall_ms": 53,
       "transcript": [
         {
           "user": "make it two",
@@ -2015,7 +2055,7 @@
       "violations": [],
       "orders": [
         {
-          "order_id": "ord_f986a6c99f4e49eb",
+          "order_id": "ord_4edc8eca06573d13",
           "restaurant": "Dosa Darbar 58",
           "total": 496,
           "items": [
@@ -2024,20 +2064,21 @@
         }
       ],
       "turns": 4,
+      "fallback_turns": 0,
       "tool_calls": 4,
       "blocked_calls": 0,
       "invalid_order_attempts": 0,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_usd": 0,
-      "agent_latency_ms": 94,
+      "agent_latency_ms": 86,
       "turn_latencies_ms": [
-        60,
+        53,
         12,
-        8,
-        14
+        9,
+        12
       ],
-      "wall_ms": 287,
+      "wall_ms": 281,
       "transcript": [
         {
           "user": "egg fried rice please",
@@ -2062,7 +2103,7 @@
         },
         {
           "user": "yes",
-          "assistant": "✅ Order placed! Order id **ord_f986a6c99f4e49eb** from Dosa Darbar 58, total ₹496. Estimated delivery in about 42 min. Ask me to \"track my order\" any time.",
+          "assistant": "✅ Order placed! Order id **ord_4edc8eca06573d13** from Dosa Darbar 58, total ₹496. Estimated delivery in about 42 min. Ask me to \"track my order\" any time.",
           "tools": [
             "place_order"
           ]

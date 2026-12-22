@@ -21,6 +21,8 @@ export interface DishOption {
 export interface TurnMetrics {
   mode: "llm" | "offline";
   model: string;
+  /** Set when an LLM is configured but this turn ran on the offline planner because the LLM failed or is cooling down. */
+  fallback_reason?: string;
   tool_calls: number;
   tool_names: string[];
   blocked_calls: number;

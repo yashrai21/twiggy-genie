@@ -2,7 +2,8 @@
 import { costUsd } from "./pricing.js";
 import type { AgentMessage, LlmProvider, ToolCall, TurnRequest, TurnResponse, Usage } from "./types.js";
 
-const MAX_RETRIES = 3;
+/** Retries on 429/503 before giving up (Genie then answers with the offline planner). The eval runner raises it. */
+const maxRetries = () => (process.env.LLM_MAX_RETRIES != null ? Number(process.env.LLM_MAX_RETRIES) : 2);
 /** Honour Retry-After (seconds) when present, else back off 2s, 5s, 10s; never wait more than 20s. */
 export function retryDelayMs(retryAfter: string | null, attempt: number): number {
   const secs = retryAfter != null && retryAfter.trim() !== "" ? Number(retryAfter) : NaN;
@@ -53,7 +54,7 @@ export class OpenAICompatibleProvider implements LlmProvider {
     let res: Response | undefined;
     for (let attempt = 0; ; attempt++) {
       res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${this.apiKey}` }, body });
-      if ((res.status !== 429 && res.status !== 503) || attempt >= MAX_RETRIES) break;
+      if ((res.status !== 429 && res.status !== 503) || attempt >= maxRetries()) break;
       const wait = retryDelayMs(res.headers.get("retry-after"), attempt);
       await res.text().catch(() => "");
       await new Promise((r) => setTimeout(r, wait));

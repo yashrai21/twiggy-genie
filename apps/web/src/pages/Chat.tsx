@@ -291,7 +291,7 @@ function Bubble({ m, last, busy, onSend }: { m: UiMessage; last: boolean; busy: 
           </Link>
         )}
         {m.error && <div className="mt-2"><ErrorNote>{m.error}</ErrorNote></div>}
-        {dev && m.metrics && <p className="mt-1.5 text-[11px] text-stone-400">{m.metrics.tool_calls} tool call{m.metrics.tool_calls === 1 ? "" : "s"}{m.metrics.blocked_calls ? ` · ${m.metrics.blocked_calls} blocked` : ""} · {(m.metrics.latency_ms / 1000).toFixed(1)}s{m.metrics.cost_usd ? ` · $${m.metrics.cost_usd.toFixed(4)}` : ""}</p>}
+        {dev && m.metrics && <p className="mt-1.5 text-[11px] text-stone-400">{m.metrics.tool_calls} tool call{m.metrics.tool_calls === 1 ? "" : "s"}{m.metrics.blocked_calls ? ` · ${m.metrics.blocked_calls} blocked` : ""} · {(m.metrics.latency_ms / 1000).toFixed(1)}s{m.metrics.cost_usd ? ` · $${m.metrics.cost_usd.toFixed(4)}` : ""}{m.metrics.mode === "llm" ? ` · ${m.metrics.model}` : ""}{m.metrics.fallback_reason ? <span className="text-amber-600" title={m.metrics.fallback_reason}> · answered by the offline planner (LLM unavailable)</span> : null}</p>}
       </div>
     </motion.div>
   );

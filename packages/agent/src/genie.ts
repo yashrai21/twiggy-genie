@@ -100,17 +100,33 @@ function trimHistory(history: AgentMessage[]): AgentMessage[] {
   return history.slice(start);
 }
 
+/**
+ * Free LLM tiers run out (per-minute and per-day quotas). After a failure Genie skips the LLM
+ * for a while and answers with the offline planner, instead of making every user wait through
+ * retries. Per process; LLM_COOLDOWN_SECONDS overrides the 120 s default.
+ */
+let llmCooldownUntil = 0;
+let llmLastError = "";
+export function llmHealth() {
+  return { cooling_down: Date.now() < llmCooldownUntil, until: llmCooldownUntil ? new Date(llmCooldownUntil).toISOString() : null, last_error: llmLastError || null };
+}
+export function resetLlmCooldown() { llmCooldownUntil = 0; llmLastError = ""; }
+const cooldownMs = () => (Number(process.env.LLM_COOLDOWN_SECONDS) || 120) * 1000;
+
+async function offlineTurn(input: TurnInput, state: GenieState, runner: ToolRunner, started: number, fallback_reason?: string): Promise<TurnOutput> {
+  const out = await runOfflineTurn({ ...input, state, runner });
+  const metrics: TurnMetrics = { mode: "offline", model: "rule-based-planner", ...(fallback_reason ? { fallback_reason } : {}), tool_calls: runner.calls, tool_names: runner.names, blocked_calls: runner.blocked, input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: Date.now() - started };
+  input.emit({ type: "done", metrics });
+  return { ...out, state: out.state, metrics };
+}
+
 export async function runGenieTurn(input: TurnInput): Promise<TurnOutput> {
   const started = Date.now();
   const state: GenieState = { ...input.state, turn: (input.state.turn ?? 0) + 1 };
   const runner = new ToolRunner(input.mcp, state, input.userText, input.emit);
 
-  if (!input.llm) {
-    const out = await runOfflineTurn({ ...input, state, runner });
-    const metrics: TurnMetrics = { mode: "offline", model: "rule-based-planner", tool_calls: runner.calls, tool_names: runner.names, blocked_calls: runner.blocked, input_tokens: 0, output_tokens: 0, cost_usd: 0, latency_ms: Date.now() - started };
-    input.emit({ type: "done", metrics });
-    return { ...out, state: out.state, metrics };
-  }
+  if (!input.llm) return offlineTurn(input, state, runner, started);
+  if (Date.now() < llmCooldownUntil) return offlineTurn(input, state, runner, started, `${input.llm.provider} cooling down after: ${llmLastError}`);
 
   const llm = input.llm;
   const userMsg: AgentMessage = { role: "user", text: input.userText };
@@ -127,16 +143,30 @@ export async function runGenieTurn(input: TurnInput): Promise<TurnOutput> {
 
   for (let step = 0; step < MAX_STEPS; step++) {
     let stepText = "";
-    const resp = await llm.turn({
-      system,
-      messages: convo,
-      tools: input.mcp.tools,
-      onText: (d) => {
-        if (!stepText && fullText) input.emit({ type: "text", delta: "\n\n" });
-        stepText += d;
-        input.emit({ type: "text", delta: d });
-      },
-    });
+    let resp: Awaited<ReturnType<LlmProvider["turn"]>>;
+    try {
+      resp = await llm.turn({
+        system,
+        messages: convo,
+        tools: input.mcp.tools,
+        onText: (d) => {
+          if (!stepText && fullText) input.emit({ type: "text", delta: "\n\n" });
+          stepText += d;
+          input.emit({ type: "text", delta: d });
+        },
+      });
+    } catch (err: any) {
+      llmLastError = String(err?.message ?? err).slice(0, 200);
+      llmCooldownUntil = Date.now() + cooldownMs();
+      // Nothing happened yet this turn: answer it with the offline planner, over the same MCP tools and gate.
+      if (step === 0 && !fullText && !stepText && runner.calls === 0) return offlineTurn(input, state, runner, started, `${llm.provider} failed: ${llmLastError}`);
+      // Mid-turn: keep what was done (tool results are real) and say so plainly.
+      const note = "I lost my connection to the AI service partway through. What I did above still stands; tell me how you'd like to continue.";
+      fullText += `${fullText ? "\n\n" : ""}${note}`;
+      input.emit({ type: "text", delta: `${stepText || fullText !== note ? "\n\n" : ""}${note}` });
+      produced.push({ role: "assistant", text: note, tool_calls: [] });
+      break;
+    }
     inTok += resp.usage.input_tokens;
     outTok += resp.usage.output_tokens;
     if (stepText) fullText += (fullText ? "\n\n" : "") + stepText;

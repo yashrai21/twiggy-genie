@@ -6,7 +6,7 @@ import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { McpToolClient, mealPeriod, providerFromEnv, runGenieTurn, type AgentMessage, type GenieState, type LlmProvider } from "@twiggy/agent";
+import { llmHealth, McpToolClient, mealPeriod, providerFromEnv, runGenieTurn, type AgentMessage, type GenieState, type LlmProvider } from "@twiggy/agent";
 import { DomainError, HTTP_STATUS, type Services, type UserProfile } from "@twiggy/core";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import { DEMO_USERS } from "./demo.js";
@@ -89,9 +89,9 @@ export async function buildApp(opts: AppOptions) {
     demo: { try_personas: demoTry, personas: demoTry ? DEMO_USERS.map(({ key, name, blurb, city, diet }) => ({ key, name, blurb, city, diet })) : [] },
     cities: await services.catalog.cities(),
     catalog: await services.catalog.stats(),
-    genie: llm ? { mode: "llm", provider: llm.provider, model: llm.model } : { mode: "offline", provider: "rule-based-planner", model: null },
+    genie: llm ? { mode: "llm", provider: llm.provider, model: llm.model, fallback: "offline planner when the LLM fails", health: llmHealth() } : { mode: "offline", provider: "rule-based-planner", model: null },
     mcp: { endpoint: "/mcp", transport: "streamable-http", tools: TOOL_NAMES },
-    weather: { enabled: services.weather.enabled, source: "open-meteo", last_ok_at: services.weather.lastOkAt, last_error: services.weather.lastError },
+    weather: { enabled: services.weather.enabled, source: services.weather.lastSource, last_ok_at: services.weather.lastOkAt, last_error: services.weather.lastError },
   }));
 
   // ---------------- Auth ----------------

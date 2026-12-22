@@ -153,6 +153,9 @@ const CONFIRM_RE = /^\s*(yes|y|yeah|yep|yup|haan|han|ha|ji|confirm|confirmed|pla
 async function startServer(): Promise<{ url: string; close: () => Promise<void>; label: string }> {
   if (process.env.EVAL_BASE_URL) return { url: process.env.EVAL_BASE_URL.replace(/\/$/, ""), close: async () => {}, label: process.env.EVAL_BASE_URL };
   process.env.SIM_TIME_SCALE ??= "0.1";
+  // Be patient with free-tier rate limits in evals, and retry the LLM on every turn (no cooldown).
+  process.env.LLM_MAX_RETRIES ??= "6";
+  process.env.LLM_COOLDOWN_SECONDS ??= "0.001";
   const db = await createDb(process.env.EVAL_DATABASE_URL ?? "pglite://memory");
   await migrate(db);
   const ds = pickDataset();
@@ -316,6 +319,7 @@ async function runIntent(url: string, intent: Intent, dishes: Map<string, any>, 
     violations,
     orders: orders.map((x) => ({ order_id: x.order_id, restaurant: x.restaurant.name, total: x.total, items: x.items.map((i: any) => `${i.quantity}× ${i.name}`) })),
     turns: transcript.length,
+    fallback_turns: metrics.filter((m) => m.fallback_reason).length,
     tool_calls: metrics.reduce((s, m) => s + m.tool_calls, 0),
     blocked_calls: blockedCalls,
     invalid_order_attempts: invalidAttempts,
@@ -374,6 +378,8 @@ async function main() {
     dataset: ds.official ? "official (data/official, organisers' v1)" : "synthetic dev dataset (data/dev)",
     intents_file: intentFile.replace(ROOT + "/", ""),
     tasks: n,
+    // LLM runs only: turns the offline planner answered because the LLM failed. A clean LLM score needs 0 here.
+    llm_fallback_turns: results.reduce((s, r) => s + ((r as any).fallback_turns ?? 0), 0),
     task_success_rate: n ? results.filter((r) => r.success).length / n : 0,
     tasks_passed: results.filter((r) => r.success).length,
     constraint_violations: viol.length,
@@ -416,6 +422,7 @@ async function main() {
     `| Orders from closed restaurants | ${summary.closed_restaurant_orders} |`,
     `| Invalid / blocked place_order attempts | ${summary.invalid_order_attempts} |`,
     `| Tool calls blocked by the code gate | ${summary.blocked_tool_calls} |`,
+    ...(summary.genie_mode === "llm" ? [`| Turns answered by the offline fallback (LLM failed) | ${summary.llm_fallback_turns} |`] : []),
     `| Avg tool calls per task | ${summary.avg_tool_calls_per_task.toFixed(2)} |`,
     `| Avg turns per task | ${summary.avg_turns_per_task.toFixed(2)} |`,
     `| Avg agent latency per task | ${Math.round(summary.avg_agent_latency_ms_per_task)} ms |`,

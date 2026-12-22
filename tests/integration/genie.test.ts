@@ -151,3 +151,47 @@ describe("Genie confirmation gate with an LLM that misbehaves", () => {
     expect(llm.calls[0].tools.map((x) => x.name)).toContain("place_order");
   });
 });
+
+describe("Genie when the LLM fails (free-tier quota, outage)", () => {
+  let t: Awaited<ReturnType<typeof startTestApp>>;
+  const llm = new ScriptedLlm([]);
+  beforeAll(async () => { t = await startTestApp({ llm }); });
+  afterAll(async () => { const { resetLlmCooldown } = await import("@twiggy/agent"); resetLlmCooldown(); await t.close(); });
+
+  it("answers with the offline planner over the same MCP tools, then cools down before trying the LLM again", async () => {
+    const { resetLlmCooldown } = await import("@twiggy/agent");
+    resetLlmCooldown();
+    const tok = await signup(t.url, "fallback@example.com");
+    llm["script"].push(() => { throw new Error("scripted error 429: quota exceeded"); });
+    const c1 = await chat(t.url, tok, "paneer under 300");
+    const done1 = c1.events.find((e) => e.type === "done").metrics;
+    expect(done1).toMatchObject({ mode: "offline", fallback_reason: expect.stringMatching(/scripted failed: .*429/) });
+    expect(c1.events.some((e) => e.type === "tool_call" && e.name === "search_restaurants")).toBe(true);
+    expect(c1.events.some((e) => e.type === "error")).toBe(false);
+
+    // During the cooldown the LLM is not called at all.
+    const before = llm.calls.length;
+    const c2 = await chat(t.url, tok, "add the first one", c1.conversation);
+    expect(llm.calls.length).toBe(before);
+    expect(c2.events.find((e) => e.type === "done").metrics.fallback_reason).toMatch(/cooling down/);
+    expect(c2.events.some((e) => e.type === "cart")).toBe(true);
+
+    // After it, the LLM answers again.
+    resetLlmCooldown();
+    llm["script"].push(say("Your cart is ready. Say checkout when you are."));
+    const c3 = await chat(t.url, tok, "anything else?", c1.conversation);
+    expect(c3.events.find((e) => e.type === "done").metrics).toMatchObject({ mode: "llm" });
+    expect(c3.text).toMatch(/checkout/);
+  });
+
+  it("a failure partway through a turn keeps the tool results and says so", async () => {
+    const { resetLlmCooldown } = await import("@twiggy/agent");
+    resetLlmCooldown();
+    const tok = await signup(t.url, "midturn@example.com");
+    llm["script"].push(toolCall("view_cart", {}), () => { throw new Error("scripted error 503"); });
+    const c = await chat(t.url, tok, "what's in my cart?");
+    expect(c.events.some((e) => e.type === "tool_result" && e.name === "view_cart")).toBe(true);
+    expect(c.text).toMatch(/lost my connection to the AI service/);
+    expect(c.events.find((e) => e.type === "done").metrics.mode).toBe("llm");
+  });
+});

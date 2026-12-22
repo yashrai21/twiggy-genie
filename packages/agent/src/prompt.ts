@@ -15,11 +15,11 @@ export function mealPeriod(now = new Date()): { label: string; hint: string; ist
   const ist = new Date(now.getTime() + 330 * 60_000);
   const h = ist.getUTCHours();
   const time = `${String(h).padStart(2, "0")}:${String(ist.getUTCMinutes()).padStart(2, "0")} IST`;
-  if (h >= 6 && h < 11) return { label: "breakfast", hint: "dosa, idli, poha, chai, sandwiches", ist: time };
-  if (h >= 11 && h < 16) return { label: "lunch", hint: "thalis, biryani, rice bowls, North Indian mains", ist: time };
-  if (h >= 16 && h < 19) return { label: "evening snacks", hint: "chaat, rolls, momos, cold coffee", ist: time };
-  if (h >= 19 && h < 23) return { label: "dinner", hint: "biryani, curries with breads, pizza, Chinese", ist: time };
-  return { label: "late night", hint: "rolls, pizza, biryani, desserts", ist: time };
+  if (h >= 6 && h < 11) return { label: "breakfast", hint: "dosa, idli sambar, upma, medu vada", ist: time };
+  if (h >= 11 && h < 16) return { label: "lunch", hint: "thalis, biryani, rice, North Indian mains", ist: time };
+  if (h >= 16 && h < 19) return { label: "evening snacks", hint: "chaat, rolls, pav bhaji, vada pav", ist: time };
+  if (h >= 19 && h < 23) return { label: "dinner", hint: "biryani, paneer curries, Chinese, dal makhani", ist: time };
+  return { label: "late night", hint: "rolls, biryani, desserts", ist: time };
 }
 
 const DIET_TEXT: Record<string, string> = {

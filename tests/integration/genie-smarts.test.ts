@@ -119,7 +119,7 @@ describe("weather-aware suggestions", () => {
     expect(s.prompts[0]).toMatch(/rain/i);
     const c = await chat(t.url, tok, "surprise me");
     expect(c.text).toMatch(/rainy, 23°C in Bengaluru/);
-    expect(c.tools[0].args.query).toBe("pakora");
+    expect(c.tools[0].args.query).toBe("pav bhaji");
   });
 
   it("without weather, suggestions fall back to the time of day", async () => {
