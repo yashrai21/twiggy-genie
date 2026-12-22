@@ -203,7 +203,11 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
   /** Preview the cart for the user, to the address they asked for if any; the order waits for their yes. */
   const previewOrder = async () => {
     const r = await call("preview_order", mem.delivery_address ? { delivery_address: mem.delivery_address } : {});
-    if (!r.ok) { say(`I can't prepare the order yet: ${r.data?.error?.message}`); return; }
+    if (!r.ok) {
+      say(`I can't prepare the order yet: ${String(r.data?.error?.message ?? "").replace(/^Cannot preview this order: /, "")}.`);
+      if (r.data?.error?.code === "RESTAURANT_NOT_DELIVERABLE" && mem.delivery_address) say('Try another address, say "deliver to my home" for your saved one, or pick dishes from a restaurant closer to it.');
+      return;
+    }
     const p = r.data;
     const items = p.items.map((i: any) => `- ${i.quantity}× ${i.name} · ₹${i.line_total}`).join("\n");
     say(`**Order preview** from ${p.restaurant.name}\n${items}\nSubtotal ₹${p.subtotal} · delivery ₹${p.delivery_fee} · platform ₹${p.platform_fee} · taxes ₹${p.taxes}\n**Total ₹${p.total}** · ETA ~${p.eta_minutes} min · to **${p.delivery_address}**`);

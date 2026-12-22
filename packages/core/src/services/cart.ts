@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Db, Queryable } from "../db/db.js";
 import { DomainError } from "../domain/errors.js";
-import { estimateTravel, etaMinutes } from "../domain/geo.js";
+import { DELIVERY, estimateTravel, etaMinutes } from "../domain/geo.js";
 import { checkAmount, evaluateDish } from "../domain/policy.js";
 import { priceOrder } from "../domain/pricing.js";
 import type { Dish, Restaurant, UserProfile } from "../domain/types.js";
@@ -57,6 +57,13 @@ export async function lockCart(q: Queryable, userId: string) {
 }
 
 /** Reads, prices and validates a cart from fresh rows. Used by view, preview and place. */
+/** Why a restaurant can't deliver here: another city, or beyond the delivery radius from this address. */
+function notDeliverable(name: string, user: UserProfile, distanceKm: number | null): string {
+  return distanceKm != null && distanceKm > DELIVERY.maxDistanceKm
+    ? `${name} does not deliver to ${user.address || user.city}: it is ${distanceKm.toFixed(1)} km away, beyond the ${DELIVERY.maxDistanceKm} km delivery radius`
+    : `${name} does not deliver to ${user.city}`;
+}
+
 export async function priceCart(q: Queryable, user: UserProfile, version: number, restaurantId: string | null, lines: CartLine[]): Promise<PricedCart> {
   const { dishes, restaurants } = await CatalogService.loadForOrder(q, lines.map((l) => l.dish_id));
   const restaurant = restaurantId ? restaurants.get(restaurantId) ?? null : null;
@@ -95,7 +102,7 @@ export async function priceCart(q: Queryable, user: UserProfile, version: number
     eta = etaMinutes(prep, travel.travel_minutes);
     price = priceOrder(subtotal, travel.distance_km);
     if (!isOpenNow(restaurant)) problems.push(`${restaurant.name} is closed and cannot take orders right now`);
-    if (!travel.deliverable) problems.push(`${restaurant.name} does not deliver to ${user.city}`);
+    if (!travel.deliverable) problems.push(notDeliverable(restaurant.name, user, travel.distance_km));
   }
   const amount = checkAmount(price.total, user.default_budget);
   const view: CartView = {
@@ -159,7 +166,7 @@ export class CartService {
         const restaurant = restaurants.get(dish.restaurant_id)!;
         if (!dish.is_available) throw new DomainError("DISH_UNAVAILABLE", `${dish.name} is currently unavailable`);
         if (!isOpenNow(restaurant)) throw new DomainError("RESTAURANT_CLOSED", `${restaurant.name} is closed and cannot take orders right now`);
-        if (!estimateTravel(restaurant, user).deliverable) throw new DomainError("RESTAURANT_NOT_DELIVERABLE", `${restaurant.name} does not deliver to ${user.city}`);
+        { const tr = estimateTravel(restaurant, user); if (!tr.deliverable) throw new DomainError("RESTAURANT_NOT_DELIVERABLE", notDeliverable(restaurant.name, user, tr.distance_km)); }
         const verdict = evaluateDish(dish, user);
         if (!verdict.safe) {
           const allergen = verdict.violations.find((v) => v.code === "ALLERGEN_VIOLATION");
