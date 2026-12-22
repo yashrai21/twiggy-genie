@@ -5,6 +5,8 @@ import { checkAmount } from "../domain/policy.js";
 import type { UserProfile } from "../domain/types.js";
 import { lockCart, priceCart, type CartView } from "./cart.js";
 import type { EventBus } from "./events.js";
+import { CITY_CENTROIDS, cityKey } from "../domain/geo.js";
+import type { GeocodeService } from "./geocode.js";
 import { newOrderId, OrderService } from "./orders.js";
 
 export const CONFIRMATION_TTL_SECONDS = () => Number(process.env.CONFIRMATION_TTL_SECONDS ?? 300);
@@ -23,6 +25,8 @@ export interface OrderPreview {
   distance_km: number | null;
   eta_minutes: number | null;
   delivery_address: string;
+  /** "address": fee and ETA use the address's place on the map; "city_centre": it couldn't be found, so the city centre is used. */
+  delivery_location: "address" | "city_centre";
   requires_amount_reconfirmation: boolean;
   amount_reasons: string[];
   instructions: string;
@@ -35,9 +39,25 @@ export interface OrderPreview {
  * preview. place_order checks all of this inside one database transaction.
  */
 export class CheckoutService {
-  constructor(private db: Db, private bus: EventBus, private orders: OrderService) {}
+  constructor(private db: Db, private bus: EventBus, private orders: OrderService, private geocoder?: GeocodeService) {}
 
-  async preview(user: UserProfile): Promise<OrderPreview> {
+  /** Where this order goes: the profile address, or one given for this order ("deliver to my office"). */
+  private async destination(user: UserProfile, deliveryAddress?: string | null): Promise<{ to: UserProfile; location: "address" | "city_centre" }> {
+    const addr = deliveryAddress?.replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim();
+    const centre = CITY_CENTROIDS[cityKey(user.city)];
+    if (!addr || addr === user.address) {
+      const atCentre = !centre || user.lat == null || (Math.abs(user.lat - centre.lat) < 1e-6 && Math.abs((user.lng ?? 0) - centre.lng) < 1e-6);
+      return { to: user, location: atCentre ? "city_centre" : "address" };
+    }
+    if (addr.length < 5 || addr.length > 200) throw new DomainError("VALIDATION_ERROR", "The delivery address should be 5 to 200 characters.");
+    const loc = this.geocoder ? await this.geocoder.locate(addr, user.city) : null;
+    return { to: { ...user, address: addr, lat: loc?.lat ?? centre?.lat ?? user.lat, lng: loc?.lng ?? centre?.lng ?? user.lng }, location: loc?.basis ?? "city_centre" };
+  }
+
+  async preview(user: UserProfile, opts: { delivery_address?: string | null } = {}): Promise<OrderPreview> {
+    const dest = await this.destination(user, opts.delivery_address);
+    const profileUser = user;
+    user = dest.to;
     return this.db.tx(async (q) => {
       const { cart, lines } = await lockCart(q, user.id);
       if (!lines.length) throw new DomainError("CART_EMPTY", "The cart is empty. Add dishes with add_to_cart first.");
@@ -64,6 +84,7 @@ export class CheckoutService {
         distance_km: v.distance_km,
         eta_minutes: v.eta_minutes,
         delivery_address: user.address || user.city,
+        delivery_location: dest.location,
         requires_amount_reconfirmation: amount.requires_amount_reconfirmation,
         amount_reasons: amount.reasons,
         instructions: amount.requires_amount_reconfirmation
@@ -72,10 +93,12 @@ export class CheckoutService {
       };
       // Only the newest preview is ever valid.
       await q.query(`UPDATE confirmations SET superseded_at=now() WHERE user_id=$1 AND used_at IS NULL AND superseded_at IS NULL`, [user.id]);
+      // The place on the map is stored with the confirmation, so place_order prices and delivers exactly what was previewed.
+      const stored = { ...preview, delivery_point: { lat: user.lat, lng: user.lng }, profile_address: profileUser.address };
       await q.query(
         `INSERT INTO confirmations (id,user_id,cart_version,cart_hash,total,requires_amount_ack,preview,expires_at)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-        [id, user.id, cart.version, priced.hash, v.total, amount.requires_amount_reconfirmation, JSON.stringify(preview), expires],
+        [id, user.id, cart.version, priced.hash, v.total, amount.requires_amount_reconfirmation, JSON.stringify(stored), expires],
       );
       return preview;
     });
@@ -97,6 +120,9 @@ export class CheckoutService {
         throw new DomainError("CONFIRMATION_EXPIRED", "This confirmation has expired. Call preview_order again and re-confirm with the user.");
       }
 
+      // Deliver where the preview said, priced from that place.
+      const pv = typeof conf.preview === "string" ? JSON.parse(conf.preview) : conf.preview;
+      user = { ...user, address: pv?.delivery_address ?? user.address, lat: pv?.delivery_point?.lat ?? user.lat, lng: pv?.delivery_point?.lng ?? user.lng };
       const { cart, lines } = await lockCart(q, user.id);
       const priced = await priceCart(q, user, cart.version, cart.restaurant_id, lines);
       if (cart.version !== conf.cart_version || priced.hash !== conf.cart_hash) {

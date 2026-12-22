@@ -1,3 +1,4 @@
+import type { GeocodeService } from "./geocode.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
@@ -64,7 +65,13 @@ export function displayCity(city: string): string {
 }
 
 export class AuthService {
-  constructor(private db: Db) {}
+  constructor(private db: Db, private geocoder?: GeocodeService) {}
+
+  /** Pins a real user's address on the map (best effort; the city centre stays if it can't be found). */
+  private async pin(address: string, city: string): Promise<{ lat: number; lng: number } | null> {
+    const loc = address.trim() && this.geocoder ? await this.geocoder.locate(address, city) : null;
+    return loc?.basis === "address" ? { lat: loc.lat, lng: loc.lng } : null;
+  }
 
   private async insertUser(p: {
     email: string; password_hash: string | null; name: string; phone?: string | null; address: string; city: string;
@@ -96,7 +103,8 @@ export class AuthService {
     const p = parseOrThrow(signupSchema, input);
     const exists = await this.db.query(`SELECT 1 FROM users WHERE email=$1`, [p.email]);
     if (exists.length) throw new DomainError("EMAIL_TAKEN", "An account with this email already exists");
-    const user = await this.insertUser({ ...p, password_hash: await bcrypt.hash(p.password, 10) });
+    const pinned = p.lat == null && p.address ? await this.pin(p.address, p.city) : null;
+    const user = await this.insertUser({ ...p, ...(pinned ?? {}), password_hash: await bcrypt.hash(p.password, 10) });
     const t = await this.issueToken(user.id, "session", "web");
     return { user, token: t.token };
   }
@@ -176,6 +184,11 @@ export class AuthService {
     const city = p.city ?? current.city;
     const centroid = CITY_CENTROIDS[cityKey(city)];
     const cityChanged = p.city !== undefined && cityKey(p.city) !== cityKey(current.city);
+    const addressChanged = p.address !== undefined && p.address.trim() !== current.address.trim();
+    // A new address (or city) moves the delivery point to that address when it can be found on the map.
+    const pinned = p.lat === undefined && (addressChanged || cityChanged) && !current.is_eval ? await this.pin(p.address ?? current.address, city) : null;
+    if (pinned) { p.lat = pinned.lat; p.lng = pinned.lng; }
+    else if (p.lat === undefined && addressChanged && !cityChanged) { p.lat = centroid?.lat ?? null; p.lng = centroid?.lng ?? null; }
     const rows = await this.db.query(
       `UPDATE users SET name=$2, phone=$3, address=$4, city=$5, lat=$6, lng=$7, diet=$8, allergens=$9, default_budget=$10
        WHERE id=$1 RETURNING *`,

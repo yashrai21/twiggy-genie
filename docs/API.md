@@ -47,7 +47,7 @@ JSON over HTTPS. Authenticated routes take `Authorization: Bearer <token>`. Erro
 | GET | `/api/cart` | Priced cart |
 | POST | `/api/cart/items` | `{dish_id, quantity?, mode?: "add"|"set", replace_cart?}` |
 | DELETE | `/api/cart` | Empty the cart |
-| POST | `/api/checkout/preview` | → `{confirmation_id, expires_at, total, requires_amount_reconfirmation, ...}` |
+| POST | `/api/checkout/preview` | `{delivery_address?}` → `{confirmation_id, expires_at, total, delivery_address, delivery_location, requires_amount_reconfirmation, ...}` |
 | POST | `/api/checkout/place` | `{confirmation_id, acknowledged_total?}` → order |
 
 ## Orders

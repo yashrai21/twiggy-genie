@@ -78,6 +78,23 @@ function budgetNote(c: any): string | undefined {
   return notes.length ? `⚠️ Heads up: ${notes.join("; ")}.` : undefined;
 }
 
+/**
+ * "deliver to 5th Block, Koramangala", "send it to my office at 22 MG Road", "change my address to …",
+ * "Indiranagar 100 Feet Road pe bhej do". Returns the address in the user's own words, "home" for
+ * their profile address, or undefined.
+ */
+export function deliveryAddressIn(text: string): string | undefined {
+  const t = text.trim();
+  const m = t.match(/\b(?:deliver|send|bring|ship)\s+(?:it|this|that|them|the order|my order|the food|everything)?\s*(?:to|at)\s+(.+)$/i)
+    ?? t.match(/\b(?:change|set|update|use)\s+(?:my|the)?\s*(?:delivery\s+)?address\s*(?:to|as|:)\s*(.+)$/i)
+    ?? t.match(/\b(?:my\s+)?(?:delivery\s+)?address\s*(?:is|:)\s*(.+)$/i)
+    ?? t.match(/^(.+?)\s+(?:pe|par|par hi)\s+(?:bhej|bhejo|bhej do|deliver kar|deliver karo|deliver kar do|mangwa)\b/i);
+  if (!m) return undefined;
+  const addr = m[1].replace(/\s*\b(please|pls|instead|thanks|thank you|and checkout|then checkout|and place (the )?order)\b.*$/i, "").replace(/[.!?,;\s]+$/, "").trim();
+  if (/^(my\s+)?(home|house|place|profile address|usual address|saved address|ghar)$/i.test(addr)) return "home";
+  return addr.length >= 5 && addr.length <= 200 ? addr : undefined;
+}
+
 function quantityIn(text: string): number | undefined {
   // "the first one" / "that one" name an option, not a quantity.
   const t = text.toLowerCase().replace(/\b(first|second|third|fourth|fifth|last|that|this|1st|2nd|3rd)\s+one\b/g, " ");
@@ -182,6 +199,18 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
   const say = (s: string) => { reply += (reply ? "\n\n" : "") + s; };
   let callN = 0;
   const call = (name: string, args: Record<string, unknown> = {}) => runner.run({ id: `off_${state.turn}_${++callN}`, name, args });
+
+  /** Preview the cart for the user, to the address they asked for if any; the order waits for their yes. */
+  const previewOrder = async () => {
+    const r = await call("preview_order", mem.delivery_address ? { delivery_address: mem.delivery_address } : {});
+    if (!r.ok) { say(`I can't prepare the order yet: ${r.data?.error?.message}`); return; }
+    const p = r.data;
+    const items = p.items.map((i: any) => `- ${i.quantity}× ${i.name} · ₹${i.line_total}`).join("\n");
+    say(`**Order preview** from ${p.restaurant.name}\n${items}\nSubtotal ₹${p.subtotal} · delivery ₹${p.delivery_fee} · platform ₹${p.platform_fee} · taxes ₹${p.taxes}\n**Total ₹${p.total}** · ETA ~${p.eta_minutes} min · to **${p.delivery_address}**`);
+    if (p.delivery_location === "city_centre" && mem.delivery_address) say(`I couldn't find that address on the map, so the delivery fee and ETA are estimated from the centre of ${input.user.city}.`);
+    if (p.requires_amount_reconfirmation) say(`⚠️ ${p.amount_reasons.join(" ")} Please confirm you're okay paying **₹${p.total}**.`);
+    say(`Shall I place this order? Reply **yes** to confirm${mem.delivery_address ? "" : ', or tell me another address ("deliver to …")'}.`);
+  };
 
   const showCart = async (prefix = "") => {
     const r = await call("view_cart");
@@ -417,17 +446,18 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
       say(r.ok ? `Order **${id}** is cancelled.` : `I couldn't cancel it: ${r.data?.error?.message}`);
     }
   }
+  // 4b. A different delivery address ("deliver to my office at 22 MG Road").
+  else if (deliveryAddressIn(text)) {
+    const addr = deliveryAddressIn(text)!;
+    if (addr === "home") mem.delivery_address = undefined;
+    else mem.delivery_address = addr;
+    const cart = await call("view_cart");
+    if (cart.ok && cart.data.items?.length) await previewOrder();
+    else say(addr === "home" ? "Okay, I'll deliver to your saved address. What would you like to eat?" : `Okay, I'll deliver this order to **${addr}**. What would you like to eat?`);
+  }
   // 5. Checkout -> preview.
   else if (/\b(checkout|check out|order (it|this|now)|place (the |my )?order|that'?s (all|it)|confirm (the )?order|book it|proceed|mangwa do|order kar do)\b/i.test(t)) {
-    const r = await call("preview_order");
-    if (!r.ok) say(`I can't prepare the order yet: ${r.data?.error?.message}`);
-    else {
-      const p = r.data;
-      const items = p.items.map((i: any) => `- ${i.quantity}× ${i.name} · ₹${i.line_total}`).join("\n");
-      say(`**Order preview** from ${p.restaurant.name}\n${items}\nSubtotal ₹${p.subtotal} · delivery ₹${p.delivery_fee} · platform ₹${p.platform_fee} · taxes ₹${p.taxes}\n**Total ₹${p.total}** · ETA ~${p.eta_minutes} min · to ${p.delivery_address}`);
-      if (p.requires_amount_reconfirmation) say(`⚠️ ${p.amount_reasons.join(" ")} Please confirm you're okay paying **₹${p.total}**.`);
-      say("Shall I place this order? Reply **yes** to confirm.");
-    }
+    await previewOrder();
   }
   // 6. View cart.
   else if ((/\b(cart|basket|bill|kitna hua)\b/i.test(t) || /\b(what'?s|what is) (the|my) total\b|\bhow much (is it|so far|do i owe|will it cost)\b/i.test(t)) && !/\badd\b/i.test(t)) {

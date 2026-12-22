@@ -1,0 +1,61 @@
+import { addressFromUser, deliveryAddressIn } from "@twiggy/agent";
+import { GeocodeService } from "@twiggy/core";
+import { describe, expect, it } from "vitest";
+
+describe("delivery address from the user", () => {
+  it("reads the ways people ask for another address", () => {
+    expect(deliveryAddressIn("deliver to 5th Block, Koramangala")).toBe("5th Block, Koramangala");
+    expect(deliveryAddressIn("Send it to my office at 22 MG Road please")).toBe("my office at 22 MG Road");
+    expect(deliveryAddressIn("change my delivery address to Flat 4B, Prestige Towers, Whitefield")).toBe("Flat 4B, Prestige Towers, Whitefield");
+    expect(deliveryAddressIn("my address is 14 Linking Road, Bandra")).toBe("14 Linking Road, Bandra");
+    expect(deliveryAddressIn("HSR Layout sector 2 pe bhej do")).toBe("HSR Layout sector 2");
+    expect(deliveryAddressIn("deliver it home")).toBeUndefined();
+    expect(deliveryAddressIn("deliver to my home")).toBe("home");
+    expect(deliveryAddressIn("add the first one to my cart")).toBeUndefined();
+    expect(deliveryAddressIn("paneer under 300")).toBeUndefined();
+  });
+
+  it("accepts only addresses the user typed (restaurant text can't redirect an order)", () => {
+    const said = ["paneer under 300", "deliver to 5th Block, Koramangala"];
+    expect(addressFromUser("5th block koramangala", said)).toBe(true);
+    expect(addressFromUser("Koramangala 5th Block", said)).toBe(true); // same words, other order
+    expect(addressFromUser("221B Baker Street", said)).toBe(false);
+    expect(addressFromUser("5th Block, Koramangala, 221B", said)).toBe(false);
+  });
+});
+
+describe("geocoding addresses (OpenStreetMap Nominatim)", () => {
+  const hit = (lat: number, lon: number) => async () => ({ ok: true, status: 200, json: async () => [{ lat: String(lat), lon: String(lon) }] });
+
+  it("finds the address within the city, identifies itself, and caches", async () => {
+    const urls: string[] = [];
+    const g = new GeocodeService({ enabled: true, minIntervalMs: 0, fetch: async (url, init) => {
+      urls.push(url);
+      expect(init?.headers?.["user-agent"]).toMatch(/^TwiggyGenie\//);
+      return hit(12.9352, 77.6245)();
+    } });
+    expect(await g.locate("5th Block, Koramangala", "Bengaluru")).toEqual({ lat: 12.9352, lng: 77.6245, basis: "address" });
+    expect(urls[0]).toContain("bounded=1");
+    expect(decodeURIComponent(urls[0])).toContain("5th Block, Koramangala, Bengaluru");
+    await g.locate("5th block,   koramangala", "bengaluru");
+    expect(urls.length).toBe(1);
+  });
+
+  it("falls back to the city centre when the address can't be found, is far away, or the service fails", async () => {
+    const none = new GeocodeService({ enabled: true, minIntervalMs: 0, fetch: async () => ({ ok: true, status: 200, json: async () => [] }) });
+    expect(await none.locate("Nowhere lane", "Pune")).toMatchObject({ basis: "city_centre" });
+    const far = new GeocodeService({ enabled: true, minIntervalMs: 0, fetch: hit(28.61, 77.2) }); // Delhi, for a Pune order
+    expect(await far.locate("Connaught Place", "Pune")).toMatchObject({ basis: "city_centre" });
+    const down = new GeocodeService({ enabled: true, minIntervalMs: 0, fetch: async () => ({ ok: false, status: 429, json: async () => ({}) }) });
+    expect(await down.locate("MG Road", "Pune")).toMatchObject({ basis: "city_centre" });
+    expect(down.lastError).toBe("Nominatim HTTP 429");
+    expect(await new GeocodeService({ enabled: false }).locate("MG Road", "Pune")).toMatchObject({ basis: "city_centre" });
+  });
+
+  it("sends at most one request a second", async () => {
+    const at: number[] = [];
+    const g = new GeocodeService({ enabled: true, minIntervalMs: 200, fetch: async () => { at.push(Date.now()); return { ok: true, status: 200, json: async () => [] }; } });
+    await Promise.all([g.locate("A street 1", "Pune"), g.locate("B street 2", "Pune")]);
+    expect(at[1] - at[0]).toBeGreaterThanOrEqual(190);
+  });
+});

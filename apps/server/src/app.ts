@@ -180,7 +180,7 @@ export async function buildApp(opts: AppOptions) {
   app.get("/api/cart", async (req) => services.cart.view(await auth(req)));
   app.post("/api/cart/items", async (req) => services.cart.add(await auth(req), req.body as any, "web"));
   app.delete("/api/cart", async (req) => services.cart.clear(await auth(req), "web"));
-  app.post("/api/checkout/preview", async (req) => services.checkout.preview(await auth(req)));
+  app.post("/api/checkout/preview", async (req) => services.checkout.preview(await auth(req), { delivery_address: (req.body as any)?.delivery_address ?? null }));
   app.post("/api/checkout/place", async (req) => services.checkout.place(await auth(req), req.body as any));
   app.get("/api/orders", async (req) => ({ orders: await services.orders.list(await auth(req)) }));
   app.get("/api/orders/:id", async (req) => services.orders.track(await auth(req), (req.params as any).id));

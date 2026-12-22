@@ -49,6 +49,8 @@ export interface OfflineMemory {
   max_total?: number;
   /** Closest dish that was over the whole-bill budget; added only on an explicit "add it anyway". */
   over_budget?: DishOption;
+  /** An address the user asked to deliver this order to, instead of their profile address. */
+  delivery_address?: string;
 }
 
 export interface GenieState {

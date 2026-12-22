@@ -65,6 +65,14 @@ describe.skipIf(!ready)("Genie web app (browser)", () => {
     await page.getByTestId("dev-mode").click();
     await send("add the first one");
     await expect.poll(() => page.getByText("Your cart").count()).toBeGreaterThan(0);
+    // Order review: the delivery address can be changed for this order.
+    await page.getByRole("button", { name: /Review order/ }).first().click();
+    await expect.poll(async () => (await page.getByTestId("deliver-to").textContent()) ?? "").toContain("12 MG Road");
+    await page.getByTestId("deliver-to").getByRole("button", { name: "Change" }).click();
+    await page.fill("#deliver-to", "Forum Mall, Koramangala");
+    await page.getByRole("button", { name: "Use this address" }).click();
+    await expect.poll(async () => (await page.getByTestId("deliver-to").textContent()) ?? "").toContain("Forum Mall, Koramangala");
+    await page.getByRole("button", { name: "Close" }).click();
     await send("checkout");
     await expect.poll(() => page.getByRole("button", { name: "Yes, place it" }).count()).toBe(1);
     await page.getByRole("button", { name: "Yes, place it" }).click();
