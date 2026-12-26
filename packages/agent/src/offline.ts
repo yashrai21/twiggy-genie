@@ -582,7 +582,7 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
     mem.over_budget = undefined;
     await addDish(d.dish_id, quantityIn(t) ?? mem.want_qty ?? 1);
   }
-  else if (/\b(add|i'?ll take|give me|lena hai|daal do|chahiye)\b/i.test(t) && (ordinalIn(t) || mem.options.length || mem.last_restaurant_id || t.replace(/\badd\b/, "").trim().length > 2)) {
+  else if ((/\b(add|i'?ll take|give me|lena hai|daal do|chahiye)\b/i.test(t) || (mem.options.length > 0 && ordinalIn(t) !== undefined && /\b(one|option|number|no\.?|#|please|of them|wala|waala)\b|^\s*(the\s+)?\w+\s*$/i.test(t))) && (ordinalIn(t) || mem.options.length || mem.last_restaurant_id || t.replace(/\badd\b/, "").trim().length > 2)) {
     const ord = ordinalIn(t);
     const replace = /\b(new cart|start (over|a new|fresh))\b/i.test(t);
     const qty = quantityIn(t) ?? mem.want_qty ?? 1;

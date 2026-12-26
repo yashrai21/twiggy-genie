@@ -131,3 +131,16 @@ describe("offline planner small talk", () => {
     expect(c3.events.some((e) => e.type === "tool_call")).toBe(false);
   });
 });
+
+describe("picking an option without the word add", () => {
+  let t: Awaited<ReturnType<typeof startTestApp>>;
+  beforeAll(async () => { t = await startTestApp(); });
+  afterAll(async () => { await t.close(); });
+  it("'the second one, two of them' adds two of option 2", async () => {
+    const tok = await evalToken(t.url, profile);
+    const c1 = await chat(t.url, tok, "masala dosa");
+    const opts = c1.events.find((e) => e.type === "options")?.options ?? [];
+    const c2 = await chat(t.url, tok, "the second one, two of them", c1.conversation);
+    expect(c2.events.find((e) => e.type === "tool_call" && e.name === "add_to_cart")?.args).toMatchObject({ dish_id: opts[1].dish_id, quantity: 2 });
+  });
+});

@@ -128,6 +128,9 @@ export class OpenAICompatibleProvider implements LlmProvider {
     for (let attempt = 0; ; attempt++) {
       res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${this.apiKey}` }, body });
       if ((res.status !== 429 && res.status !== 503) || attempt >= retries) break;
+      // A used-up daily quota won't come back in seconds: fail now so Genie answers offline at once.
+      const errText = await res.clone().text().catch(() => "");
+      if (res.status === 429 && /PerDay|per day|daily/i.test(errText)) break;
       const wait = retryDelayMs(res.headers.get("retry-after"), attempt);
       await res.text().catch(() => "");
       await new Promise((r) => setTimeout(r, wait));
