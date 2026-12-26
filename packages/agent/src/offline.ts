@@ -204,7 +204,7 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
   const previewOrder = async () => {
     const r = await call("preview_order", mem.delivery_address ? { delivery_address: mem.delivery_address } : {});
     if (!r.ok) {
-      say(`I can't prepare the order yet: ${String(r.data?.error?.message ?? "").replace(/^Cannot preview this order: /, "")}.`);
+      say(`I can't prepare the order yet: ${String(r.data?.error?.message ?? "").replace(/^Cannot preview this order: /, "").replace(/ Add dishes with add_to_cart first\./, " Add a dish first.").replace(/\.?$/, ".")}`);
       if (r.data?.error?.code === "RESTAURANT_NOT_DELIVERABLE" && mem.delivery_address) say('Try another address, say "deliver to my home" for your saved one, or pick dishes from a restaurant closer to it.');
       return;
     }
@@ -413,6 +413,10 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
     if (r.ok) say(`✅ Order placed! Order id **${r.data.order_id}** from ${r.data.restaurant.name}, total ₹${r.data.total}. Estimated delivery in about ${r.data.eta_minutes} min. Ask me to "track my order" any time.`);
     else say(`The order was not placed: ${r.data?.error?.message}`);
   }
+  // 1b. "yes" with nothing to confirm.
+  else if (!state.last_preview && /^\s*(yes|yeah|yep|haan|ha|ok|okay|sure|confirm|go ahead|do it|place it)\s*[.!]*\s*$/i.test(text)) {
+    say("There's no order waiting for your yes yet. Add a dish, then say **checkout** and I'll show you the bill to confirm.");
+  }
   // 2. Declining a shown preview.
   else if (state.last_preview && /^\s*(no|nope|nahi|not now|cancel|wait|stop)\b/i.test(text)) {
     state.last_preview = undefined;
@@ -584,6 +588,15 @@ export async function runOfflineTurn(input: TurnInput & { state: GenieState; run
     const qty = quantityIn(t) ?? mem.want_qty ?? 1;
     let chosen: DishOption | undefined;
     if (ord && mem.options.length) chosen = ord === -1 ? mem.options[mem.options.length - 1] : mem.options[ord - 1];
+    // "add the cheapest one" / "the spiciest" / "the fastest": pick from the options just shown.
+    if (!chosen && mem.options.length) {
+      const by = (f: (o: DishOption) => number) => [...mem.options].sort((a, b) => f(a) - f(b))[0];
+      if (/\b(cheapest|cheaper|sabse sasta|lowest price|least expensive)\b/.test(t)) chosen = by((o) => o.price);
+      else if (/\b(spiciest|most spicy|hottest)\b/.test(t)) chosen = by((o) => -(o.spice_level ?? 0));
+      else if (/\b(mildest|least spicy)\b/.test(t)) chosen = by((o) => o.spice_level ?? 0);
+      else if (/\b(fastest|quickest|soonest)\b/.test(t)) chosen = by((o) => o.eta_minutes ?? 99);
+      else if (/\b(best[- ]rated|highest[- ]rated|top[- ]rated|best one)\b/.test(t)) chosen = by((o) => -(o.rating ?? 0));
+    }
     const nameWords = t.replace(/\b(add|also|and|a|an|the|one|two|three|please|to|my|cart|too|as well|i'?ll take|give me)\b/g, " ").replace(/\d+/g, " ").split(/\s+/).filter((w) => w.length > 2);
     if (!chosen && nameWords.length) chosen = mem.options.find((o) => nameWords.every((w) => o.name.toLowerCase().includes(w)));
     if (chosen) {

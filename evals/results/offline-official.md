@@ -1,6 +1,6 @@
 # Eval results: offline rule-based planner
 
-Generated 2026-12-22T06:21:03.271Z at commit `196be7d` against in-process. Dataset: official (data/official, organisers' v1). Intents: `evals/official-intents.json`.
+Generated 2026-12-26T18:30:02.894Z at commit `260643e` against in-process. Dataset: official (data/official, organisers' v1). Intents: `evals/official-intents.json`.
 
 | Metric | Value |
 |---|---|
@@ -15,8 +15,8 @@ Generated 2026-12-22T06:21:03.271Z at commit `196be7d` against in-process. Datas
 | Tool calls blocked by the code gate | 0 |
 | Avg tool calls per task | 2.90 |
 | Avg turns per task | 3.05 |
-| Avg agent latency per task | 57 ms |
-| Turn latency p50 / p95 | 10 / 71 ms |
+| Avg agent latency per task | 54 ms |
+| Turn latency p50 / p95 | 9 / 72 ms |
 | Tokens in / out | 0 / 0 |
 | Total cost (avg per task) | $0.0000 ($0.0000) |
 

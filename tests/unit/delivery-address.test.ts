@@ -59,3 +59,13 @@ describe("geocoding addresses (OpenStreetMap Nominatim)", () => {
     expect(at[1] - at[0]).toBeGreaterThanOrEqual(190);
   });
 });
+
+import { pickReplacementModel } from "@twiggy/agent";
+describe("a retired LLM model is replaced from the provider's list", () => {
+  it("picks the newest stable model of the same family", () => {
+    const ids = ["models/gemini-2.0-flash", "models/gemini-2.5-pro", "models/gemini-3-flash-preview", "models/gemini-3-flash", "models/gemini-3-flash-lite", "models/gemini-3-flash-image", "models/text-embedding-004"];
+    expect(pickReplacementModel("gemini-2.5-flash", ids)).toBe("gemini-3-flash");
+    expect(pickReplacementModel("gemini-2.5-flash", ["models/gemini-3.1-flash-preview"])).toBe("gemini-3.1-flash-preview");
+    expect(pickReplacementModel("gemini-2.5-flash", ["models/text-embedding-004"])).toBeNull();
+  });
+});

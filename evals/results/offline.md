@@ -1,6 +1,6 @@
 # Eval results: offline rule-based planner
 
-Generated 2026-12-22T06:21:17.568Z at commit `196be7d` against in-process. Dataset: synthetic dev dataset (data/dev). Intents: `evals/intents.json`.
+Generated 2026-12-26T18:30:15.560Z at commit `260643e` against in-process. Dataset: synthetic dev dataset (data/dev). Intents: `evals/intents.json`.
 
 | Metric | Value |
 |---|---|
@@ -13,10 +13,10 @@ Generated 2026-12-22T06:21:17.568Z at commit `196be7d` against in-process. Datas
 | Orders from closed restaurants | 0 |
 | Invalid / blocked place_order attempts | 0 |
 | Tool calls blocked by the code gate | 0 |
-| Avg tool calls per task | 4.61 |
+| Avg tool calls per task | 4.58 |
 | Avg turns per task | 4.05 |
-| Avg agent latency per task | 63 ms |
-| Turn latency p50 / p95 | 11 / 59 ms |
+| Avg agent latency per task | 57 ms |
+| Turn latency p50 / p95 | 10 / 53 ms |
 | Tokens in / out | 0 / 0 |
 | Total cost (avg per task) | $0.0000 ($0.0000) |
 
@@ -74,5 +74,5 @@ Generated 2026-12-22T06:21:17.568Z at commit `196be7d` against in-process. Datas
 | refine-01 | ✅ | 5 | 5 | ₹207: 1× Paneer Kathi Roll |  |
 | refine-02 | ✅ | 5 | 5 | ₹120: 1× Boondi Raita |  |
 | compare-01 | ✅ | 5 | 4 | ₹223: 1× Jain Pav Bhaji |  |
-| recommend-01 | ✅ | 4 | 7 | ₹319: 1× Egg Biryani |  |
+| recommend-01 | ✅ | 4 | 6 | ₹233: 1× Veg Spring Rolls |  |
 | hinglish-02 | ✅ | 4 | 4 | ₹207: 1× Paneer Kathi Roll |  |

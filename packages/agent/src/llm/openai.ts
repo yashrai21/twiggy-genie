@@ -11,10 +11,30 @@ export function retryDelayMs(retryAfter: string | null, attempt: number): number
   return Math.min(Math.max(ms, 250), 20_000);
 }
 
+/**
+ * When a provider retires the configured model (HTTP 404, as Google did with gemini-2.5-flash),
+ * pick its replacement from the provider's own model list: the newest stable model of the same
+ * family ("flash", "mini", ...), skipping image, audio, embedding and lite variants.
+ */
+export function pickReplacementModel(retired: string, ids: string[]): string | null {
+  const family = ["flash", "mini", "versatile", "pro"].find((f) => retired.includes(f));
+  const vendor = retired.split(/[-/]/)[0];
+  const version = (id: string) => (id.match(/(\d+(?:\.\d+)?)/)?.[1] ? Number(id.match(/(\d+(?:\.\d+)?)/)![1]) : 0);
+  const ok = ids
+    .map((id) => id.replace(/^models\//, ""))
+    .filter((id) => id !== retired && id.startsWith(vendor) && (!family || id.includes(family)))
+    .filter((id) => !/(image|tts|audio|live|embed|lite|vision|thinking|exp|8b|guard|whisper)/.test(id));
+  if (!ok.length) return null;
+  const stable = ok.filter((id) => !/preview/.test(id));
+  const pool = stable.length ? stable : ok;
+  return pool.sort((a, b) => version(b) - version(a) || a.length - b.length)[0];
+}
+
 export class OpenAICompatibleProvider implements LlmProvider {
+  private replaced = false;
   constructor(
     readonly provider: string,
-    readonly model: string,
+    public model: string,
     private baseUrl: string,
     private apiKey: string,
     private opts: { usageInStream?: boolean } = {},
@@ -39,7 +59,31 @@ export class OpenAICompatibleProvider implements LlmProvider {
     return out;
   }
 
+  /** Looks up the provider's models once and switches to the replacement for a retired one. */
+  private async replaceRetiredModel(): Promise<boolean> {
+    if (this.replaced) return false;
+    this.replaced = true;
+    try {
+      const r = await fetch(`${this.baseUrl.replace(/\/$/, "")}/models`, { headers: { authorization: `Bearer ${this.apiKey}` } });
+      if (!r.ok) return false;
+      const ids: string[] = ((await r.json()) as any)?.data?.map((m: any) => String(m.id)) ?? [];
+      const next = pickReplacementModel(this.model, ids);
+      if (!next) return false;
+      console.warn(`[llm] ${this.provider} model ${this.model} is not available; switching to ${next}`);
+      this.model = next;
+      return true;
+    } catch { return false; }
+  }
+
   async turn(req: TurnRequest): Promise<TurnResponse> {
+    try { return await this.turnOnce(req); }
+    catch (e) {
+      if ((e as any)?.status === 404 && (await this.replaceRetiredModel())) return this.turnOnce(req);
+      throw e;
+    }
+  }
+
+  private async turnOnce(req: TurnRequest): Promise<TurnResponse> {
     const url = `${this.baseUrl.replace(/\/$/, "")}/chat/completions`;
     const body = JSON.stringify({
       model: this.model,
@@ -59,7 +103,11 @@ export class OpenAICompatibleProvider implements LlmProvider {
       await res.text().catch(() => "");
       await new Promise((r) => setTimeout(r, wait));
     }
-    if (!res || !res.ok || !res.body) throw new Error(`${this.provider} error ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    if (!res || !res.ok || !res.body) {
+      const err: any = new Error(`${this.provider} error ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      err.status = res.status;
+      throw err;
+    }
 
     let text = "";
     const calls = new Map<number, { id: string; name: string; args: string }>();

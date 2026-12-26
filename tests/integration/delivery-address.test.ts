@@ -114,3 +114,20 @@ describe("delivery address through Genie", () => {
     } finally { await t2.close(); }
   });
 });
+
+describe("offline planner small talk", () => {
+  let t: Awaited<ReturnType<typeof startTestApp>>;
+  beforeAll(async () => { t = await startTestApp(); });
+  afterAll(async () => { await t.close(); });
+  it("'add the cheapest one' picks the cheapest shown option; a bare 'yes' explains itself", async () => {
+    const tok = await evalToken(t.url, profile);
+    const c1 = await chat(t.url, tok, "masala dosa");
+    const opts = c1.events.find((e) => e.type === "options")?.options ?? [];
+    const cheapest = [...opts].sort((a: any, b: any) => a.price - b.price)[0];
+    const c2 = await chat(t.url, tok, "add the cheapest one", c1.conversation);
+    expect(c2.events.find((e) => e.type === "tool_call" && e.name === "add_to_cart")?.args.dish_id).toBe(cheapest.dish_id);
+    const c3 = await chat(t.url, tok, "yes");
+    expect(c3.text).toMatch(/no order waiting/);
+    expect(c3.events.some((e) => e.type === "tool_call")).toBe(false);
+  });
+});
