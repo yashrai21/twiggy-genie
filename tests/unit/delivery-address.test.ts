@@ -107,3 +107,25 @@ describe("an overloaded LLM model", () => {
     expect(pickBusyAlternative("gemini-3.8-flash", ["models/gemini-3.8-flash"])).toBeNull();
   });
 });
+
+import { BackupLlmProvider, providerFromEnv } from "@twiggy/agent";
+describe("backup LLM", () => {
+  const fake = (name: string, fail: () => boolean) => ({ provider: name, model: `${name}-m`, costUsd: () => 0, turn: async () => { if (fail()) throw new Error(`${name} 429`); return { text: name, tool_calls: [], usage: { input_tokens: 0, output_tokens: 0 } }; } });
+  it("uses the backup when the main provider fails, and skips the failed one for a while", async () => {
+    let calls = 0; let mainDown = true;
+    const main = fake("gemini", () => { calls++; return mainDown; });
+    const chain = new BackupLlmProvider([main as any, fake("groq", () => false) as any], 60_000);
+    expect((await chain.turn({} as any)).text).toBe("groq");
+    expect(chain.provider).toBe("groq");
+    mainDown = false;
+    expect((await chain.turn({} as any)).text).toBe("groq"); // main skipped during its cool-off
+    expect(calls).toBe(1);
+  });
+  it("is built from env only when a backup key is set", () => {
+    expect(providerFromEnv({ LLM_PROVIDER: "gemini", LLM_API_KEY: "k" } as any)).not.toBeInstanceOf(BackupLlmProvider);
+    const c = providerFromEnv({ LLM_PROVIDER: "gemini", LLM_API_KEY: "k", LLM_BACKUP_PROVIDER: "groq", LLM_BACKUP_API_KEY: "k2" } as any) as BackupLlmProvider;
+    expect(c).toBeInstanceOf(BackupLlmProvider);
+    expect(c.providers.map((p) => p.provider)).toEqual(["gemini", "groq"]);
+    expect(providerFromEnv({} as any)).toBeNull();
+  });
+});

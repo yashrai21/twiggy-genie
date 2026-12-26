@@ -35,6 +35,14 @@ const port = Number(process.env.PORT ?? 8787);
 await app.listen({ port, host: "0.0.0.0" });
 console.log(`Twiggy running on http://localhost:${port}  (MCP: /mcp)`);
 
+// Render's free plan sleeps after 15 idle minutes, and the next request then waits about a minute.
+// A request to our own public URL every 10 minutes keeps it awake (RENDER_EXTERNAL_URL is set by
+// Render; KEEP_AWAKE=off disables it, and it does nothing elsewhere).
+const publicUrl = process.env.KEEP_AWAKE_URL || process.env.RENDER_EXTERNAL_URL;
+if (publicUrl && process.env.KEEP_AWAKE !== "off") {
+  setInterval(() => { fetch(`${publicUrl.replace(/\/$/, "")}/api/health`).catch(() => {}); }, 10 * 60_000).unref();
+}
+
 for (const sig of ["SIGINT", "SIGTERM"]) {
   process.on(sig, async () => {
     await app.close();

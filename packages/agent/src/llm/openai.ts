@@ -69,7 +69,7 @@ export class OpenAICompatibleProvider implements LlmProvider {
         out.push({
           role: "assistant",
           content: m.text || null,
-          ...(m.tool_calls.length ? { tool_calls: m.tool_calls.map((c) => ({ id: c.id, type: "function", function: { name: c.name, arguments: JSON.stringify(c.args) }, ...(c.extra ? { extra_content: c.extra } : this.provider === "gemini" ? { extra_content: GEMINI_UNSIGNED } : {}) })) } : {}),
+          ...(m.tool_calls.length ? { tool_calls: m.tool_calls.map((c) => ({ id: c.id, type: "function", function: { name: c.name, arguments: JSON.stringify(c.args) }, ...(this.provider === "gemini" ? { extra_content: c.extra ?? GEMINI_UNSIGNED } : {}) })) } : {}),
         });
       } else for (const r of m.results) out.push({ role: "tool", tool_call_id: r.id, content: r.content });
     }

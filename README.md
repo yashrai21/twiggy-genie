@@ -93,6 +93,10 @@ Genie works with any of these. Set them in `.env`; keys are never committed.
 | `groq`, `openai`, `gemini`, `openrouter` | see `packages/agent/src/llm/providers.ts` | OpenAI-compatible streaming |
 | `offline` (or no key) | – | Deterministic rule-based planner that uses the same MCP tools. Good for demos and CI; far narrower than an LLM. |
 
+**When the LLM fails.** Each step is tried in turn: (1) retries on 429/503, skipping retries when a daily quota is used up; (2) if the provider retired the model (404), the newest current model from its own model list; (3) if the model is overloaded (503), one try on another current model; (4) the optional backup provider (`LLM_BACKUP_PROVIDER`, `LLM_BACKUP_API_KEY`, `LLM_BACKUP_MODEL`, e.g. Gemini with Groq as backup); (5) the offline planner, so a reply always comes. Every reply says which of these answered it (developer mode footer, `/status`). Gemini 3's thought signatures are sent back with tool calls, as it requires.
+
+**Free hosting sleeps.** On Render's free plan the server pings its own public URL every 10 minutes (`RENDER_EXTERNAL_URL`, `KEEP_AWAKE=off` to disable) so the first request isn't a one-minute cold start.
+
 The header of the chat page shows which mode is running.
 
 What the offline planner understands (each line is covered by a test in `tests/integration/genie*.test.ts` or `tests/unit/offline-parse.test.ts`):
