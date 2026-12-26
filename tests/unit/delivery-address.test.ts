@@ -69,3 +69,32 @@ describe("a retired LLM model is replaced from the provider's list", () => {
     expect(pickReplacementModel("gemini-2.5-flash", ["models/text-embedding-004"])).toBeNull();
   });
 });
+
+import { OpenAICompatibleProvider } from "@twiggy/agent";
+describe("Gemini thought signatures", () => {
+  it("sends each function call's signature back on the next request", async () => {
+    const bodies: any[] = [];
+    const sse = (chunks: any[]) => new Response(chunks.map((c) => `data: ${JSON.stringify(c)}\n\n`).join("") + "data: [DONE]\n\n", { status: 200 });
+    const real = globalThis.fetch;
+    globalThis.fetch = (async (_u: any, init: any) => {
+      bodies.push(JSON.parse(init.body));
+      return bodies.length === 1
+        ? sse([{ choices: [{ delta: { tool_calls: [{ index: 0, id: "c1", function: { name: "view_cart", arguments: "{}" }, extra_content: { google: { thought_signature: "SIG1" } } }] }, finish_reason: "tool_calls" }] }])
+        : sse([{ choices: [{ delta: { content: "ok" }, finish_reason: "stop" }] }]);
+    }) as any;
+    try {
+      const p = new OpenAICompatibleProvider("gemini", "gemini-x-flash", "https://example.invalid", "k", { usageInStream: false });
+      const base = { system: "s", tools: [], onText: () => {} } as any;
+      const r1 = await p.turn({ ...base, messages: [{ role: "user", text: "cart?" }] });
+      expect(r1.tool_calls[0].extra).toEqual({ google: { thought_signature: "SIG1" } });
+      await p.turn({ ...base, messages: [
+        { role: "user", text: "cart?" },
+        { role: "assistant", text: "", tool_calls: r1.tool_calls },
+        { role: "tool", results: [{ id: "c1", name: "view_cart", content: "{}", is_error: false }] },
+        { role: "assistant", text: "", tool_calls: [{ id: "old", name: "view_cart", args: {} }] },
+      ] });
+      const sent = bodies[1].messages.filter((m: any) => m.tool_calls).map((m: any) => m.tool_calls[0].extra_content.google.thought_signature);
+      expect(sent).toEqual(["SIG1", "skip_thought_signature_validator"]);
+    } finally { globalThis.fetch = real; }
+  });
+});

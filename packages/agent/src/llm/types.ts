@@ -1,5 +1,6 @@
 /** Provider-neutral conversation format stored in the database. */
-export interface ToolCall { id: string; name: string; args: Record<string, unknown> }
+/** `extra` is provider data that must be sent back with the call (Gemini's thought_signature). */
+export interface ToolCall { id: string; name: string; args: Record<string, unknown>; extra?: unknown }
 export interface ToolResult { id: string; name: string; content: string; is_error: boolean }
 
 export type AgentMessage =

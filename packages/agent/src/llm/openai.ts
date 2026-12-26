@@ -30,6 +30,12 @@ export function pickReplacementModel(retired: string, ids: string[]): string | n
   return pool.sort((a, b) => version(b) - version(a) || a.length - b.length)[0];
 }
 
+/**
+ * Google's documented placeholder for function calls that have no signature (calls saved
+ * before signatures existed, or from another model), so older history still replays.
+ */
+const GEMINI_UNSIGNED = { google: { thought_signature: "skip_thought_signature_validator" } };
+
 export class OpenAICompatibleProvider implements LlmProvider {
   private replaced = false;
   constructor(
@@ -52,7 +58,7 @@ export class OpenAICompatibleProvider implements LlmProvider {
         out.push({
           role: "assistant",
           content: m.text || null,
-          ...(m.tool_calls.length ? { tool_calls: m.tool_calls.map((c) => ({ id: c.id, type: "function", function: { name: c.name, arguments: JSON.stringify(c.args) } })) } : {}),
+          ...(m.tool_calls.length ? { tool_calls: m.tool_calls.map((c) => ({ id: c.id, type: "function", function: { name: c.name, arguments: JSON.stringify(c.args) }, ...(c.extra ? { extra_content: c.extra } : this.provider === "gemini" ? { extra_content: GEMINI_UNSIGNED } : {}) })) } : {}),
         });
       } else for (const r of m.results) out.push({ role: "tool", tool_call_id: r.id, content: r.content });
     }
@@ -110,7 +116,7 @@ export class OpenAICompatibleProvider implements LlmProvider {
     }
 
     let text = "";
-    const calls = new Map<number, { id: string; name: string; args: string }>();
+    const calls = new Map<number, { id: string; name: string; args: string; extra?: unknown }>();
     const usage: Usage = { input_tokens: 0, output_tokens: 0 };
     let finish = "";
     const decoder = new TextDecoder();
@@ -141,6 +147,8 @@ export class OpenAICompatibleProvider implements LlmProvider {
           if (tc.id) cur.id = tc.id;
           if (tc.function?.name) cur.name += tc.function.name;
           if (tc.function?.arguments) cur.args += tc.function.arguments;
+          // Gemini 3 thinking models sign each function call; the signature must come back on the next request.
+          if (tc.extra_content) cur.extra = tc.extra_content;
           calls.set(i, cur);
         }
       }
@@ -148,7 +156,7 @@ export class OpenAICompatibleProvider implements LlmProvider {
     const tool_calls: ToolCall[] = [...calls.values()].map((c, i) => {
       let args: Record<string, unknown> = {};
       try { args = c.args ? JSON.parse(c.args) : {}; } catch { args = { __invalid_json: c.args }; }
-      return { id: c.id || `call_${Date.now()}_${i}`, name: c.name, args };
+      return { id: c.id || `call_${Date.now()}_${i}`, name: c.name, args, ...(c.extra ? { extra: c.extra } : {}) };
     });
     return { text, tool_calls, usage, incomplete: finish === "length" || finish === "content_filter" };
   }
