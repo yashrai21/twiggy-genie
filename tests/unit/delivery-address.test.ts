@@ -98,3 +98,12 @@ describe("Gemini thought signatures", () => {
     } finally { globalThis.fetch = real; }
   });
 });
+
+import { pickBusyAlternative } from "@twiggy/agent";
+describe("an overloaded LLM model", () => {
+  it("is swapped for another stable text model of the same vendor for that request", () => {
+    const ids = ["models/gemini-3.8-flash", "models/gemini-3.5-flash", "models/gemini-3.5-flash-lite", "models/gemini-3.9-flash-preview", "models/gemini-3.5-flash-image"];
+    expect(pickBusyAlternative("gemini-3.8-flash", ids)).toBe("gemini-3.5-flash");
+    expect(pickBusyAlternative("gemini-3.8-flash", ["models/gemini-3.8-flash"])).toBeNull();
+  });
+});

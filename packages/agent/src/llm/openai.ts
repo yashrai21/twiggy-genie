@@ -36,8 +36,19 @@ export function pickReplacementModel(retired: string, ids: string[]): string | n
  */
 const GEMINI_UNSIGNED = { google: { thought_signature: "skip_thought_signature_validator" } };
 
+/** Another model to try while `current` is overloaded (503): same vendor, stable, text models, newest first; "lite" allowed. */
+export function pickBusyAlternative(current: string, ids: string[]): string | null {
+  const vendor = current.split(/[-/]/)[0];
+  const version = (id: string) => Number(id.match(/(\d+(?:\.\d+)?)/)?.[1] ?? 0);
+  const ok = ids.map((id) => id.replace(/^models\//, ""))
+    .filter((id) => id !== current && id.startsWith(vendor) && /flash|mini|versatile|instant/.test(id))
+    .filter((id) => !/(image|tts|audio|live|embed|vision|thinking|exp|8b|guard|whisper|preview)/.test(id));
+  return ok.sort((a, b) => version(b) - version(a) || Number(/lite/.test(a)) - Number(/lite/.test(b)))[0] ?? null;
+}
+
 export class OpenAICompatibleProvider implements LlmProvider {
   private replaced = false;
+  private modelIds: Promise<string[]> | null = null;
   constructor(
     readonly provider: string,
     public model: string,
@@ -65,14 +76,20 @@ export class OpenAICompatibleProvider implements LlmProvider {
     return out;
   }
 
-  /** Looks up the provider's models once and switches to the replacement for a retired one. */
+  /** The provider's model ids, fetched once. */
+  private listModels(): Promise<string[]> {
+    this.modelIds ??= fetch(`${this.baseUrl.replace(/\/$/, "")}/models`, { headers: { authorization: `Bearer ${this.apiKey}` } })
+      .then(async (r) => (r.ok ? (((await r.json()) as any)?.data?.map((m: any) => String(m.id)) ?? []) : []))
+      .catch(() => []);
+    return this.modelIds;
+  }
+
+  /** Switches to the replacement for a retired model. */
   private async replaceRetiredModel(): Promise<boolean> {
     if (this.replaced) return false;
     this.replaced = true;
     try {
-      const r = await fetch(`${this.baseUrl.replace(/\/$/, "")}/models`, { headers: { authorization: `Bearer ${this.apiKey}` } });
-      if (!r.ok) return false;
-      const ids: string[] = ((await r.json()) as any)?.data?.map((m: any) => String(m.id)) ?? [];
+      const ids = await this.listModels();
       const next = pickReplacementModel(this.model, ids);
       if (!next) return false;
       console.warn(`[llm] ${this.provider} model ${this.model} is not available; switching to ${next}`);
@@ -82,17 +99,23 @@ export class OpenAICompatibleProvider implements LlmProvider {
   }
 
   async turn(req: TurnRequest): Promise<TurnResponse> {
-    try { return await this.turnOnce(req); }
+    try { return await this.turnOnce(req, this.model); }
     catch (e) {
-      if ((e as any)?.status === 404 && (await this.replaceRetiredModel())) return this.turnOnce(req);
+      const status = (e as any)?.status;
+      if (status === 404 && (await this.replaceRetiredModel())) return this.turnOnce(req, this.model);
+      // Overloaded (503 after retries): try once with another current model before giving up.
+      if (status === 503) {
+        const alt = pickBusyAlternative(this.model, await this.listModels());
+        if (alt) { console.warn(`[llm] ${this.model} overloaded; this request uses ${alt}`); return this.turnOnce(req, alt, 0); }
+      }
       throw e;
     }
   }
 
-  private async turnOnce(req: TurnRequest): Promise<TurnResponse> {
+  private async turnOnce(req: TurnRequest, model: string, retries = maxRetries()): Promise<TurnResponse> {
     const url = `${this.baseUrl.replace(/\/$/, "")}/chat/completions`;
     const body = JSON.stringify({
-      model: this.model,
+      model,
       messages: this.toMessages(req.system, req.messages),
       tools: req.tools.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.input_schema } })),
       tool_choice: "auto",
@@ -104,7 +127,7 @@ export class OpenAICompatibleProvider implements LlmProvider {
     let res: Response | undefined;
     for (let attempt = 0; ; attempt++) {
       res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${this.apiKey}` }, body });
-      if ((res.status !== 429 && res.status !== 503) || attempt >= maxRetries()) break;
+      if ((res.status !== 429 && res.status !== 503) || attempt >= retries) break;
       const wait = retryDelayMs(res.headers.get("retry-after"), attempt);
       await res.text().catch(() => "");
       await new Promise((r) => setTimeout(r, wait));

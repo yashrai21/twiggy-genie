@@ -8,4 +8,4 @@ export * from "./llm/types.js";
 export * from "./llm/providers.js";
 export * from "./llm/pricing.js";
 export { AnthropicProvider } from "./llm/anthropic.js";
-export { OpenAICompatibleProvider, pickReplacementModel } from "./llm/openai.js";
+export { OpenAICompatibleProvider, pickBusyAlternative, pickReplacementModel } from "./llm/openai.js";
